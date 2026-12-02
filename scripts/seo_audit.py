@@ -17,7 +17,13 @@ from concurrent.futures import ThreadPoolExecutor
 
 BASE = "https://events.danceresource.org"
 UA = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
-ENTITY_LEFTOVERS = ("&amp;", "&quot;", "&#39;", "&nbsp;", "&lt;", "&gt;")
+# Any entity left in the JSON-LD description (plain text, so it should have
+# none): "&amp;", "&nbsp;", "&#039;", "&#8216;", …
+ENTITY_IN_TEXT = re.compile(r"&(?:#\d+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);")
+# Text that was stored still encoded and then escaped again for HTML: shows up
+# as "&amp;amp;", "&amp;#039;", "&amp;#8216;" in the page source (2026-12-02:
+# venue "Musik &amp; Tanz" / "Studio de l&#039;ADC" from the importer).
+DOUBLE_ENCODED = re.compile(r"&amp;(?:#\d+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);")
 
 
 PUBLIC_BASE = BASE
@@ -102,7 +108,7 @@ def audit(url):
         "has_offers": "offers" in ld,
         "has_image": bool(ld.get("image")),
         "desc_ok": len(description) >= 80,
-        "entity_bug": "&amp;amp;" in html or any(e in description for e in ENTITY_LEFTOVERS),
+        "entity_bug": bool(DOUBLE_ENCODED.search(html) or ENTITY_IN_TEXT.search(description)),
         "host": host.group(1) if host else None,
     }
 
