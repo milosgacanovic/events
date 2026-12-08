@@ -16,3 +16,7 @@ data/uploads/
 temporary/
 .playwright-mcp/
 .claude/
+
+# Playwright run artifacts (daily hydration test in scripts/seo-audit-cron.sh) and Python bytecode
+test-results/
+__pycache__/
