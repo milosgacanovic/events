@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "np. świadomy taniec",
   "manage.eventForm.tagReasonPlaceholder": "Krótki kontekst pomaga nam szybciej przejrzeć",
   "manage.eventForm.timezone": "Strefa czasowa",
+  "manage.eventForm.timesInTimezone": "Początek i koniec są w strefie czasowej wydarzenia: {timezone}",
   "manage.eventForm.timezoneHint": "Wpisz, aby filtrować • {count} stref czasowych",
   "manage.eventForm.unarchive": "Przywróć z archiwum",
   "manage.eventForm.venueLabel": "Miejsce / Etykieta",

@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "örn. bilinçli dans",
   "manage.eventForm.tagReasonPlaceholder": "Kısa bağlam daha hızlı incelememize yardımcı olur",
   "manage.eventForm.timezone": "Saat Dilimi",
+  "manage.eventForm.timesInTimezone": "Başlangıç ve bitiş etkinliğin saat diliminde: {timezone}",
   "manage.eventForm.timezoneHint": "Filtrelemek için yazın • {count} saat dilimi mevcut",
   "manage.eventForm.unarchive": "Arşivden Çıkar",
   "manage.eventForm.venueLabel": "Mekan / Etiket",

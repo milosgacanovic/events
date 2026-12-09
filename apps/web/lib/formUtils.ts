@@ -1,3 +1,5 @@
+import { utcToZonedLocal, zonedLocalToUtc } from "./zonedTime";
+
 export function csvToArray(value: string): string[] {
   return value
     .split(",")
@@ -5,15 +7,24 @@ export function csvToArray(value: string): string[] {
     .filter(Boolean);
 }
 
-export function datetimeLocalToIso(value: string): string | null {
+/**
+ * datetime-local value -> UTC ISO. With `timeZone`, the value is read as wall
+ * clock in that IANA zone (event forms); without, in the browser's zone.
+ */
+export function datetimeLocalToIso(value: string, timeZone?: string): string | null {
   if (!value) return null;
-  const parsed = new Date(value);
+  const parsed = timeZone ? zonedLocalToUtc(value, timeZone) : new Date(value);
   if (Number.isNaN(parsed.getTime())) return null;
   return parsed.toISOString();
 }
 
-export function isoToDatetimeLocal(value: string | null): string {
+/**
+ * UTC ISO -> datetime-local value. With `timeZone`, rendered as wall clock in
+ * that IANA zone (event forms); without, in the browser's zone.
+ */
+export function isoToDatetimeLocal(value: string | null, timeZone?: string): string {
   if (!value) return "";
+  if (timeZone) return utcToZonedLocal(value, timeZone);
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return "";
   const local = new Date(parsed.getTime() - parsed.getTimezoneOffset() * 60000);

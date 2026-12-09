@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "isb. ukudansa ngokuqonda",
   "manage.eventForm.tagReasonPlaceholder": "Ingcazelo emfushane isisiza ukuhlola ngokushesha",
   "manage.eventForm.timezone": "Isikhathi Sendawo",
+  "manage.eventForm.timesInTimezone": "Ukuqala nokuphela kusesikhathini sendawo somcimbi: {timezone}",
   "manage.eventForm.timezoneHint": "Thayipha ukuze uhluze • kukhona {count} izindawo zesikhathi",
   "manage.eventForm.unarchive": "Khipha ekugcinweni",
   "manage.eventForm.venueLabel": "Indawo / Ilebula",

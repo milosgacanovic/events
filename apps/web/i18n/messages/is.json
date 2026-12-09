@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "t.d. meðvitund dans",
   "manage.eventForm.tagReasonPlaceholder": "Stuttur samhengi hjálpar okkur að fara hraðar yfir",
   "manage.eventForm.timezone": "Tímabelti",
+  "manage.eventForm.timesInTimezone": "Upphaf og lok eru á tímabelti viðburðarins: {timezone}",
   "manage.eventForm.timezoneHint": "Skrifaðu til að sía • {count} tímabelti tiltæk",
   "manage.eventForm.unarchive": "Taka úr safni",
   "manage.eventForm.venueLabel": "Staður / Merking",

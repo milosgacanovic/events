@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "esim. tietoinen tanssi",
   "manage.eventForm.tagReasonPlaceholder": "Lyhyt konteksti auttaa meitä tarkistamaan nopeammin",
   "manage.eventForm.timezone": "Aikavyöhyke",
+  "manage.eventForm.timesInTimezone": "Alku ja loppu ovat tapahtuman aikavyöhykkeellä: {timezone}",
   "manage.eventForm.timezoneHint": "Kirjoita suodattaaksesi • {count} aikavyöhykettä saatavilla",
   "manage.eventForm.unarchive": "Palauta arkistosta",
   "manage.eventForm.venueLabel": "Tapahtumapaikka / Nimi",

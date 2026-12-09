@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "наприклад: усвідомлений танець",
   "manage.eventForm.tagReasonPlaceholder": "Короткий контекст допоможе нам розглянути швидше",
   "manage.eventForm.timezone": "Часовий пояс",
+  "manage.eventForm.timesInTimezone": "Початок і кінець вказано в часовому поясі події: {timezone}",
   "manage.eventForm.timezoneHint": "Введіть для фільтрації • {count} часових поясів доступно",
   "manage.eventForm.unarchive": "Розархівувати",
   "manage.eventForm.venueLabel": "Місце / Назва",

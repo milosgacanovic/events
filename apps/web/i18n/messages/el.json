@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "π.χ. συνειδητός χορός",
   "manage.eventForm.tagReasonPlaceholder": "Σύντομο πλαίσιο μας βοηθά να εξετάσουμε γρηγορότερα",
   "manage.eventForm.timezone": "Ζώνη Ώρας",
+  "manage.eventForm.timesInTimezone": "Η έναρξη και η λήξη είναι στη ζώνη ώρας της εκδήλωσης: {timezone}",
   "manage.eventForm.timezoneHint": "Πληκτρολογήστε για φιλτράρισμα • {count} διαθέσιμες ζώνες ώρας",
   "manage.eventForm.unarchive": "Αναίρεση αρχειοθέτησης",
   "manage.eventForm.venueLabel": "Χώρος / Ετικέτα",

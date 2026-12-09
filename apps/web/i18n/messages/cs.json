@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "např. vědomý tanec",
   "manage.eventForm.tagReasonPlaceholder": "Stručný kontext nám pomůže posoudit rychleji",
   "manage.eventForm.timezone": "Časové pásmo",
+  "manage.eventForm.timesInTimezone": "Začátek a konec jsou v časovém pásmu akce: {timezone}",
   "manage.eventForm.timezoneHint": "Začněte psát pro filtrování • {count} časových pásem",
   "manage.eventForm.unarchive": "Zrušit archivaci",
   "manage.eventForm.venueLabel": "Místo / označení",

@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "npr. zavestni ples",
   "manage.eventForm.tagReasonPlaceholder": "Kratko ozadje nam pomaga hitreje pregledati",
   "manage.eventForm.timezone": "Časovni pas",
+  "manage.eventForm.timesInTimezone": "Začetek in konec sta v časovnem pasu dogodka: {timezone}",
   "manage.eventForm.timezoneHint": "Tipkajte za filtriranje • {count} časovnih pasov",
   "manage.eventForm.unarchive": "Odstrani iz arhiva",
   "manage.eventForm.venueLabel": "Prizorišče / Oznaka",

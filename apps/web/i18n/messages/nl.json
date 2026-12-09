@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "bijv. bewust dansen",
   "manage.eventForm.tagReasonPlaceholder": "Korte context helpt ons sneller te beoordelen",
   "manage.eventForm.timezone": "Tijdzone",
+  "manage.eventForm.timesInTimezone": "Begin en einde zijn in de tijdzone van het evenement: {timezone}",
   "manage.eventForm.timezoneHint": "Typ om te filteren • {count} tijdzones beschikbaar",
   "manage.eventForm.unarchive": "Dearchiveren",
   "manage.eventForm.venueLabel": "Locatie / Label",

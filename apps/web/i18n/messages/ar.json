@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "مثال: رقص واعٍ",
   "manage.eventForm.tagReasonPlaceholder": "السياق الموجز يساعدنا على المراجعة بشكل أسرع",
   "manage.eventForm.timezone": "المنطقة الزمنية",
+  "manage.eventForm.timesInTimezone": "البداية والنهاية بتوقيت الحدث: {timezone}",
   "manage.eventForm.timezoneHint": "اكتب للتصفية • {count} منطقة زمنية متاحة",
   "manage.eventForm.unarchive": "إلغاء الأرشفة",
   "manage.eventForm.venueLabel": "المكان / التسمية",

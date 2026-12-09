@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "ex. dans conștient",
   "manage.eventForm.tagReasonPlaceholder": "Contextul scurt ne ajută să examinăm mai repede",
   "manage.eventForm.timezone": "Fus orar",
+  "manage.eventForm.timesInTimezone": "Începutul și sfârșitul sunt în fusul orar al evenimentului: {timezone}",
   "manage.eventForm.timezoneHint": "Tastați pentru a filtra • {count} fusuri orare disponibile",
   "manage.eventForm.unarchive": "Dezarhivare",
   "manage.eventForm.venueLabel": "Locație / Etichetă",

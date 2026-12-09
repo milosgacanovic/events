@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "vd. khiêu vũ có ý thức",
   "manage.eventForm.tagReasonPlaceholder": "Bối cảnh ngắn giúp chúng tôi xem xét nhanh hơn",
   "manage.eventForm.timezone": "Múi giờ",
+  "manage.eventForm.timesInTimezone": "Giờ bắt đầu và kết thúc theo múi giờ của sự kiện: {timezone}",
   "manage.eventForm.timezoneHint": "Nhập để lọc • có {count} múi giờ",
   "manage.eventForm.unarchive": "Bỏ lưu trữ",
   "manage.eventForm.venueLabel": "Địa điểm / Nhãn",

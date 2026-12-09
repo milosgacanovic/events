@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "ej. danza consciente",
   "manage.eventForm.tagReasonPlaceholder": "El contexto breve nos ayuda a revisar más rápido",
   "manage.eventForm.timezone": "Zona Horaria",
+  "manage.eventForm.timesInTimezone": "El inicio y el fin están en la zona horaria del evento: {timezone}",
   "manage.eventForm.timezoneHint": "Escribe para filtrar • {count} zonas horarias disponibles",
   "manage.eventForm.unarchive": "Desarchivar",
   "manage.eventForm.venueLabel": "Lugar / Etiqueta",

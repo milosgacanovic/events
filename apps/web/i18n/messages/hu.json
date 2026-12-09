@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "pl. tudatos tánc",
   "manage.eventForm.tagReasonPlaceholder": "A rövid kontextus segít gyorsabban áttekinteni",
   "manage.eventForm.timezone": "Időzóna",
+  "manage.eventForm.timesInTimezone": "A kezdés és a befejezés az esemény időzónájában van: {timezone}",
   "manage.eventForm.timezoneHint": "Írjon a szűréshez • {count} időzóna elérhető",
   "manage.eventForm.unarchive": "Archiválás visszavonása",
   "manage.eventForm.venueLabel": "Helyszín / Megnevezés",

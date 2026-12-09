@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "e.g. conscious dance",
   "manage.eventForm.tagReasonPlaceholder": "Brief context helps us review faster",
   "manage.eventForm.timezone": "Timezone",
+  "manage.eventForm.timesInTimezone": "Start and end are in the event’s timezone: {timezone}",
   "manage.eventForm.timezoneHint": "Type to filter • {count} timezones available",
   "manage.eventForm.unarchive": "Unarchive",
   "manage.eventForm.venueLabel": "Venue / Label",

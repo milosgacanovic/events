@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "mis. tari kesadaran",
   "manage.eventForm.tagReasonPlaceholder": "Konteks singkat membantu kami meninjau lebih cepat",
   "manage.eventForm.timezone": "Zona Waktu",
+  "manage.eventForm.timesInTimezone": "Mulai dan selesai dalam zona waktu acara: {timezone}",
   "manage.eventForm.timezoneHint": "Ketik untuk menyaring • {count} zona waktu tersedia",
   "manage.eventForm.unarchive": "Batalkan Arsip",
   "manage.eventForm.venueLabel": "Tempat / Label",

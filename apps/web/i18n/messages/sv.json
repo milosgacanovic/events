@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "t.ex. medveten dans",
   "manage.eventForm.tagReasonPlaceholder": "Kort sammanhang hjälper oss att granska snabbare",
   "manage.eventForm.timezone": "Tidszon",
+  "manage.eventForm.timesInTimezone": "Start och slut är i evenemangets tidszon: {timezone}",
   "manage.eventForm.timezoneHint": "Skriv för att filtrera • {count} tidszoner tillgängliga",
   "manage.eventForm.unarchive": "Avarkivera",
   "manage.eventForm.venueLabel": "Plats / Etikett",

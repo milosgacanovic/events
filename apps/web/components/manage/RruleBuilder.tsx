@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RRule, RRuleSet, rrulestr } from "rrule";
 
 import { useI18n } from "../i18n/I18nProvider";
+import { zonedLocalToUtc } from "../../lib/zonedTime";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -1070,33 +1071,3 @@ function utcIsoToZonedDate(utcIso: string, timeZone: string): string {
   }
 }
 
-/**
- * Interpret a local date-time string ("2026-04-15T19:00:00") as being in the given IANA timezone
- * and return a JS Date representing the equivalent UTC instant. Mirrors the server-side Luxon logic.
- */
-function zonedLocalToUtc(localISO: string, timeZone: string): Date {
-  // Parse components
-  const m = localISO.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);
-  if (!m) return new Date(localISO);
-  const [, y, mo, d, h, mi, s] = m;
-  // Approach: construct as UTC, then adjust by the timezone's offset at that wall-clock time.
-  const asUtc = Date.UTC(+y, +mo - 1, +d, +h, +mi, +(s ?? "0"));
-  // Get the timezone's offset at `asUtc` (in minutes). Intl gives us the wall-clock rendering; difference
-  // between the wall clock and UTC gives the offset.
-  const tzStr = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hour12: false,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).format(new Date(asUtc));
-  const parts = tzStr.match(/(\d{2})\/(\d{2})\/(\d{4}),?\s+(\d{2}):(\d{2}):(\d{2})/);
-  if (!parts) return new Date(asUtc);
-  const [, pMo, pD, pY, pH, pMi, pS] = parts;
-  const asWall = Date.UTC(+pY, +pMo - 1, +pD, +pH, +pMi, +pS);
-  const offset = asUtc - asWall; // ms offset of timeZone relative to UTC at that moment
-  return new Date(asUtc + offset);
-}

@@ -17,6 +17,7 @@ import { RruleBuilder } from "./RruleBuilder";
 import type { DuplicateInfo, EventFormState } from "./EventFormTypes";
 import { applyDuplicateDate, duplicateOfPayload, newEventFormState } from "./EventFormTypes";
 import { csvToArray, datetimeLocalToIso } from "../../lib/formUtils";
+import { isZonedLocalInPast, zonedLocalToUtc } from "../../lib/zonedTime";
 import { authorizedGet, authorizedPatch, authorizedPost, authorizedUpload } from "../../lib/manageApi";
 import { apiBase } from "../../lib/api";
 import { getFormatLabel, getRoleLabel } from "../../lib/filterHelpers";
@@ -129,7 +130,6 @@ export function EventForm({
   const [joinSeries, setJoinSeries] = useState(true);
   const backHref = typeof window !== "undefined" ? (sessionStorage.getItem("manageEventsUrl") || "/manage/events") : "/manage/events";
 
-  const slugManuallyEdited = useRef(false);
   const savedStatusRef = useRef<string>(initialState?.status ?? "draft");
   const savedFormRef = useRef<string>(JSON.stringify(initialState ?? newEventFormState()));
   const isDirty = JSON.stringify(form) !== savedFormRef.current || coverFile !== null;
@@ -180,13 +180,8 @@ export function EventForm({
     setStatus((prev) => savedMessages.includes(prev) ? "" : prev);
   }, [t]);
 
-  // Auto-generate slug from title in create mode
-  useEffect(() => {
-    if (mode === "create" && !slugManuallyEdited.current) {
-      const generated = form.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      update("slug", generated);
-    }
-  }, [form.title, mode, update]);
+  // No client-side slug in create mode: the server generates it on save
+  // (title + city, then host, then a number) and ignores any slug we'd send.
 
   // Load taxonomy metadata
   useEffect(() => {
@@ -217,9 +212,9 @@ export function EventForm({
     return timezones.filter((tz) => tz.toLowerCase().includes(tzSearch.toLowerCase()));
   }, [timezones, tzSearch]);
 
-  function getTzOffset(tz: string): string {
+  function getTzOffset(tz: string, at: Date = new Date()): string {
     try {
-      const parts = Intl.DateTimeFormat(undefined, { timeZone: tz, timeZoneName: "short" }).formatToParts(new Date());
+      const parts = Intl.DateTimeFormat(undefined, { timeZone: tz, timeZoneName: "short" }).formatToParts(at);
       return parts.find((p) => p.type === "timeZoneName")?.value ?? "";
     } catch {
       return "";
@@ -311,20 +306,20 @@ export function EventForm({
     const errors: Record<string, string> = {};
     if (!form.title.trim()) errors.title = t("manage.form.required");
     if (!form.practiceCategoryId) errors.practiceCategoryId = t("manage.form.required");
-    // "now" in the event's own timezone so the comparison is apples-to-apples
-    const nowInTz = new Date().toLocaleString("sv-SE", { timeZone: form.eventTimezone || "UTC" }).replace(" ", "T").slice(0, 16);
+    // Form times are wall clock in the event's timezone; compare as instants.
+    const eventZone = form.eventTimezone || "UTC";
     if (form.scheduleKind === "single") {
       if (!form.singleStartAt) errors.singleStartAt = t("manage.form.required");
       if (!form.singleEndAt) errors.singleEndAt = t("manage.form.required");
       if (form.singleStartAt && form.singleEndAt && form.singleEndAt < form.singleStartAt) {
         errors.singleEndAt = t("manage.form.endBeforeStart");
       }
-      if (form.singleStartAt && form.singleStartAt < nowInTz) {
+      if (form.singleStartAt && isZonedLocalInPast(form.singleStartAt, eventZone)) {
         errors.singleStartAt = t("manage.form.dateInPast");
       }
     } else {
       if (!form.rruleDtstartLocal) errors.rruleDtstartLocal = t("manage.form.required");
-      if (form.rruleDtstartLocal && form.rruleDtstartLocal < nowInTz) {
+      if (form.rruleDtstartLocal && isZonedLocalInPast(form.rruleDtstartLocal, eventZone)) {
         errors.rruleDtstartLocal = t("manage.form.dateInPast");
       }
       // Weekly with no BYDAY is ambiguous — backend would silently fall back to dtstart's weekday.
@@ -363,7 +358,6 @@ export function EventForm({
       locationLabel: f.locationLabel || null,
     };
     if (m === "edit") payload.status = f.status;
-    if (m === "create" && f.slug) payload.slug = f.slug;
     if (detached && !f.detachedFromImport) payload.detachedFromImport = true;
     if (duplicate && m === "create") {
       // The server decides series and venue for a copy; import linkage never travels.
@@ -377,8 +371,10 @@ export function EventForm({
     }
     if (f.coverImageUrl && !cover) payload.coverImagePath = f.coverImageUrl;
     if (f.scheduleKind === "single") {
-      payload.singleStartAt = datetimeLocalToIso(f.singleStartAt);
-      payload.singleEndAt = datetimeLocalToIso(f.singleEndAt);
+      // Start/End are wall-clock times in the event's timezone. Changing the
+      // timezone keeps the typed clock time and reads it in the new zone.
+      payload.singleStartAt = datetimeLocalToIso(f.singleStartAt, f.eventTimezone || "UTC");
+      payload.singleEndAt = datetimeLocalToIso(f.singleEndAt, f.eventTimezone || "UTC");
     } else {
       payload.rrule = f.rrule;
       payload.rruleDtstartLocal = f.rruleDtstartLocal;
@@ -605,15 +601,11 @@ export function EventForm({
           <div>
             <label>{t("manage.form.urlSlug")}</label>
             <input
-              value={form.slug}
-              onChange={(e) => { slugManuallyEdited.current = true; update("slug", e.target.value); }}
+              value=""
+              readOnly
+              disabled
               placeholder={t("manage.form.slugAutoGenerated")}
             />
-            {form.slug && (
-              <span className="meta" style={{ fontSize: "0.75rem" }}>
-                URL preview: events.danceresource.org/events/{form.slug}
-              </span>
-            )}
           </div>
         ) : (
           form.slug && (
@@ -848,6 +840,15 @@ export function EventForm({
               />
               {fieldErrors.singleEndAt && <span className="field-error">{fieldErrors.singleEndAt}</span>}
             </div>
+            <span className="meta event-form-tz-hint" style={{ fontSize: "0.75rem", gridColumn: "1 / -1" }}>
+              {t("manage.eventForm.timesInTimezone", {
+                // Offset on the event's own date, so a summer event shows summer time.
+                timezone: `${form.eventTimezone || "UTC"} (${getTzOffset(
+                  form.eventTimezone || "UTC",
+                  form.singleStartAt ? zonedLocalToUtc(form.singleStartAt, form.eventTimezone || "UTC") : undefined,
+                )})`,
+              })}
+            </span>
           </div>
         ) : (
           <div id="field-rruleDtstartLocal" style={{ marginTop: 12 }}>

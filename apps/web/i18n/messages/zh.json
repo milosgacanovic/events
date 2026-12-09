@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "例如：正念舞蹈",
   "manage.eventForm.tagReasonPlaceholder": "简短的背景信息有助于我们更快审查",
   "manage.eventForm.timezone": "时区",
+  "manage.eventForm.timesInTimezone": "开始和结束时间为活动所在时区：{timezone}",
   "manage.eventForm.timezoneHint": "输入以筛选 • {count}个时区可用",
   "manage.eventForm.unarchive": "取消归档",
   "manage.eventForm.venueLabel": "场地 / 标签",

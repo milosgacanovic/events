@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "לדוגמה: ריקוד מודע",
   "manage.eventForm.tagReasonPlaceholder": "הקשר קצר עוזר לנו לבדוק מהר יותר",
   "manage.eventForm.timezone": "אזור זמן",
+  "manage.eventForm.timesInTimezone": "ההתחלה והסיום הם באזור הזמן של האירוע: {timezone}",
   "manage.eventForm.timezoneHint": "הקלד לסינון • {count} אזורי זמן זמינים",
   "manage.eventForm.unarchive": "בטל ארכיון",
   "manage.eventForm.venueLabel": "מקום / תווית",

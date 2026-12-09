@@ -116,8 +116,9 @@ export function eventFormStateFromApi(data: AdminEventDetailResponse): EventForm
     languages: (data.languages ?? []).join(", "),
     scheduleKind: data.schedule_kind,
     eventTimezone: data.event_timezone ?? "UTC",
-    singleStartAt: isoToDatetimeLocal(data.single_start_at),
-    singleEndAt: isoToDatetimeLocal(data.single_end_at),
+    // Shown in the event's own timezone (not the browser's); saved the same way.
+    singleStartAt: isoToDatetimeLocal(data.single_start_at, data.event_timezone ?? "UTC"),
+    singleEndAt: isoToDatetimeLocal(data.single_end_at, data.event_timezone ?? "UTC"),
     rrule: data.rrule ?? "FREQ=WEEKLY;INTERVAL=1",
     rruleDtstartLocal: (data.rrule_dtstart_local ?? "").slice(0, 16),
     durationMinutes: data.duration_minutes?.toString() ?? "90",

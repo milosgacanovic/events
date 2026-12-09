@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "npr. svesni ples",
   "manage.eventForm.tagReasonPlaceholder": "Kratki kontekst nam pomaže da brže pregledamo",
   "manage.eventForm.timezone": "Vremenska zona",
+  "manage.eventForm.timesInTimezone": "Početak i kraj su u vremenskoj zoni događaja: {timezone}",
   "manage.eventForm.timezoneHint": "Kucajte za filtriranje • {count} vremenskih zona",
   "manage.eventForm.unarchive": "Dearhiviraj",
   "manage.eventForm.venueLabel": "Mesto / Oznaka",

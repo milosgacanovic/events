@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "例: コンシャスダンス",
   "manage.eventForm.tagReasonPlaceholder": "簡単なコンテキストがあると審査が早くなります",
   "manage.eventForm.timezone": "タイムゾーン",
+  "manage.eventForm.timesInTimezone": "開始・終了はイベントのタイムゾーンです：{timezone}",
   "manage.eventForm.timezoneHint": "入力して絞り込み・{count}件のタイムゾーンが利用可能",
   "manage.eventForm.unarchive": "アーカイブ解除",
   "manage.eventForm.venueLabel": "会場 / ラベル",

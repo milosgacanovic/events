@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "예: 의식 댄스",
   "manage.eventForm.tagReasonPlaceholder": "간단한 맥락이 검토에 도움이 됩니다",
   "manage.eventForm.timezone": "시간대",
+  "manage.eventForm.timesInTimezone": "시작과 종료는 이벤트 시간대 기준입니다: {timezone}",
   "manage.eventForm.timezoneHint": "입력하여 필터링 • {count}개의 시간대 이용 가능",
   "manage.eventForm.unarchive": "보관 취소",
   "manage.eventForm.venueLabel": "장소 / 레이블",

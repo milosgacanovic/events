@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "उदा. सचेत नृत्य",
   "manage.eventForm.tagReasonPlaceholder": "संक्षिप्त संदर्भ हमें तेज़ी से समीक्षा करने में मदद करता है",
   "manage.eventForm.timezone": "समय क्षेत्र",
+  "manage.eventForm.timesInTimezone": "शुरू और समाप्ति इवेंट के समय क्षेत्र में हैं: {timezone}",
   "manage.eventForm.timezoneHint": "फ़िल्टर करने के लिए टाइप करें • {count} समय क्षेत्र उपलब्ध",
   "manage.eventForm.unarchive": "अन-आर्काइव",
   "manage.eventForm.venueLabel": "स्थल / लेबल",

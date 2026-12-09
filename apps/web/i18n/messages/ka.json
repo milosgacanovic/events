@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "მაგ. შეგნებული ცეკვა",
   "manage.eventForm.tagReasonPlaceholder": "მოკლე კონტექსტი დაჩქარებს განხილვას",
   "manage.eventForm.timezone": "სასაათო სარტყელი",
+  "manage.eventForm.timesInTimezone": "დაწყება და დასრულება ღონისძიების დროის სარტყელშია: {timezone}",
   "manage.eventForm.timezoneHint": "აკრიფეთ გასაფილტრად • {count} დროის სარტყელი ხელმისაწვდომია",
   "manage.eventForm.unarchive": "არქივიდან აღდგენა",
   "manage.eventForm.venueLabel": "ადგილი / ლეიბლი",

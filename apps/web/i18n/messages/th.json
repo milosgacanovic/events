@@ -900,6 +900,7 @@
   "manage.eventForm.tagNamePlaceholder": "เช่น การเต้นรำอย่างมีสติ",
   "manage.eventForm.tagReasonPlaceholder": "บริบทสั้น ๆ ช่วยให้เราตรวจสอบได้เร็วขึ้น",
   "manage.eventForm.timezone": "เขตเวลา",
+  "manage.eventForm.timesInTimezone": "เวลาเริ่มและสิ้นสุดเป็นเขตเวลาของกิจกรรม: {timezone}",
   "manage.eventForm.timezoneHint": "พิมพ์เพื่อกรอง • มี {count} เขตเวลาให้เลือก",
   "manage.eventForm.unarchive": "ยกเลิกเก็บถาวร",
   "manage.eventForm.venueLabel": "สถานที่ / ป้ายกำกับ",
