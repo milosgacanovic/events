@@ -1636,3 +1636,8 @@ textarea.field-invalid {
   background-color: rgba(59, 130, 246, 0.12);
   border-color: rgba(59, 130, 246, 0.35);
 }
+/* Hint under the series checkbox, aligned with the label text (box + gap). */
+.manage-duplicate-series-hint {
+  display: block;
+  margin: 2px 0 0 21px;
+}

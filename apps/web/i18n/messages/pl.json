@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Skopiowano z „{title}”. Przed zapisaniem wybierz nową datę.",
   "manage.eventForm.duplicateNewDate": "Nowa data",
   "manage.eventForm.duplicateJoinSeries": "Pokaż razem z oryginałem jako jedną serię",
+  "manage.eventForm.duplicateJoinSeriesHint": "Zaznaczone: wyszukiwarka pokaże jedną kartę dla obu terminów. Niezaznaczone: każde wydarzenie ma własną kartę.",
   "manage.eventForm.delete": "Usuń",
   "manage.eventForm.detachedOn": "Odłączono {date}",
   "manage.eventForm.editEvent": "Edytuj wydarzenie",

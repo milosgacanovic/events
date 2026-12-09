@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Zkopírováno z „{title}“. Před uložením vyberte nové datum.",
   "manage.eventForm.duplicateNewDate": "Nové datum",
   "manage.eventForm.duplicateJoinSeries": "Zobrazit spolu s originálem jako jednu sérii",
+  "manage.eventForm.duplicateJoinSeriesHint": "Zaškrtnuto: vyhledávání ukáže jednu kartu pro oba termíny. Nezaškrtnuto: každá akce má vlastní kartu.",
   "manage.eventForm.delete": "Smazat",
   "manage.eventForm.detachedOn": "Odpojeno dne {date}",
   "manage.eventForm.editEvent": "Upravit akci",

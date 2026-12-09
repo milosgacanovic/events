@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Copiato da “{title}”. Scegli una nuova data prima di salvare.",
   "manage.eventForm.duplicateNewDate": "Nuova data",
   "manage.eventForm.duplicateJoinSeries": "Mostra insieme all’originale come un’unica serie",
+  "manage.eventForm.duplicateJoinSeriesHint": "Selezionato: la ricerca mostra una sola scheda per entrambe le date. Non selezionato: ogni evento ha la propria scheda.",
   "manage.eventForm.delete": "Elimina",
   "manage.eventForm.detachedOn": "Scollegato il {date}",
   "manage.eventForm.editEvent": "Modifica evento",

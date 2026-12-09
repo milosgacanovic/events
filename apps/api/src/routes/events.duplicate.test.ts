@@ -140,7 +140,18 @@ describe("POST /events with duplicateOf", () => {
     await app.close();
   });
 
-  it("joins the source series for a manual source by default", async () => {
+  it("omitting joinSeries means unticked: the copy starts its own series", async () => {
+    const app = await buildApp();
+    const res = await app.inject({ method: "POST", url: "/events", payload: payload({ duplicateOf: { sourceEventId: SOURCE_ID } }) });
+    expect(res.statusCode).toBe(201);
+    expect(createdInput().seriesId).toBeUndefined();
+    expect(recordActivity).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({
+      metadata: expect.objectContaining({ joinedSeries: false }),
+    }));
+    await app.close();
+  });
+
+  it("joins the source series for a manual source when ticked", async () => {
     const app = await buildApp();
     const res = await app.inject({ method: "POST", url: "/events", payload: payload() });
     expect(res.statusCode).toBe(201);
@@ -149,7 +160,7 @@ describe("POST /events with duplicateOf", () => {
     await app.close();
   });
 
-  it("starts a new series when the user opts out", async () => {
+  it("starts a new series when left unticked", async () => {
     const app = await buildApp();
     await app.inject({ method: "POST", url: "/events", payload: payload({ duplicateOf: { sourceEventId: SOURCE_ID, joinSeries: false } }) });
     expect(createdInput().seriesId).toBeUndefined();

@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "منسوخ من «{title}». اختر تاريخًا جديدًا قبل الحفظ.",
   "manage.eventForm.duplicateNewDate": "التاريخ الجديد",
   "manage.eventForm.duplicateJoinSeries": "اعرضه مع الحدث الأصلي كسلسلة واحدة",
+  "manage.eventForm.duplicateJoinSeriesHint": "عند التحديد: يعرض البحث بطاقة واحدة للتاريخين. بدون تحديد: لكل حدث بطاقته الخاصة.",
   "manage.eventForm.delete": "حذف",
   "manage.eventForm.detachedOn": "تم الفصل في {date}",
   "manage.eventForm.editEvent": "تعديل الحدث",

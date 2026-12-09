@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "დაკოპირებულია „{title}“-დან. შენახვამდე აირჩიეთ ახალი თარიღი.",
   "manage.eventForm.duplicateNewDate": "ახალი თარიღი",
   "manage.eventForm.duplicateJoinSeries": "ორიგინალთან ერთად ერთ სერიად ჩვენება",
+  "manage.eventForm.duplicateJoinSeriesHint": "მონიშნული: ძიება ორივე თარიღისთვის ერთ ბარათს აჩვენებს. მოუნიშნავი: თითოეულ ღონისძიებას საკუთარი ბარათი აქვს.",
   "manage.eventForm.delete": "წაშლა",
   "manage.eventForm.detachedOn": "გამოყოფილია {date}-ს",
   "manage.eventForm.editEvent": "ღონისძიების რედაქტირება",

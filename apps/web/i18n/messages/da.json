@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Kopieret fra “{title}”. Vælg en ny dato, før du gemmer.",
   "manage.eventForm.duplicateNewDate": "Ny dato",
   "manage.eventForm.duplicateJoinSeries": "Vis sammen med originalen som én serie",
+  "manage.eventForm.duplicateJoinSeriesHint": "Markeret: søgningen viser ét kort for begge datoer. Ikke markeret: hver begivenhed får sit eget kort.",
   "manage.eventForm.delete": "Slet",
   "manage.eventForm.detachedOn": "Frakoblet den {date}",
   "manage.eventForm.editEvent": "Rediger begivenhed",

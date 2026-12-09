@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Copiat din „{title}”. Alegeți o dată nouă înainte de a salva.",
   "manage.eventForm.duplicateNewDate": "Dată nouă",
   "manage.eventForm.duplicateJoinSeries": "Afișează împreună cu originalul ca o singură serie",
+  "manage.eventForm.duplicateJoinSeriesHint": "Bifat: căutarea afișează un singur card pentru ambele date. Nebifat: fiecare eveniment are propriul card.",
   "manage.eventForm.delete": "Șterge",
   "manage.eventForm.detachedOn": "Detașat la {date}",
   "manage.eventForm.editEvent": "Editare eveniment",

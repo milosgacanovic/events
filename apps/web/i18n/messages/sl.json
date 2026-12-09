@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Kopirano iz »{title}«. Pred shranjevanjem izberite nov datum.",
   "manage.eventForm.duplicateNewDate": "Nov datum",
   "manage.eventForm.duplicateJoinSeries": "Prikaži skupaj z izvirnikom kot eno serijo",
+  "manage.eventForm.duplicateJoinSeriesHint": "Označeno: iskanje prikaže eno kartico za oba datuma. Neoznačeno: vsak dogodek dobi svojo kartico.",
   "manage.eventForm.delete": "Izbriši",
   "manage.eventForm.detachedOn": "Ločeno {date}",
   "manage.eventForm.editEvent": "Uredi dogodek",

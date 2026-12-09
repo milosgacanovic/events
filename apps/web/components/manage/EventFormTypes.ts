@@ -284,3 +284,10 @@ export function duplicateOfPayload(info: DuplicateInfo, joinSeries: boolean) {
     },
   };
 }
+
+/**
+ * The "Show together with the original as one series" checkbox starts
+ * unticked: a copy is a standalone event with its own search card unless the
+ * organizer opts in.
+ */
+export const DEFAULT_JOIN_SERIES = false;

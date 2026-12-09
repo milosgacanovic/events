@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "“{title}” etkinliğinden kopyalandı. Kaydetmeden önce yeni bir tarih seçin.",
   "manage.eventForm.duplicateNewDate": "Yeni tarih",
   "manage.eventForm.duplicateJoinSeries": "Orijinalle birlikte tek bir seri olarak göster",
+  "manage.eventForm.duplicateJoinSeriesHint": "İşaretli: arama her iki tarih için tek bir kart gösterir. İşaretsiz: her etkinliğin kendi kartı olur.",
   "manage.eventForm.delete": "Sil",
   "manage.eventForm.detachedOn": "{date} tarihinde ayrıldı",
   "manage.eventForm.editEvent": "Etkinliği Düzenle",

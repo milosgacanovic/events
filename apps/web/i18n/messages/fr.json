@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Copié depuis « {title} ». Choisissez une nouvelle date avant d’enregistrer.",
   "manage.eventForm.duplicateNewDate": "Nouvelle date",
   "manage.eventForm.duplicateJoinSeries": "Afficher avec l’original comme une seule série",
+  "manage.eventForm.duplicateJoinSeriesHint": "Coché : la recherche affiche une seule carte pour les deux dates. Décoché : chaque événement a sa propre carte.",
   "manage.eventForm.delete": "Supprimer",
   "manage.eventForm.detachedOn": "Détaché le {date}",
   "manage.eventForm.editEvent": "Modifier l'événement",

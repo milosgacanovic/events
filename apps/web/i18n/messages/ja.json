@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "「{title}」からコピーしました。保存する前に新しい日付を選んでください。",
   "manage.eventForm.duplicateNewDate": "新しい日付",
   "manage.eventForm.duplicateJoinSeries": "元のイベントと同じシリーズとして表示",
+  "manage.eventForm.duplicateJoinSeriesHint": "オン：検索では両方の日程が1枚のカードにまとまります。オフ：各イベントが個別のカードになります。",
   "manage.eventForm.delete": "削除",
   "manage.eventForm.detachedOn": "{date}に切り離し",
   "manage.eventForm.editEvent": "イベントを編集",

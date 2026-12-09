@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "已从“{title}”复制。保存前请选择新日期。",
   "manage.eventForm.duplicateNewDate": "新日期",
   "manage.eventForm.duplicateJoinSeries": "与原活动合并显示为同一系列",
+  "manage.eventForm.duplicateJoinSeriesHint": "勾选：搜索中两个日期显示为一张卡片。不勾选：每个活动各有一张卡片。",
   "manage.eventForm.delete": "删除",
   "manage.eventForm.detachedOn": "于 {date} 解除关联",
   "manage.eventForm.editEvent": "编辑活动",

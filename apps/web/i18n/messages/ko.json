@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "“{title}”에서 복사했습니다. 저장하기 전에 새 날짜를 선택하세요.",
   "manage.eventForm.duplicateNewDate": "새 날짜",
   "manage.eventForm.duplicateJoinSeries": "원본과 함께 하나의 시리즈로 표시",
+  "manage.eventForm.duplicateJoinSeriesHint": "선택 시: 검색에서 두 날짜가 카드 하나로 표시됩니다. 선택 안 함: 각 이벤트가 별도의 카드로 표시됩니다.",
   "manage.eventForm.delete": "삭제",
   "manage.eventForm.detachedOn": "{date}에 분리됨",
   "manage.eventForm.editEvent": "이벤트 편집",

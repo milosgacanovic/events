@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Disalin dari “{title}”. Pilih tanggal baru sebelum menyimpan.",
   "manage.eventForm.duplicateNewDate": "Tanggal baru",
   "manage.eventForm.duplicateJoinSeries": "Tampilkan bersama acara asli sebagai satu seri",
+  "manage.eventForm.duplicateJoinSeriesHint": "Dicentang: pencarian menampilkan satu kartu untuk kedua tanggal. Tidak dicentang: setiap acara mendapat kartunya sendiri.",
   "manage.eventForm.delete": "Hapus",
   "manage.eventForm.detachedOn": "Dilepas pada {date}",
   "manage.eventForm.editEvent": "Edit Acara",

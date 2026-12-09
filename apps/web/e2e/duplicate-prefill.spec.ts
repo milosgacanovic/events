@@ -6,6 +6,7 @@ process.env.TZ = "UTC";
 import { expect, test } from "@playwright/test";
 
 import {
+  DEFAULT_JOIN_SERIES,
   applyDuplicateDate,
   duplicateFormState,
   duplicateOfPayload,
@@ -101,6 +102,12 @@ test.describe("duplicate prefill", () => {
     expect(state.externalId).toBe("");
     expect(state.seriesId).toBe("");
     expect(duplicateOfPayload(info, true)).toEqual({ duplicateOf: { sourceEventId: "src", joinSeries: false } });
+  });
+
+  test("series checkbox starts unticked: a copy is standalone by default", () => {
+    const { info } = duplicateFormState(template());
+    expect(DEFAULT_JOIN_SERIES).toBe(false);
+    expect(duplicateOfPayload(info, DEFAULT_JOIN_SERIES)).toEqual({ duplicateOf: { sourceEventId: "src", joinSeries: false } });
   });
 
   test("series checkbox: ticked joins, unticked does not", () => {

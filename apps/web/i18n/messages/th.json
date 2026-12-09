@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "คัดลอกจาก “{title}” เลือกวันที่ใหม่ก่อนบันทึก",
   "manage.eventForm.duplicateNewDate": "วันที่ใหม่",
   "manage.eventForm.duplicateJoinSeries": "แสดงร่วมกับต้นฉบับเป็นซีรีส์เดียวกัน",
+  "manage.eventForm.duplicateJoinSeriesHint": "เมื่อเลือก: การค้นหาจะแสดงการ์ดเดียวสำหรับทั้งสองวัน เมื่อไม่เลือก: แต่ละกิจกรรมจะมีการ์ดของตัวเอง",
   "manage.eventForm.delete": "ลบ",
   "manage.eventForm.detachedOn": "แยกออกเมื่อ {date}",
   "manage.eventForm.editEvent": "แก้ไขกิจกรรม",

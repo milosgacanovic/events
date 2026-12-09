@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Скопировано из «{title}». Перед сохранением выберите новую дату.",
   "manage.eventForm.duplicateNewDate": "Новая дата",
   "manage.eventForm.duplicateJoinSeries": "Показывать вместе с оригиналом как одну серию",
+  "manage.eventForm.duplicateJoinSeriesHint": "Отмечено: в поиске обе даты будут на одной карточке. Не отмечено: у каждого события своя карточка.",
   "manage.eventForm.delete": "Удалить",
   "manage.eventForm.detachedOn": "Отсоединено {date}",
   "manage.eventForm.editEvent": "Редактировать мероприятие",

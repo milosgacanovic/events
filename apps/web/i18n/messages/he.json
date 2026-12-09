@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "הועתק מ„{title}”. בחרו תאריך חדש לפני השמירה.",
   "manage.eventForm.duplicateNewDate": "תאריך חדש",
   "manage.eventForm.duplicateJoinSeries": "הצגה יחד עם המקור כסדרה אחת",
+  "manage.eventForm.duplicateJoinSeriesHint": "מסומן: החיפוש מציג כרטיס אחד לשני התאריכים. לא מסומן: לכל אירוע כרטיס משלו.",
   "manage.eventForm.delete": "מחק",
   "manage.eventForm.detachedOn": "נותק בתאריך {date}",
   "manage.eventForm.editEvent": "ערוך אירוע",

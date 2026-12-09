@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Αντιγράφηκε από «{title}». Επιλέξτε νέα ημερομηνία πριν την αποθήκευση.",
   "manage.eventForm.duplicateNewDate": "Νέα ημερομηνία",
   "manage.eventForm.duplicateJoinSeries": "Εμφάνιση μαζί με το πρωτότυπο ως μία σειρά",
+  "manage.eventForm.duplicateJoinSeriesHint": "Επιλεγμένο: η αναζήτηση δείχνει μία κάρτα και για τις δύο ημερομηνίες. Μη επιλεγμένο: κάθε εκδήλωση έχει δική της κάρτα.",
   "manage.eventForm.delete": "Διαγραφή",
   "manage.eventForm.detachedOn": "Αποσυνδέθηκε στις {date}",
   "manage.eventForm.editEvent": "Επεξεργασία Εκδήλωσης",

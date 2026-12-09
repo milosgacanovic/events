@@ -228,7 +228,7 @@ See `constitution.md` in this directory for complete behavior and field-level re
   `duplicate: { sourceEventId, sourceSlug, sourceTitle, canJoinSeries }`.
   `canJoinSeries` is false for imported/detached sources.
 - `POST /api/events` accepts optional
-  `duplicateOf: { sourceEventId: uuid, joinSeries?: boolean (default true) }`:
+  `duplicateOf: { sourceEventId: uuid, joinSeries?: boolean (default false) }`:
   - the source edit check runs again (`403`/`404`); service accounts get `400`
   - `externalSource`, `externalId`, `isImported`, `importSource` and `seriesId`
     from the body are ignored; the copy joins `source.series_id` only when

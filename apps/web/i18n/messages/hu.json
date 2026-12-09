@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Másolva innen: „{title}”. Mentés előtt válasszon új dátumot.",
   "manage.eventForm.duplicateNewDate": "Új dátum",
   "manage.eventForm.duplicateJoinSeries": "Megjelenítés az eredetivel együtt egy sorozatként",
+  "manage.eventForm.duplicateJoinSeriesHint": "Bejelölve: a keresés egy kártyát mutat mindkét időpontra. Bejelöletlenül: minden esemény saját kártyát kap.",
   "manage.eventForm.delete": "Törlés",
   "manage.eventForm.detachedOn": "Leválasztva: {date}",
   "manage.eventForm.editEvent": "Esemény szerkesztése",

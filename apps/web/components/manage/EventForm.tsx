@@ -15,7 +15,7 @@ import { ImportWarningBanner } from "./ImportWarningBanner";
 import { LocationSearchField } from "./LocationSearchField";
 import { RruleBuilder } from "./RruleBuilder";
 import type { DuplicateInfo, EventFormState } from "./EventFormTypes";
-import { applyDuplicateDate, duplicateOfPayload, newEventFormState } from "./EventFormTypes";
+import { applyDuplicateDate, DEFAULT_JOIN_SERIES, duplicateOfPayload, newEventFormState } from "./EventFormTypes";
 import { csvToArray, datetimeLocalToIso } from "../../lib/formUtils";
 import { isZonedLocalInPast, zonedLocalToUtc } from "../../lib/zonedTime";
 import { authorizedGet, authorizedPatch, authorizedPost, authorizedUpload } from "../../lib/manageApi";
@@ -127,7 +127,7 @@ export function EventForm({
   const [alertMsg, setAlertMsg] = useState("");
   const [navConfirmHref, setNavConfirmHref] = useState<string | null>(null);
   const [duplicateDate, setDuplicateDate] = useState("");
-  const [joinSeries, setJoinSeries] = useState(true);
+  const [joinSeries, setJoinSeries] = useState(DEFAULT_JOIN_SERIES);
   const backHref = typeof window !== "undefined" ? (sessionStorage.getItem("manageEventsUrl") || "/manage/events") : "/manage/events";
 
   const savedStatusRef = useRef<string>(initialState?.status ?? "draft");
@@ -572,6 +572,11 @@ export function EventForm({
               />
               <span>{t("manage.eventForm.duplicateJoinSeries")}</span>
             </label>
+          )}
+          {duplicate.canJoinSeries && (
+            <span className="meta manage-duplicate-series-hint" style={{ fontSize: "0.75rem" }}>
+              {t("manage.eventForm.duplicateJoinSeriesHint")}
+            </span>
           )}
         </div>
       )}

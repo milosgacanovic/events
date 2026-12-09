@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Kopioitu tapahtumasta ”{title}”. Valitse uusi päivämäärä ennen tallentamista.",
   "manage.eventForm.duplicateNewDate": "Uusi päivämäärä",
   "manage.eventForm.duplicateJoinSeries": "Näytä alkuperäisen kanssa yhtenä sarjana",
+  "manage.eventForm.duplicateJoinSeriesHint": "Valittuna: haku näyttää yhden kortin molemmille päivämäärille. Ilman valintaa: jokainen tapahtuma saa oman korttinsa.",
   "manage.eventForm.delete": "Poista",
   "manage.eventForm.detachedOn": "Irrotettu {date}",
   "manage.eventForm.editEvent": "Muokkaa tapahtumaa",

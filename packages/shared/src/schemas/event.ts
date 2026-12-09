@@ -65,7 +65,7 @@ const createEventBaseSchema = z.object({
     duplicateOf: z
       .object({
         sourceEventId: uuidSchema,
-        joinSeries: z.boolean().default(true),
+        joinSeries: z.boolean().default(false),
       })
       .optional(),
   });

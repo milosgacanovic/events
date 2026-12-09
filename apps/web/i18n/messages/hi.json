@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "“{title}” से कॉपी किया गया। सहेजने से पहले नई तारीख चुनें।",
   "manage.eventForm.duplicateNewDate": "नई तारीख",
   "manage.eventForm.duplicateJoinSeries": "मूल के साथ एक श्रृंखला के रूप में दिखाएँ",
+  "manage.eventForm.duplicateJoinSeriesHint": "चुना हुआ: खोज दोनों तारीखों के लिए एक ही कार्ड दिखाती है। न चुना हुआ: हर इवेंट का अपना कार्ड होता है।",
   "manage.eventForm.delete": "हटाएँ",
   "manage.eventForm.detachedOn": "{date} को अलग किया गया",
   "manage.eventForm.editEvent": "कार्यक्रम संपादित करें",

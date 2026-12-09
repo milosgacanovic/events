@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Đã sao chép từ “{title}”. Hãy chọn ngày mới trước khi lưu.",
   "manage.eventForm.duplicateNewDate": "Ngày mới",
   "manage.eventForm.duplicateJoinSeries": "Hiển thị cùng sự kiện gốc như một chuỗi",
+  "manage.eventForm.duplicateJoinSeriesHint": "Khi chọn: tìm kiếm hiển thị một thẻ cho cả hai ngày. Khi bỏ chọn: mỗi sự kiện có thẻ riêng.",
   "manage.eventForm.delete": "Xóa",
   "manage.eventForm.detachedOn": "Tách ra vào {date}",
   "manage.eventForm.editEvent": "Chỉnh sửa sự kiện",

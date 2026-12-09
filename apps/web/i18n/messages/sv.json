@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Kopierat från ”{title}”. Välj ett nytt datum innan du sparar.",
   "manage.eventForm.duplicateNewDate": "Nytt datum",
   "manage.eventForm.duplicateJoinSeries": "Visa tillsammans med originalet som en serie",
+  "manage.eventForm.duplicateJoinSeriesHint": "Markerad: sökningen visar ett kort för båda datumen. Omarkerad: varje evenemang får ett eget kort.",
   "manage.eventForm.delete": "Ta bort",
   "manage.eventForm.detachedOn": "Frånkopplat {date}",
   "manage.eventForm.editEvent": "Redigera evenemang",

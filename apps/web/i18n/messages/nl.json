@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Gekopieerd van ‘{title}’. Kies een nieuwe datum voordat u opslaat.",
   "manage.eventForm.duplicateNewDate": "Nieuwe datum",
   "manage.eventForm.duplicateJoinSeries": "Samen met het origineel als één reeks tonen",
+  "manage.eventForm.duplicateJoinSeriesHint": "Aangevinkt: de zoekresultaten tonen één kaart voor beide datums. Niet aangevinkt: elk evenement krijgt een eigen kaart.",
   "manage.eventForm.delete": "Verwijderen",
   "manage.eventForm.detachedOn": "Losgekoppeld op {date}",
   "manage.eventForm.editEvent": "Evenement bewerken",

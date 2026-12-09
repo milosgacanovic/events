@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Afritað af „{title}“. Veldu nýja dagsetningu áður en þú vistar.",
   "manage.eventForm.duplicateNewDate": "Ný dagsetning",
   "manage.eventForm.duplicateJoinSeries": "Sýna með upprunalega viðburðinum sem eina röð",
+  "manage.eventForm.duplicateJoinSeriesHint": "Hakað: leitin sýnir eitt spjald fyrir báðar dagsetningar. Óhakað: hver viðburður fær sitt eigið spjald.",
   "manage.eventForm.delete": "Eyða",
   "manage.eventForm.detachedOn": "Aðskilið {date}",
   "manage.eventForm.editEvent": "Breyta viðburði",

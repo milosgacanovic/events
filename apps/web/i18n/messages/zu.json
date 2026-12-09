@@ -803,6 +803,7 @@
   "manage.eventForm.duplicateNotice": "Kukopishwe ku-“{title}”. Khetha usuku olusha ngaphambi kokulondoloza.",
   "manage.eventForm.duplicateNewDate": "Usuku olusha",
   "manage.eventForm.duplicateJoinSeries": "Bonisa kanye nowokuqala njengochungechunge olulodwa",
+  "manage.eventForm.duplicateJoinSeriesHint": "Uma kumakiwe: ukusesha kukhombisa ikhadi elilodwa lazo zombili izinsuku. Uma kungamakiwe: umcimbi ngamunye uthola ikhadi lawo.",
   "manage.eventForm.delete": "Susa",
   "manage.eventForm.detachedOn": "Yahlukana ngo-{date}",
   "manage.eventForm.editEvent": "Hlela Umcimbi",
