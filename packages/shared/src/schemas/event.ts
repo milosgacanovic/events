@@ -60,6 +60,14 @@ const createEventBaseSchema = z.object({
     // omitted, the server defaults series_id to the new event's id so every
     // event is always part of some "series", even if it's just itself.
     seriesId: uuidSchema.nullable().optional(),
+    // Set by the Manage "Duplicate" flow. The server re-checks edit access on
+    // the source, decides the series itself and never copies import linkage.
+    duplicateOf: z
+      .object({
+        sourceEventId: uuidSchema,
+        joinSeries: z.boolean().default(true),
+      })
+      .optional(),
   });
 
 function hasDefinedExternalPair(value: { externalSource?: string | null; externalId?: string | null }) {
@@ -134,6 +142,7 @@ export const createEventSchema = createEventBaseSchema
   );
 
 export const updateEventSchema = createEventBaseSchema
+  .omit({ duplicateOf: true })
   .partial()
   .extend({
     status: eventStatusSchema.optional(),

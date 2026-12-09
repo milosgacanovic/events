@@ -327,12 +327,18 @@ export function RruleBuilder({
   durationMinutes,
   eventTimezone,
   onChange,
+  initialStartTime,
+  requireStartDate = false,
 }: {
   rrule: string;
   dtstartLocal: string;
   durationMinutes: string;
   eventTimezone?: string;
   onChange: (rrule: string, dtstartLocal: string, durationMinutes: string) => void;
+  /** Time of day to start with when dtstartLocal has no date yet (Duplicate). */
+  initialStartTime?: string;
+  /** Leave the start date empty (and focused) instead of defaulting to today. */
+  requireStartDate?: boolean;
 }) {
   const { t, locale } = useI18n();
 
@@ -378,15 +384,15 @@ export function RruleBuilder({
   // Date + times
   const [startDate, setStartDate] = useState<string>(() => {
     if (dtstartLocal && dtstartLocal.length >= 10) return dtstartLocal.slice(0, 10);
-    return todayISODate();
+    return requireStartDate ? "" : todayISODate();
   });
   const [startTime, setStartTime] = useState<string>(() => {
     if (dtstartLocal && dtstartLocal.length >= 16) return dtstartLocal.slice(11, 16);
-    return "19:00";
+    return initialStartTime || "19:00";
   });
   const [endTime, setEndTime] = useState<string>(() => {
     const dur = parseInt(durationMinutes, 10) || 90;
-    const st = dtstartLocal && dtstartLocal.length >= 16 ? dtstartLocal.slice(11, 16) : "19:00";
+    const st = dtstartLocal && dtstartLocal.length >= 16 ? dtstartLocal.slice(11, 16) : initialStartTime || "19:00";
     return addMinutesToTime(st, dur);
   });
 
@@ -845,6 +851,8 @@ export function RruleBuilder({
           id="rrule-start-date"
           type="date"
           value={startDate}
+          required={requireStartDate}
+          autoFocus={requireStartDate && !startDate}
           onChange={(e) => setStartDate(e.target.value)}
         />
       </div>

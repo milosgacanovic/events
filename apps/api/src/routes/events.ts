@@ -27,6 +27,7 @@ import { archiveEvent, cancelEvent, publishEvent, regenerateOccurrences, syncSer
 import { SERIES_INDEX, type SeriesDoc } from "../services/meiliService";
 import { deriveSeriesCadence } from "../services/seriesCadenceService";
 import { recordActivity } from "../services/activityLogger";
+import { isImportedSource } from "../utils/eventDuplicate";
 import { logValidation } from "../utils/validationError";
 import { enforceWriteRateLimit } from "../utils/enforceWriteRateLimit";
 import { getCityPagePath } from "../db/cityRepo";
@@ -732,16 +733,65 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
 
     const auth = request.auth!;
     const userId = await findOrCreateUserBySub(app.db, auth.sub, auth.name ?? auth.preferredUsername, auth.email, auth.roles);
-    const normalizedInput = {
-      ...parsed.data,
-      coverImagePath: resolveCoverImagePath(parsed.data),
+    const { duplicateOf, ...createInput } = parsed.data;
+    let normalizedInput = {
+      ...createInput,
+      coverImagePath: resolveCoverImagePath(createInput),
     };
+    const serviceAccount = await isServiceAccount(app.db, auth.sub);
+
+    // Manage "Duplicate": same permission as editing the source. The copy is
+    // always a manual event: import linkage is dropped, and the series is
+    // decided here (only copies of manual events may join the source's series,
+    // since an imported series id belongs to the importer). The source's venue
+    // is cloned so editing the copy's coordinates never moves the original.
+    let duplicateSource: Awaited<ReturnType<typeof getEventById>> = null;
+    let joinedSeries = false;
+    if (duplicateOf) {
+      if (serviceAccount) {
+        reply.code(400);
+        return { error: "duplicate_not_allowed_for_service_account" };
+      }
+      duplicateSource = await getEventById(app.db, duplicateOf.sourceEventId);
+      if (!duplicateSource) {
+        reply.code(404);
+        return { error: "duplicate_source_not_found" };
+      }
+      if (!auth.isAdmin) {
+        await requireEventAccess(app.db, userId, duplicateSource.id, false);
+      }
+
+      joinedSeries = duplicateOf.joinSeries && !isImportedSource(duplicateSource);
+      normalizedInput = {
+        ...normalizedInput,
+        externalSource: undefined,
+        externalId: undefined,
+        isImported: undefined,
+        importSource: undefined,
+        seriesId: joinedSeries ? duplicateSource.series_id : undefined,
+      };
+
+      if (normalizedInput.locationId) {
+        const sourceLocation = await getEventDefaultLocation(app.db, duplicateSource.id);
+        if (sourceLocation && sourceLocation.id === normalizedInput.locationId) {
+          const clone = await createLocation(app.db, {
+            label: sourceLocation.label,
+            formattedAddress: sourceLocation.formatted_address ?? "",
+            countryCode: sourceLocation.country_code,
+            city: sourceLocation.city,
+            lat: Number(sourceLocation.lat),
+            lng: Number(sourceLocation.lng),
+          });
+          normalizedInput = { ...normalizedInput, locationId: clone.id };
+        }
+      }
+    }
 
     // Guard against the "importer token posts a non-imported event" loophole
     // that produced the 4 anomalous rows on 2026-02-26 (import source + id
     // blank, so the unique-pair dedup couldn't trigger and duplicates slipped
     // through). A service-account caller MUST identify the upstream row.
-    if (await isServiceAccount(app.db, auth.sub)) {
+    if (serviceAccount) {
       if (!normalizedInput.externalSource || !normalizedInput.externalId) {
         reply.code(400);
         return { error: "service_account_missing_external_ref" };
@@ -788,11 +838,21 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
     }
 
     recordActivity(app.db, request, {
-      action: "event.create",
+      action: duplicateSource ? "event.duplicate" : "event.create",
       targetType: "event",
       targetId: event.id,
       targetLabel: event.title,
       snapshot: event as unknown as Record<string, unknown>,
+      ...(duplicateSource
+        ? {
+            metadata: {
+              sourceEventId: duplicateSource.id,
+              sourceSlug: duplicateSource.slug,
+              sourceTitle: duplicateSource.title,
+              joinedSeries,
+            },
+          }
+        : {}),
     });
 
     reply.code(201);

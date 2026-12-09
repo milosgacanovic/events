@@ -22,6 +22,7 @@ import {
 import { resolveUserId, requireEventAccess, requireOrganizerAccess } from "../middleware/ownership";
 import { geocodeSearch } from "../services/geocodeService";
 import { clearSearchCache } from "../services/searchCache";
+import { buildDuplicateTemplate } from "../utils/eventDuplicate";
 import { logValidation } from "../utils/validationError";
 
 const eventQuerySchema = z.object({
@@ -367,6 +368,32 @@ const adminContentRoutes: FastifyPluginAsync = async (app) => {
     }
 
     return item;
+  });
+
+  // Prefill for the Manage "Duplicate" form. Read-only: nothing is written
+  // until the user saves the new event through POST /events.
+  app.get("/admin/events/:id/duplicate", async (request, reply) => {
+    await app.requireEditor(request);
+
+    const params = z.object({ id: z.string().uuid() }).safeParse(request.params);
+    if (!params.success) {
+      reply.code(400);
+      return logValidation(request, params.error);
+    }
+
+    const auth = request.auth!;
+    if (!auth.isAdmin) {
+      const userId = await resolveUserId(app.db, auth);
+      await requireEventAccess(app.db, userId, params.data.id, false);
+    }
+
+    const item = await getAdminEventById(app.db, params.data.id);
+    if (!item) {
+      reply.code(404);
+      return { error: "not_found" };
+    }
+
+    return buildDuplicateTemplate(item);
   });
 
   app.get("/admin/organizers/:id", async (request, reply) => {

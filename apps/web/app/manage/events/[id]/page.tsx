@@ -74,6 +74,7 @@ export default function EditEventPage() {
         initialStatusMessage={initialStatus || undefined}
         onDelete={(savedStatus || state.status) === "archived" ? () => void handleDelete() : undefined}
         onStatusChange={setSavedStatus}
+        duplicateHref={`/manage/events/new?duplicateFrom=${id}`}
         extraActions={isAdmin ? (
           <button type="button" className="secondary-btn" onClick={() => setShowAssign(true)}>
             {t("manage.common.assignToUser")}

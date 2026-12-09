@@ -803,6 +803,7 @@ export default function MyEventsPage() {
                   key={event.id}
                   id={event.id}
                   slug={event.slug}
+                  duplicateHref={`/manage/events/new?duplicateFrom=${event.id}`}
                   title={event.title}
                   status={event.status}
                   visibility={event.visibility}

@@ -218,6 +218,28 @@ See `constitution.md` in this directory for complete behavior and field-level re
   The schema and storage ship unconditionally so importers can start sending
   `seriesId` before the UX is turned on.
 
+## Duplicate Event (Manage)
+- `GET /api/admin/events/:id/duplicate` (editor; same access rule as editing the
+  source: owner, explicit event user, linked host manager, or admin; else `403`,
+  missing `404`). Read-only prefill: the `GET /api/admin/events/:id` shape with
+  `id`, `slug`, `status` (`draft`), import fields, `seriesId`,
+  `descriptionJson.importMeta` and the recurrence bounds (`UNTIL`, `COUNT`,
+  `EXDATE`) cleared, plus
+  `duplicate: { sourceEventId, sourceSlug, sourceTitle, canJoinSeries }`.
+  `canJoinSeries` is false for imported/detached sources.
+- `POST /api/events` accepts optional
+  `duplicateOf: { sourceEventId: uuid, joinSeries?: boolean (default true) }`:
+  - the source edit check runs again (`403`/`404`); service accounts get `400`
+  - `externalSource`, `externalId`, `isImported`, `importSource` and `seriesId`
+    from the body are ignored; the copy joins `source.series_id` only when
+    `joinSeries` and the source is manual, otherwise it starts a new series
+  - if `locationId` is the source's venue, the venue row is cloned so the copy
+    never shares (and can never move) the source's location
+  - the activity log gets `event.duplicate` with
+    `metadata: { sourceEventId, sourceSlug, sourceTitle, joinedSeries }`
+  - everything else is a normal create: new owner, `draft`, fresh slug, no
+    RSVPs/saves/comments/reports. Not accepted on `PATCH`.
+
 ## Event Cover Image (Phase 1)
 - Storage field remains `events.cover_image_path` (nullable text).
 - `POST /api/events` and `PATCH /api/events/:id` accept:

@@ -56,6 +56,7 @@ type Pagination = { page: number; pageSize: number; totalPages: number; totalIte
 const ACTION_OPTIONS = [
   { value: "", label: "All actions" },
   { value: "event.create", label: "Event created" },
+  { value: "event.duplicate", label: "Event duplicated" },
   { value: "event.edit", label: "Event edited" },
   { value: "event.publish", label: "Event published" },
   { value: "event.unpublish", label: "Event unpublished" },

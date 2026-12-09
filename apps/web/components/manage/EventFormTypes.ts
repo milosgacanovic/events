@@ -191,3 +191,85 @@ export function newEventFormState(): EventFormState {
     organizerRoles: [],
   };
 }
+
+/** GET /admin/events/:id/duplicate — sanitized prefill for the Duplicate flow. */
+export type DuplicateTemplateResponse = AdminEventDetailResponse & {
+  duplicate: {
+    sourceEventId: string;
+    sourceSlug: string;
+    sourceTitle: string;
+    canJoinSeries: boolean;
+  };
+};
+
+export type DuplicateInfo = DuplicateTemplateResponse["duplicate"] & {
+  /** Time of day of the source start/end ("HH:mm", form-local like the inputs). */
+  startTime: string;
+  endTime: string;
+  /** Calendar days between source start and end date (multi-day events). */
+  dayOffset: number;
+};
+
+function daysBetween(fromDate: string, toDate: string): number {
+  const from = Date.parse(`${fromDate}T00:00:00Z`);
+  const to = Date.parse(`${toDate}T00:00:00Z`);
+  if (Number.isNaN(from) || Number.isNaN(to)) return 0;
+  return Math.max(0, Math.round((to - from) / 86_400_000));
+}
+
+function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Prefill state for a duplicate: everything authored is kept, the date is left
+ * empty. Times of day and the multi-day span are kept in `info` so picking a
+ * new date fills start and end (see applyDuplicateDate).
+ */
+export function duplicateFormState(template: DuplicateTemplateResponse): { state: EventFormState; info: DuplicateInfo } {
+  const base = eventFormStateFromApi(template);
+  let startTime = "";
+  let endTime = "";
+  let dayOffset = 0;
+
+  if (base.scheduleKind === "single") {
+    startTime = base.singleStartAt.slice(11, 16);
+    endTime = base.singleEndAt.slice(11, 16);
+    dayOffset = daysBetween(base.singleStartAt.slice(0, 10), base.singleEndAt.slice(0, 10));
+  } else {
+    startTime = base.rruleDtstartLocal.slice(11, 16);
+  }
+
+  return {
+    state: {
+      ...base,
+      id: "",
+      slug: "",
+      status: "draft",
+      singleStartAt: "",
+      singleEndAt: "",
+      rruleDtstartLocal: "",
+      isImported: false,
+      importSource: null,
+      externalSource: "",
+      externalId: "",
+      seriesId: "",
+      detachedFromImport: false,
+      detachedAt: null,
+    },
+    info: { ...template.duplicate, startTime, endTime, dayOffset },
+  };
+}
+
+/** New start/end (datetime-local strings) for a duplicate once a date is picked. */
+export function applyDuplicateDate(date: string, info: DuplicateInfo): { start: string; end: string } {
+  if (!date) return { start: "", end: "" };
+  const startTime = info.startTime || "00:00";
+  const endTime = info.endTime || startTime;
+  return {
+    start: `${date}T${startTime}`,
+    end: `${addDays(date, info.dayOffset)}T${endTime}`,
+  };
+}

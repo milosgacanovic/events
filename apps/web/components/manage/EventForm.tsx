@@ -14,8 +14,8 @@ import { HostLinker } from "./HostLinker";
 import { ImportWarningBanner } from "./ImportWarningBanner";
 import { LocationSearchField } from "./LocationSearchField";
 import { RruleBuilder } from "./RruleBuilder";
-import type { EventFormState } from "./EventFormTypes";
-import { newEventFormState } from "./EventFormTypes";
+import type { DuplicateInfo, EventFormState } from "./EventFormTypes";
+import { applyDuplicateDate, newEventFormState } from "./EventFormTypes";
 import { csvToArray, datetimeLocalToIso } from "../../lib/formUtils";
 import { authorizedGet, authorizedPatch, authorizedPost, authorizedUpload } from "../../lib/manageApi";
 import { apiBase } from "../../lib/api";
@@ -85,6 +85,8 @@ export function EventForm({
   onDelete,
   onStatusChange,
   initialStatusMessage,
+  duplicate,
+  duplicateHref,
 }: {
   mode: "create" | "edit";
   initialState?: EventFormState;
@@ -92,6 +94,10 @@ export function EventForm({
   onDelete?: () => void;
   onStatusChange?: (status: string) => void;
   initialStatusMessage?: string;
+  /** Create mode only: the form is prefilled from this source event. */
+  duplicate?: DuplicateInfo;
+  /** Edit mode: link to the Duplicate form for this event. */
+  duplicateHref?: string;
 }) {
   const { getToken, roles: authRoles } = useKeycloakAuth();
   const isAdmin = authRoles.includes(ROLE_ADMIN);
@@ -119,6 +125,8 @@ export function EventForm({
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [alertMsg, setAlertMsg] = useState("");
   const [navConfirmHref, setNavConfirmHref] = useState<string | null>(null);
+  const [duplicateDate, setDuplicateDate] = useState("");
+  const [joinSeries, setJoinSeries] = useState(true);
   const backHref = typeof window !== "undefined" ? (sessionStorage.getItem("manageEventsUrl") || "/manage/events") : "/manage/events";
 
   const slugManuallyEdited = useRef(false);
@@ -357,10 +365,18 @@ export function EventForm({
     if (m === "edit") payload.status = f.status;
     if (m === "create" && f.slug) payload.slug = f.slug;
     if (detached && !f.detachedFromImport) payload.detachedFromImport = true;
-    if (f.seriesId) payload.seriesId = f.seriesId;
-    if (f.externalSource || f.externalId) {
-      payload.externalSource = f.externalSource || null;
-      payload.externalId = f.externalId || null;
+    if (duplicate && m === "create") {
+      // The server decides series and venue for a copy; import linkage never travels.
+      payload.duplicateOf = {
+        sourceEventId: duplicate.sourceEventId,
+        joinSeries: duplicate.canJoinSeries && joinSeries,
+      };
+    } else {
+      if (f.seriesId) payload.seriesId = f.seriesId;
+      if (f.externalSource || f.externalId) {
+        payload.externalSource = f.externalSource || null;
+        payload.externalId = f.externalId || null;
+      }
     }
     if (f.coverImageUrl && !cover) payload.coverImagePath = f.coverImageUrl;
     if (f.scheduleKind === "single") {
@@ -550,6 +566,17 @@ export function EventForm({
 
   return (
     <form className="manage-form" onSubmit={(e) => void handleSubmit(e)}>
+      {duplicate && mode === "create" && (
+        <div className="manage-duplicate-banner" role="status">
+          <p>{t("manage.eventForm.duplicateNotice", { title: duplicate.sourceTitle })}</p>
+          {duplicate.canJoinSeries && (
+            <label className="manage-duplicate-series">
+              <input type="checkbox" checked={joinSeries} onChange={(e) => setJoinSeries(e.target.checked)} />
+              {t("manage.eventForm.duplicateJoinSeries")}
+            </label>
+          )}
+        </div>
+      )}
       {showImportWarning && (
         <ImportWarningBanner
           isDetached={form.detachedFromImport}
@@ -766,6 +793,32 @@ export function EventForm({
           )}
         </div>
 
+        {form.scheduleKind === "single" && duplicate && mode === "create" && (
+          <div className="manage-duplicate-date" style={{ marginTop: 12 }}>
+            <label htmlFor="duplicate-new-date">
+              {t("manage.eventForm.duplicateNewDate")} <span className="field-required-mark">*</span>
+            </label>
+            <input
+              id="duplicate-new-date"
+              type="date"
+              required
+              autoFocus
+              value={duplicateDate}
+              onChange={(e) => {
+                const date = e.target.value;
+                setDuplicateDate(date);
+                const { start, end } = applyDuplicateDate(date, duplicate);
+                update("singleStartAt", start);
+                update("singleEndAt", end);
+                if (fieldErrors.singleStartAt || fieldErrors.singleEndAt) {
+                  setFieldErrors((p) => ({ ...p, singleStartAt: "", singleEndAt: "" }));
+                }
+              }}
+              className={fieldErrors.singleStartAt ? "field-invalid" : undefined}
+            />
+          </div>
+        )}
+
         {form.scheduleKind === "single" ? (
           <div className="event-form-datetime-row">
             <div id="field-singleStartAt">
@@ -801,6 +854,8 @@ export function EventForm({
               dtstartLocal={form.rruleDtstartLocal}
               durationMinutes={form.durationMinutes}
               eventTimezone={form.eventTimezone}
+              initialStartTime={duplicate?.startTime || undefined}
+              requireStartDate={Boolean(duplicate && mode === "create")}
               onChange={(newRrule, newDtstart, newDuration) => {
                 update("rrule", newRrule);
                 update("rruleDtstartLocal", newDtstart);
@@ -1077,6 +1132,16 @@ export function EventForm({
               </button>
             )}
             {extraActions}
+            {mode === "edit" && duplicateHref && (
+              <button
+                type="button"
+                className="secondary-btn"
+                disabled={saving}
+                onClick={() => (isDirty ? setNavConfirmHref(duplicateHref) : router.push(duplicateHref))}
+              >
+                {t("manage.eventCard.duplicate")}
+              </button>
+            )}
             {onDelete && (
               <button type="button" className="manage-btn-delete" style={{ padding: "8px 18px", borderRadius: 4, cursor: "pointer", fontWeight: 500, fontSize: "0.9rem" }} onClick={() => setDeleteConfirmOpen(true)} disabled={saving}>
                 {t("manage.eventForm.delete")}

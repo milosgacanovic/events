@@ -42,6 +42,8 @@ type ManageEventCardProps = {
   onDelete?: () => void;
   onReattach?: () => void;
   onMakePublic?: () => void;
+  /** Link to the Duplicate form (prefilled create form; nothing saved until the user saves). */
+  duplicateHref?: string;
   saveCount?: number;
   rsvpCount?: number;
   commentCount?: number;
@@ -84,6 +86,7 @@ export function ManageEventCard({
   onDelete,
   onReattach,
   onMakePublic,
+  duplicateHref,
   saveCount,
   rsvpCount,
   commentCount,
@@ -166,6 +169,11 @@ export function ManageEventCard({
           <Link href={`/manage/events/${id}`} className="manage-card-action-btn secondary-btn">
             {t("manage.common.edit")}
           </Link>
+          {duplicateHref && (
+            <Link href={duplicateHref} className="manage-card-action-btn secondary-btn">
+              {t("manage.eventCard.duplicate")}
+            </Link>
+          )}
           {status === "draft" && publishConfirm && (
             <button type="button" className="manage-card-action-btn manage-btn-publish" onClick={() => setConfirmAction(publishConfirm)}>
               {t("manage.eventCard.publish")}

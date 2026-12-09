@@ -649,6 +649,7 @@ export default function AdminAllEventsPage() {
                   key={event.id}
                   id={event.id}
                   slug={event.slug}
+                  duplicateHref={`/manage/events/new?duplicateFrom=${event.id}`}
                   title={event.title}
                   status={event.status}
                   attendanceMode={event.attendance_mode}
