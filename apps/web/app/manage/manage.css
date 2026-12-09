@@ -1614,12 +1614,23 @@ textarea.field-invalid {
 .manage-duplicate-banner p {
   margin: 0;
 }
-.manage-duplicate-series {
+.manage-form .manage-duplicate-series {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 8px;
-  margin-top: 8px;
+  margin: 8px 0 0;
   font-weight: 400;
+  cursor: pointer;
+}
+/* The global `.manage-form input { width: 100% }` would stretch the checkbox
+   across the row and centre it away from its label. */
+.manage-form .manage-duplicate-series input[type="checkbox"] {
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
 }
 [data-theme="dark"] .manage-duplicate-banner {
   background-color: rgba(59, 130, 246, 0.12);

@@ -212,11 +212,72 @@ describe("POST /events with duplicateOf", () => {
     await app.close();
   });
 
-  it("admins may duplicate any event without the ownership check", async () => {
+  it("admins (All Events) may duplicate any event without the ownership check", async () => {
     const app = await buildApp({ sub: "admin-1", roles: ["admin"], isAdmin: true, isEditor: true });
     const res = await app.inject({ method: "POST", url: "/events", payload: payload() });
     expect(res.statusCode).toBe(201);
     expect(requireEventAccess).not.toHaveBeenCalled();
+    await app.close();
+  });
+
+  it("duplicates a recurring event: pattern kept, new first date, own series when opted out", async () => {
+    vi.mocked(getEventById).mockResolvedValue(manualSource({ schedule_kind: "recurring" }) as never);
+    const app = await buildApp();
+    const res = await app.inject({
+      method: "POST",
+      url: "/events",
+      payload: payload({
+        scheduleKind: "recurring",
+        singleStartAt: undefined,
+        singleEndAt: undefined,
+        rrule: "FREQ=WEEKLY;BYDAY=TH",
+        rruleDtstartLocal: "2027-01-14T19:00",
+        durationMinutes: 120,
+        duplicateOf: { sourceEventId: SOURCE_ID, joinSeries: false },
+      }),
+    });
+    expect(res.statusCode).toBe(201);
+    const input = createdInput();
+    expect(input).toMatchObject({
+      scheduleKind: "recurring",
+      rrule: "FREQ=WEEKLY;BYDAY=TH",
+      rruleDtstartLocal: "2027-01-14T19:00",
+      durationMinutes: 120,
+    });
+    expect(input.seriesId).toBeUndefined();
+    expect(recordActivity).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({
+      metadata: expect.objectContaining({ joinedSeries: false }),
+    }));
+    await app.close();
+  });
+
+  it("a recurring duplicate without a new first date is rejected", async () => {
+    const app = await buildApp();
+    const res = await app.inject({
+      method: "POST",
+      url: "/events",
+      payload: payload({
+        scheduleKind: "recurring",
+        singleStartAt: undefined,
+        singleEndAt: undefined,
+        rrule: "FREQ=WEEKLY;BYDAY=TH",
+        rruleDtstartLocal: undefined,
+        durationMinutes: 120,
+      }),
+    });
+    expect(res.statusCode).toBe(400);
+    expect(createEvent).not.toHaveBeenCalled();
+    await app.close();
+  });
+
+  it("a duplicate of an imported event is logged as not joining the series even when joinSeries is sent", async () => {
+    vi.mocked(getEventById).mockResolvedValue(manualSource({ is_imported: true, external_source: "dr-importer:feed", external_id: "1:x" }) as never);
+    const app = await buildApp();
+    await app.inject({ method: "POST", url: "/events", payload: payload() });
+    expect(recordActivity).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({
+      action: "event.duplicate",
+      metadata: expect.objectContaining({ joinedSeries: false }),
+    }));
     await app.close();
   });
 

@@ -15,7 +15,7 @@ import { ImportWarningBanner } from "./ImportWarningBanner";
 import { LocationSearchField } from "./LocationSearchField";
 import { RruleBuilder } from "./RruleBuilder";
 import type { DuplicateInfo, EventFormState } from "./EventFormTypes";
-import { applyDuplicateDate, newEventFormState } from "./EventFormTypes";
+import { applyDuplicateDate, duplicateOfPayload, newEventFormState } from "./EventFormTypes";
 import { csvToArray, datetimeLocalToIso } from "../../lib/formUtils";
 import { authorizedGet, authorizedPatch, authorizedPost, authorizedUpload } from "../../lib/manageApi";
 import { apiBase } from "../../lib/api";
@@ -367,10 +367,7 @@ export function EventForm({
     if (detached && !f.detachedFromImport) payload.detachedFromImport = true;
     if (duplicate && m === "create") {
       // The server decides series and venue for a copy; import linkage never travels.
-      payload.duplicateOf = {
-        sourceEventId: duplicate.sourceEventId,
-        joinSeries: duplicate.canJoinSeries && joinSeries,
-      };
+      Object.assign(payload, duplicateOfPayload(duplicate, joinSeries));
     } else {
       if (f.seriesId) payload.seriesId = f.seriesId;
       if (f.externalSource || f.externalId) {
@@ -571,8 +568,13 @@ export function EventForm({
           <p>{t("manage.eventForm.duplicateNotice", { title: duplicate.sourceTitle })}</p>
           {duplicate.canJoinSeries && (
             <label className="manage-duplicate-series">
-              <input type="checkbox" checked={joinSeries} onChange={(e) => setJoinSeries(e.target.checked)} />
-              {t("manage.eventForm.duplicateJoinSeries")}
+              <input
+                type="checkbox"
+                id="duplicate-join-series"
+                checked={joinSeries}
+                onChange={(e) => setJoinSeries(e.target.checked)}
+              />
+              <span>{t("manage.eventForm.duplicateJoinSeries")}</span>
             </label>
           )}
         </div>

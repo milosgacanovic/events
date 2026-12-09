@@ -273,3 +273,13 @@ export function applyDuplicateDate(date: string, info: DuplicateInfo): { start: 
     end: `${addDays(date, info.dayOffset)}T${endTime}`,
   };
 }
+
+/** POST /events body fields for a duplicate. The server decides series and venue. */
+export function duplicateOfPayload(info: DuplicateInfo, joinSeries: boolean) {
+  return {
+    duplicateOf: {
+      sourceEventId: info.sourceEventId,
+      joinSeries: info.canJoinSeries && joinSeries,
+    },
+  };
+}
