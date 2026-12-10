@@ -76,14 +76,14 @@ describe("organizers.is_directory_source", () => {
       description_html: null,
       description_json: {},
       has_upcoming: true,
-      last_start: new Date("2026-12-01T00:00:00Z"),
+      has_past_shown: true,
     };
     const rows = [
       { ...base, id: "a", slug: "ecstatic-dance", is_directory_source: true },
       { ...base, id: "b", slug: "real-host", is_directory_source: false },
     ];
     const pool = { query: vi.fn(async (_sql: string, _values?: unknown[]) => ({ rows })) };
-    const items = await listIndexableHostsForSitemap(pool as never, new Date("2026-12-10T00:00:00Z"));
+    const items = await listIndexableHostsForSitemap(pool as never);
     expect(items.map((i) => i.slug)).toEqual(["real-host"]);
     expect(pool.query.mock.calls[0][0]).toMatch(/o\.is_directory_source/);
   });

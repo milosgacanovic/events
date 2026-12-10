@@ -1,5 +1,5 @@
 import {
-  hostBioPlainText,
+  hostProseBioText,
   isEventIndexable,
   isHostIndexable,
   type CreateOrganizerInput,
@@ -383,46 +383,47 @@ type HostIndexabilityRow = {
   description_html: string | null;
   description_json: unknown;
   has_upcoming: boolean;
-  last_start: Date | null;
+  has_past_shown: boolean;
   is_directory_source: boolean;
 };
 
 /**
- * Inputs of isHostIndexable() for one host or every published host. Activity
- * counts published + public events only (cancelled ones are not activity);
- * "last start" takes single_start_at and occurrence starts that are <= now.
+ * Which past events the host page lists (listOrganizerPastOccurrences), as a
+ * WHERE fragment over `e` (events) and `eo` (event_occurrences). The thin-host
+ * rule uses the same fragment narrowed to published events: a page that lists
+ * only cancelled events is still thin (importer churn isn't activity).
+ */
+export const HOST_PAGE_PAST_EVENT_SQL = `e.status in ('published', 'cancelled') and eo.starts_at_utc < now()`;
+
+/**
+ * Inputs of isHostIndexable() for one host or every published host. Upcoming
+ * counts published + public events; "past shown" is a published event in the
+ * page's own past list.
  */
 async function listHostIndexabilityRows(pool: Pool, organizerId?: string): Promise<HostIndexabilityRow[]> {
   const res = await pool.query<HostIndexabilityRow>(
     `
-      with ev as (
-        select eo.organizer_id, e.id, e.single_start_at
-        from event_organizers eo
-        join events e on e.id = eo.event_id
+      with up as (
+        select distinct rel.organizer_id
+        from event_organizers rel
+        join events e on e.id = rel.event_id
+        join event_occurrences oc on oc.event_id = e.id
         where e.status = 'published' and e.visibility = 'public'
-          and ($1::uuid is null or eo.organizer_id = $1::uuid)
-      ),
-      up as (
-        select distinct ev.organizer_id
-        from ev
-        join event_occurrences oc on oc.event_id = ev.id
-        where oc.ends_at_utc >= now()
+          and oc.ends_at_utc >= now()
+          and ($1::uuid is null or rel.organizer_id = $1::uuid)
       ),
       past as (
-        select organizer_id, max(s) as last_start
-        from (
-          select organizer_id, single_start_at as s from ev where single_start_at <= now()
-          union all
-          select ev.organizer_id, oc.starts_at_utc
-          from ev
-          join event_occurrences oc on oc.event_id = ev.id
-          where oc.starts_at_utc <= now()
-        ) x
-        group by organizer_id
+        select distinct rel.organizer_id
+        from event_organizers rel
+        join events e on e.id = rel.event_id
+        join event_occurrences eo on eo.event_id = e.id
+        where ${HOST_PAGE_PAST_EVENT_SQL}
+          and e.status = 'published'
+          and ($1::uuid is null or rel.organizer_id = $1::uuid)
       )
       select o.id, o.slug, o.status, o.updated_at, o.description_html, o.description_json, o.is_directory_source,
         (up.organizer_id is not null) as has_upcoming,
-        past.last_start
+        (past.organizer_id is not null) as has_past_shown
       from organizers o
       left join up on up.organizer_id = o.id
       left join past on past.organizer_id = o.id
@@ -433,33 +434,29 @@ async function listHostIndexabilityRows(pool: Pool, organizerId?: string): Promi
   return res.rows;
 }
 
-function hostRowIsIndexable(row: HostIndexabilityRow, now: Date): boolean {
-  return isHostIndexable(
-    {
-      status: row.status,
-      hasUpcomingEvent: row.has_upcoming,
-      lastEventStartedAt: row.last_start,
-      bioLength: hostBioPlainText(row.description_html, row.description_json).length,
-      isDirectorySource: row.is_directory_source,
-    },
-    now,
-  );
+function hostRowIsIndexable(row: HostIndexabilityRow): boolean {
+  return isHostIndexable({
+    status: row.status,
+    hasUpcomingEvent: row.has_upcoming,
+    hasPastEventShown: row.has_past_shown,
+    bioLength: hostProseBioText(row.description_html, row.description_json).length,
+    isDirectorySource: row.is_directory_source,
+  });
 }
 
 /** Host detail: whether the page should be indexed (drives its robots meta). */
-export async function isOrganizerIndexable(pool: Pool, organizerId: string, now = new Date()): Promise<boolean> {
+export async function isOrganizerIndexable(pool: Pool, organizerId: string): Promise<boolean> {
   const [row] = await listHostIndexabilityRows(pool, organizerId);
-  return row ? hostRowIsIndexable(row, now) : false;
+  return row ? hostRowIsIndexable(row) : false;
 }
 
 /** Hosts sitemap: every indexable host page (same predicate as the detail). */
 export async function listIndexableHostsForSitemap(
   pool: Pool,
-  now = new Date(),
 ): Promise<Array<{ slug: string; lastmod: string }>> {
   const rows = await listHostIndexabilityRows(pool);
   return rows
-    .filter((row) => hostRowIsIndexable(row, now))
+    .filter((row) => hostRowIsIndexable(row))
     .map((row) => ({ slug: row.slug, lastmod: new Date(row.updated_at).toISOString() }))
     .sort((a, b) => a.slug.localeCompare(b.slug));
 }
@@ -591,8 +588,7 @@ export async function getOrganizerBySlug(
       join events e on e.id = rel.event_id
       join event_occurrences eo on eo.event_id = e.id
       where rel.organizer_id = $1
-        and e.status in ('published', 'cancelled')
-        and eo.starts_at_utc < now()
+        and ${HOST_PAGE_PAST_EVENT_SQL}
       order by eo.starts_at_utc desc
       limit 20
     `,
@@ -722,8 +718,7 @@ export async function listOrganizerPastOccurrences(
       join events e on e.id = rel.event_id
       join event_occurrences eo on eo.event_id = e.id
       where rel.organizer_id = $1
-        and e.status in ('published', 'cancelled')
-        and eo.starts_at_utc < now()
+        and ${HOST_PAGE_PAST_EVENT_SQL}
       order by eo.starts_at_utc desc
       limit $2 offset $3
     `,

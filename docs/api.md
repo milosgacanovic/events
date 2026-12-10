@@ -140,7 +140,7 @@ See `constitution.md` in this directory for complete behavior and field-level re
 ## Host Indexability (`seo`, thin-host policy)
 
 - `GET /api/organizers/:slug` returns `seo: { indexable: boolean }`; the host page renders `noindex, follow` when it is `false`.
-- Both `seo.indexable` and `GET /api/seo/sitemap/hosts` use the shared `isHostIndexable()` predicate (`packages/shared/src/seo/hostIndexability.ts`). A published host is not indexed when it has no upcoming published + public event, none of its published + public events started in the past 12 months (cancelled events don't count), and its visible bio (`hostBioPlainText()`: `description_html`, else the description JSON) is under 300 characters.
+- Both `seo.indexable` and `GET /api/seo/sitemap/hosts` use the shared `isHostIndexable()` predicate (`packages/shared/src/seo/hostIndexability.ts`). A published host is indexed only when it has an upcoming published + public event, its page lists a past **published** event (the page's own past list, `HOST_PAGE_PAST_EVENT_SQL`, minus cancelled events), or its bio has at least 300 characters of prose (`hostProseBioText()`: the bio the page shows, without the importer's source-links footer, URLs, e-mail addresses, label-only lines and `[…]` marks). Directory-source hosts are never indexed.
 - The page stays 200 and becomes indexable again by itself when an event is added or a bio is written.
 - A directory-source host (`isDirectorySource`, below) is never indexable, whatever its activity or bio.
 
