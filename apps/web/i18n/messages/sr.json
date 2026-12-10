@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Da li ste sigurni da želite trajno da obrišete ovog organizatora?",
   "manage.hostForm.createEvent": "+ Kreiraj događaj",
   "manage.hostForm.createHost": "Kreiraj organizatora",
+  "manage.hostForm.directorySource": "Izvor iz imenika, nije organizator",
+  "manage.hostForm.directorySourceHint": "Sajt sa spiskovima koji zastupa mnogo nepovezanih organizatora. Njegov naziv se izostavlja iz naslova događaja i strukturiranih podataka, a stranica je skrivena od pretraživača.",
   "manage.hostForm.editHost": "Uredi organizatora",
   "manage.hostForm.entityType": "Tip profila",
   "manage.hostForm.entityTypeHint": "Govori pretraživačima da li je ovaj profil osoba ili organizacija.",

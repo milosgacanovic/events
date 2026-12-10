@@ -98,7 +98,7 @@ function toEntityType(value: unknown): "person" | "organization" {
 
 function mapOrganizerSearchItem(rawItem: Record<string, unknown>) {
   // entity_type is exposed as camelCase entityType only.
-  const { entity_type: entityTypeRaw, ...item } = rawItem;
+  const { entity_type: entityTypeRaw, is_directory_source: _isDirectorySource, ...item } = rawItem;
   const roleKeys = Array.isArray(item.role_keys)
     ? item.role_keys.filter((value): value is string => typeof value === "string")
     : [];
@@ -127,7 +127,8 @@ function mapOrganizerSearchItem(rawItem: Record<string, unknown>) {
 }
 
 function mapOrganizerDetail(result: Record<string, unknown>) {
-  const { entity_type: entityTypeRaw, ...organizer } = (result.organizer ?? {}) as Record<string, unknown>;
+  const { entity_type: entityTypeRaw, is_directory_source: isDirectorySourceRaw, ...organizer } =
+    (result.organizer ?? {}) as Record<string, unknown>;
   const roleKeys = Array.isArray(organizer.role_keys)
     ? organizer.role_keys.filter((value): value is string => typeof value === "string")
     : [];
@@ -189,6 +190,7 @@ function mapOrganizerDetail(result: Record<string, unknown>) {
       roleKeys,
       roleKey: roleKeys[0] ?? null,
       entityType: toEntityType(entityTypeRaw),
+      isDirectorySource: isDirectorySourceRaw === true,
     },
     practiceCategoryIds: Array.isArray(result.practiceCategoryIds)
       ? result.practiceCategoryIds.filter((value): value is string => typeof value === "string")
@@ -386,6 +388,10 @@ const organizerRoutes: FastifyPluginAsync = async (app) => {
     }
 
     const auth = request.auth!;
+    if (parsed.data.isDirectorySource !== undefined && !auth.isAdmin) {
+      reply.code(403);
+      return { error: "forbidden", message: "Only admins can set isDirectorySource" };
+    }
     const userId = await resolveUserId(app.db, auth);
 
     let organizer;
@@ -440,6 +446,10 @@ const organizerRoutes: FastifyPluginAsync = async (app) => {
     if (!parsed.success) {
       reply.code(400);
       return logValidation(request, parsed.error);
+    }
+    if (parsed.data.isDirectorySource !== undefined && !auth.isAdmin) {
+      reply.code(403);
+      return { error: "forbidden", message: "Only admins can set isDirectorySource" };
     }
 
     // Warn when unpublishing/archiving hosts linked to published events (allow with force flag)

@@ -1614,7 +1614,8 @@ textarea.field-invalid {
 .manage-duplicate-banner p {
   margin: 0;
 }
-.manage-form .manage-duplicate-series {
+.manage-form .manage-duplicate-series,
+.manage-form .manage-checkbox-row {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -1625,7 +1626,8 @@ textarea.field-invalid {
 }
 /* The global `.manage-form input { width: 100% }` would stretch the checkbox
    across the row and centre it away from its label. */
-.manage-form .manage-duplicate-series input[type="checkbox"] {
+.manage-form .manage-duplicate-series input[type="checkbox"],
+.manage-form .manage-checkbox-row input[type="checkbox"] {
   width: auto;
   flex: 0 0 auto;
   margin: 0;
@@ -1637,7 +1639,8 @@ textarea.field-invalid {
   border-color: rgba(59, 130, 246, 0.35);
 }
 /* Hint under the series checkbox, aligned with the label text (box + gap). */
-.manage-duplicate-series-hint {
+.manage-duplicate-series-hint,
+.manage-checkbox-row-hint {
   display: block;
   margin: 2px 0 0 21px;
 }

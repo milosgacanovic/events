@@ -34,6 +34,43 @@ export function seoT(locale: string, key: string, values: Record<string, string>
   }
 }
 
+/** Lowercase, accents and punctuation removed, single spaces: "Café-Bar!" → "cafe bar". */
+export function normalizeForNameMatch(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/**
+ * True when the host's name already appears in the event title as whole
+ * words, ignoring case, accents and punctuation: "Ecstatic Dance London" by
+ * "Ecstatic Dance London", or "5Rhythms with Anna-Lena" by "Anna Lena".
+ */
+export function titleContainsHostName(title: string, host: string): boolean {
+  const h = normalizeForNameMatch(host);
+  if (!h) return false;
+  return ` ${normalizeForNameMatch(title)} `.includes(` ${h} `);
+}
+
+export type SeoHostCandidate = {
+  organizer_name: string;
+  /** organizers.is_directory_source: a scraped listing site, not an organizer. */
+  isDirectorySource?: boolean | null;
+};
+
+/**
+ * Hosts that may be named as the event's organizer in titles, lead
+ * sentences and JSON-LD: every host except directory sources (e.g. the
+ * ecstaticdance.org directory host, which stands in for many unrelated
+ * local groups). Never substitutes another name.
+ */
+export function seoHosts<T extends SeoHostCandidate>(organizers: readonly T[]): T[] {
+  return organizers.filter((o) => !o.isDirectorySource);
+}
+
 export type EventSeoTitleInput = {
   locale: string;
   title: string;
@@ -47,10 +84,12 @@ export type EventSeoTitleInput = {
  * `{title} with {host} · {place} · {date} | DanceResource`, shortened to
  * ≤ SEO_TITLE_MAX by dropping, in order: the site suffix, the host, the
  * weekday. Place and date are never dropped — they make titles unique.
+ * "with {host}" is left out when the title already names the host.
  */
 export function buildEventSeoTitle(input: EventSeoTitleInput): string {
+  const host = input.host && !titleContainsHostName(input.title, input.host) ? input.host : null;
   const head = (withHost: boolean) =>
-    withHost && input.host ? seoT(input.locale, "eventDetail.seo.titleWith", { title: input.title, host: input.host }) : input.title;
+    withHost && host ? seoT(input.locale, "eventDetail.seo.titleWith", { title: input.title, host }) : input.title;
   const compose = (withHost: boolean, date: string) =>
     [head(withHost), input.place, date].filter((part): part is string => Boolean(part)).join(SEP);
 

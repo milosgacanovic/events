@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Uqinisekile ukuthi ufuna ukususa lo mqophi ungunaphakade?",
   "manage.hostForm.createEvent": "+ Dala umcimbi",
   "manage.hostForm.createHost": "Dala Umqophi",
+  "manage.hostForm.directorySource": "Umthombo wohlu, hhayi umhleli",
+  "manage.hostForm.directorySourceHint": "Isayithi yohlu emele abahleli abaningi abangahlobene. Igama layo alifakwa ezihlokweni zemicimbi nasedatheni ehlelekile, futhi ikhasi layo lifihliwe ezinjinini zokusesha.",
   "manage.hostForm.editHost": "Hlela Umqophi",
   "manage.hostForm.entityType": "Uhlobo lwephrofayela",
   "manage.hostForm.entityTypeHint": "Itshela izinjini zokusesha ukuthi le phrofayela ingumuntu noma inhlangano.",

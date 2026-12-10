@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Opravdu chcete tohoto hostitele trvale smazat?",
   "manage.hostForm.createEvent": "+ Vytvořit akci",
   "manage.hostForm.createHost": "Vytvořit hostitele",
+  "manage.hostForm.directorySource": "Zdroj z adresáře, ne pořadatel",
+  "manage.hostForm.directorySourceHint": "Katalogový web, který zastupuje mnoho nesouvisejících pořadatelů. Jeho název se neuvádí v názvech akcí ani ve strukturovaných datech a jeho stránka je skrytá před vyhledávači.",
   "manage.hostForm.editHost": "Upravit hostitele",
   "manage.hostForm.entityType": "Typ profilu",
   "manage.hostForm.entityTypeHint": "Sděluje vyhledávačům, zda jde o profil osoby, nebo organizace.",

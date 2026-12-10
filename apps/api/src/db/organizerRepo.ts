@@ -15,7 +15,7 @@ import { sanitizeDescriptionHtml } from "../utils/sanitizeHtml";
 const ORGANIZER_SELECT_COLUMNS = `
   id, slug, name, external_source, external_id, description_json, description_html,
   website_url, external_url, tags, languages, city, country_code, image_url,
-  avatar_path, status, entity_type, detached_from_import, detached_at, detached_by_user_id,
+  avatar_path, status, entity_type, is_directory_source, detached_from_import, detached_at, detached_by_user_id,
   created_at, updated_at
 `;
 
@@ -37,6 +37,7 @@ type OrganizerRow = {
   avatar_path: string | null;
   status: "published" | "draft" | "archived";
   entity_type: "person" | "organization";
+  is_directory_source: boolean;
   detached_from_import: boolean;
   detached_at: string | null;
   detached_by_user_id: string | null;
@@ -383,6 +384,7 @@ type HostIndexabilityRow = {
   description_json: unknown;
   has_upcoming: boolean;
   last_start: Date | null;
+  is_directory_source: boolean;
 };
 
 /**
@@ -418,7 +420,7 @@ async function listHostIndexabilityRows(pool: Pool, organizerId?: string): Promi
         ) x
         group by organizer_id
       )
-      select o.id, o.slug, o.status, o.updated_at, o.description_html, o.description_json,
+      select o.id, o.slug, o.status, o.updated_at, o.description_html, o.description_json, o.is_directory_source,
         (up.organizer_id is not null) as has_upcoming,
         past.last_start
       from organizers o
@@ -438,6 +440,7 @@ function hostRowIsIndexable(row: HostIndexabilityRow, now: Date): boolean {
       hasUpcomingEvent: row.has_upcoming,
       lastEventStartedAt: row.last_start,
       bioLength: hostBioPlainText(row.description_html, row.description_json).length,
+      isDirectorySource: row.is_directory_source,
     },
     now,
   );
@@ -759,9 +762,10 @@ export async function createOrganizer(pool: Pool, input: CreateOrganizerInput) {
         image_url,
         avatar_path,
         status,
-        entity_type
+        entity_type,
+        is_directory_source
       )
-      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
       returning *
     `,
     [
@@ -781,6 +785,7 @@ export async function createOrganizer(pool: Pool, input: CreateOrganizerInput) {
       input.avatarPath ?? imageUrl,
       input.status,
       input.entityType ?? "person",
+      input.isDirectorySource ?? false,
     ],
   );
     const created = result.rows[0];
@@ -845,6 +850,9 @@ export async function updateOrganizer(pool: Pool, id: string, input: UpdateOrgan
     avatar_path: input.avatarPath ?? imageUrl,
     status: input.status,
     entity_type: input.entityType,
+    // Only an admin sends this (routes/organizers.ts); importer upserts never
+    // do, so undefined leaves the stored flag alone.
+    is_directory_source: input.isDirectorySource,
   };
 
   if (input.slug) {

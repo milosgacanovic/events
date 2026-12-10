@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "您确定要永久删除此主办方吗？",
   "manage.hostForm.createEvent": "+ 创建活动",
   "manage.hostForm.createHost": "创建主办方",
+  "manage.hostForm.directorySource": "目录来源，非主办方",
+  "manage.hostForm.directorySourceHint": "代表众多互不相关主办方的列表网站。其名称不会出现在活动标题和结构化数据中，其页面也不会被搜索引擎收录。",
   "manage.hostForm.editHost": "编辑主办方",
   "manage.hostForm.entityType": "资料类型",
   "manage.hostForm.entityTypeHint": "告诉搜索引擎此资料属于个人还是机构。",

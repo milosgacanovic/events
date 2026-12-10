@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Er du sikker på at du vil slette denne arrangøren permanent?",
   "manage.hostForm.createEvent": "+ Opprett arrangement",
   "manage.hostForm.createHost": "Opprett arrangør",
+  "manage.hostForm.directorySource": "Katalogkilde, ikke en arrangør",
+  "manage.hostForm.directorySourceHint": "Et katalognettsted som står for mange urelaterte arrangører. Navnet utelates fra arrangementstitler og strukturerte data, og siden skjules for søkemotorer.",
   "manage.hostForm.editHost": "Rediger arrangør",
   "manage.hostForm.entityType": "Profiltype",
   "manage.hostForm.entityTypeHint": "Forteller søkemotorer om profilen er en person eller en organisasjon.",

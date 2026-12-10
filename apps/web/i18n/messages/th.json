@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "คุณแน่ใจหรือไม่ว่าต้องการลบผู้จัดงานนี้อย่างถาวร?",
   "manage.hostForm.createEvent": "+ สร้างกิจกรรม",
   "manage.hostForm.createHost": "สร้างผู้จัดงาน",
+  "manage.hostForm.directorySource": "แหล่งข้อมูลไดเรกทอรี ไม่ใช่ผู้จัด",
+  "manage.hostForm.directorySourceHint": "เว็บไซต์รวมรายการที่เป็นตัวแทนของผู้จัดจำนวนมากที่ไม่เกี่ยวข้องกัน ชื่อนี้จะไม่แสดงในชื่อกิจกรรมและข้อมูลที่มีโครงสร้าง และหน้าของแหล่งนี้จะถูกซ่อนจากเครื่องมือค้นหา",
   "manage.hostForm.editHost": "แก้ไขผู้จัดงาน",
   "manage.hostForm.entityType": "ประเภทโปรไฟล์",
   "manage.hostForm.entityTypeHint": "บอกเครื่องมือค้นหาว่าโปรไฟล์นี้เป็นบุคคลหรือองค์กร",

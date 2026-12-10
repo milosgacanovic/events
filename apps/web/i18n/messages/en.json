@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Are you sure you want to permanently delete this host?",
   "manage.hostForm.createEvent": "+ Create event",
   "manage.hostForm.createHost": "Create Host",
+  "manage.hostForm.directorySource": "Directory source, not an organizer",
+  "manage.hostForm.directorySourceHint": "A listing site that stands in for many unrelated organizers. Its name is left out of event titles and structured data, and its page is hidden from search engines.",
   "manage.hostForm.editHost": "Edit Host",
   "manage.hostForm.entityType": "Profile type",
   "manage.hostForm.entityTypeHint": "Tells search engines whether this profile is a person or an organization.",

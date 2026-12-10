@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Вы уверены, что хотите удалить этого организатора навсегда?",
   "manage.hostForm.createEvent": "+ Создать мероприятие",
   "manage.hostForm.createHost": "Создать организатора",
+  "manage.hostForm.directorySource": "Источник-каталог, не организатор",
+  "manage.hostForm.directorySourceHint": "Сайт-каталог, который представляет многих не связанных между собой организаторов. Его название не указывается в заголовках событий и структурированных данных, а страница скрыта от поисковых систем.",
   "manage.hostForm.editHost": "Редактировать организатора",
   "manage.hostForm.entityType": "Тип профиля",
   "manage.hostForm.entityTypeHint": "Сообщает поисковым системам, кому принадлежит профиль: человеку или организации.",

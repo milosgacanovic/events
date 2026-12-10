@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Är du säker på att du vill ta bort den här arrangören permanent?",
   "manage.hostForm.createEvent": "+ Skapa evenemang",
   "manage.hostForm.createHost": "Skapa arrangör",
+  "manage.hostForm.directorySource": "Katalogkälla, inte en arrangör",
+  "manage.hostForm.directorySourceHint": "En katalogsajt som står för många orelaterade arrangörer. Namnet utelämnas i evenemangstitlar och strukturerad data, och sidan döljs för sökmotorer.",
   "manage.hostForm.editHost": "Redigera arrangör",
   "manage.hostForm.entityType": "Profiltyp",
   "manage.hostForm.entityTypeHint": "Talar om för sökmotorer om profilen är en person eller en organisation.",

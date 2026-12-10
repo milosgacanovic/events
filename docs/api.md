@@ -133,7 +133,7 @@ See `constitution.md` in this directory for complete behavior and field-level re
 ## Host Upcoming Event Links (`GET /api/organizers/:slug`)
 - `upcomingEvents: [{ slug, title, startsAtUtc, eventTimezone }]` — every indexable upcoming event page of the
   host (one per event, at its next occurrence; same `isEventIndexable` predicate and inputs as the sitemap),
-  sorted by date, max 500. The host page renders the ones not shown as cards as compact links, so each one is
+  sorted by date, uncapped (the ecstatic-dance directory host has 600+). The host page renders the ones not shown as cards as compact links, so each one is
   linked in the server-rendered HTML.
 
 ## Host Indexability (`seo`, thin-host policy)
@@ -141,6 +141,14 @@ See `constitution.md` in this directory for complete behavior and field-level re
 - `GET /api/organizers/:slug` returns `seo: { indexable: boolean }`; the host page renders `noindex, follow` when it is `false`.
 - Both `seo.indexable` and `GET /api/seo/sitemap/hosts` use the shared `isHostIndexable()` predicate (`packages/shared/src/seo/hostIndexability.ts`). A published host is not indexed when it has no upcoming published + public event, none of its published + public events started in the past 12 months (cancelled events don't count), and its visible bio (`hostBioPlainText()`: `description_html`, else the description JSON) is under 300 characters.
 - The page stays 200 and becomes indexable again by itself when an event is added or a bio is written.
+- A directory-source host (`isDirectorySource`, below) is never indexable, whatever its activity or bio.
+
+## Directory-Source Hosts (`isDirectorySource`)
+- `organizers.is_directory_source` (boolean, default `false`, migration 066) marks a host that stands for a listing site the importer scrapes (e.g. slug `ecstatic-dance`, the ecstaticdance.org directory), not a real organizer. Set for `ecstatic-dance` by the migration.
+- `GET /api/organizers/:slug` and `GET /api/admin/organizers/:id` return `organizer.isDirectorySource`; `GET /api/events/:slug` returns `isDirectorySource` on each `organizers[]` item.
+- `POST /api/organizers` and `PATCH /api/organizers/:id` accept `isDirectorySource` from admins only (others get 403). `POST /api/admin/organizers/upsert-external` (importer) does not accept it, so syncs never reset it.
+- Effect on the web: event `<title>`, og:title, meta description lead and JSON-LD `organizer`/`performer` skip flagged hosts (a real co-host is used if there is one; no substitute name). The host page is `noindex, follow` without JSON-LD and is left out of `sitemap-hosts.xml`; its event links stay.
+- Separately, for every host: the event `<title>` leaves out "with {host}" when the event title already contains the host name (case, accents and punctuation ignored).
 
 ## City Pages (`/events/in/<country>/<city>`, Proposal B)
 

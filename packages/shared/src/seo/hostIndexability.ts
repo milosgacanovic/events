@@ -14,6 +14,9 @@ import { htmlToPlainText } from "../text/htmlToPlainText";
  *   3. its visible bio is shorter than THIN_HOST_MIN_BIO_CHARS.
  * The page stays 200 (`noindex, follow`) and becomes indexable again by
  * itself when an event is added or a bio is written.
+ *
+ * A directory-source host (a scraped listing site standing in for many
+ * unrelated organizers) is never indexed, whatever its activity or bio.
  */
 export const THIN_HOST_MIN_BIO_CHARS = 300;
 export const HOST_RECENT_ACTIVITY_DAYS = 365;
@@ -25,6 +28,8 @@ export type HostIndexabilityInput = {
   lastEventStartedAt: string | Date | null | undefined;
   /** Plain-text length of the bio the page shows (see hostBioPlainText). */
   bioLength: number;
+  /** organizers.is_directory_source — set by an admin. */
+  isDirectorySource?: boolean;
 };
 
 function toMs(value: string | Date | null | undefined): number | null {
@@ -35,6 +40,7 @@ function toMs(value: string | Date | null | undefined): number | null {
 
 export function isHostIndexable(input: HostIndexabilityInput, now: Date = new Date()): boolean {
   if (input.status && input.status !== "published") return false;
+  if (input.isDirectorySource) return false;
   if (input.hasUpcomingEvent) return true;
   const last = toMs(input.lastEventStartedAt);
   if (last !== null && last >= now.getTime() - HOST_RECENT_ACTIVITY_DAYS * 24 * 60 * 60 * 1000) return true;

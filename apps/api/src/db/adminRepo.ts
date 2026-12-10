@@ -706,6 +706,7 @@ export async function getAdminOrganizerById(pool: Pool, organizerId: string) {
     country_code: string | null;
     status: "draft" | "published" | "archived";
     entityType: "person" | "organization";
+    isDirectorySource: boolean;
     created_at: string;
     updated_at: string;
   }>(
@@ -726,6 +727,7 @@ export async function getAdminOrganizerById(pool: Pool, organizerId: string) {
         o.country_code,
         o.status,
         o.entity_type as "entityType",
+        o.is_directory_source as "isDirectorySource",
         o.created_at,
         o.updated_at
       from organizers o

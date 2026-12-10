@@ -46,6 +46,8 @@ export type OrganizerDetail = {
     languages: string[];
     status?: string;
     entityType?: "person" | "organization";
+    /** A scraped listing site, not an organizer: noindex, no JSON-LD. */
+    isDirectorySource?: boolean;
     city?: string | null;
     country_code?: string | null;
     countryCode?: string | null;

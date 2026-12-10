@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "هل أنت متأكد أنك تريد حذف هذا المضيف نهائيًا؟",
   "manage.hostForm.createEvent": "+ إنشاء حدث",
   "manage.hostForm.createHost": "إنشاء مضيف",
+  "manage.hostForm.directorySource": "مصدر دليل، وليس منظِّمًا",
+  "manage.hostForm.directorySourceHint": "موقع قوائم ينوب عن منظمين كثيرين لا علاقة بينهم. لا يظهر اسمه في عناوين الفعاليات ولا في البيانات المنظَّمة، وتُخفى صفحته عن محركات البحث.",
   "manage.hostForm.editHost": "تعديل المضيف",
   "manage.hostForm.entityType": "نوع الملف الشخصي",
   "manage.hostForm.entityTypeHint": "يُخبر محركات البحث ما إذا كان هذا الملف لشخص أو لمنظمة.",

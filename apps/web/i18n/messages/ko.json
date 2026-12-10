@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "이 호스트를 영구적으로 삭제하시겠습니까?",
   "manage.hostForm.createEvent": "+ 이벤트 만들기",
   "manage.hostForm.createHost": "호스트 만들기",
+  "manage.hostForm.directorySource": "디렉터리 출처, 주최자 아님",
+  "manage.hostForm.directorySourceHint": "서로 관련 없는 여러 주최자를 대신하는 목록 사이트입니다. 이름은 이벤트 제목과 구조화된 데이터에서 빠지고, 페이지는 검색 엔진에 노출되지 않습니다.",
   "manage.hostForm.editHost": "호스트 편집",
   "manage.hostForm.entityType": "프로필 유형",
   "manage.hostForm.entityTypeHint": "이 프로필이 개인인지 단체인지 검색 엔진에 알려줍니다.",

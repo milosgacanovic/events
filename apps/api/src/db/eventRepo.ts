@@ -518,6 +518,7 @@ export async function getEventBySlug(
     organizer_slug: string;
     organizer_name: string;
     organizer_avatar_path: string | null;
+    isDirectorySource: boolean;
     role_id: string;
     role_key: string;
     role_label: string;
@@ -529,6 +530,7 @@ export async function getEventBySlug(
         o.slug as organizer_slug,
         o.name as organizer_name,
         o.avatar_path as organizer_avatar_path,
+        o.is_directory_source as "isDirectorySource",
         r.id as role_id,
         r.key as role_key,
         r.label as role_label,

@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Ertu viss um að þú viljir eyða þessum gestgjafa varanlega?",
   "manage.hostForm.createEvent": "+ Búa til viðburð",
   "manage.hostForm.createHost": "Búa til gestgjafa",
+  "manage.hostForm.directorySource": "Skráarheimild, ekki skipuleggjandi",
+  "manage.hostForm.directorySourceHint": "Skráarvefur sem stendur fyrir marga ótengda skipuleggjendur. Nafn hans er ekki haft í titlum viðburða né í skipulögðum gögnum og síða hans er falin leitarvélum.",
   "manage.hostForm.editHost": "Breyta gestgjafa",
   "manage.hostForm.entityType": "Tegund prófíls",
   "manage.hostForm.entityTypeHint": "Segir leitarvélum hvort prófíllinn sé einstaklingur eða samtök.",

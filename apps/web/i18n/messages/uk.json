@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Ви впевнені, що хочете назавжди видалити цього організатора?",
   "manage.hostForm.createEvent": "+ Створити захід",
   "manage.hostForm.createHost": "Створити організатора",
+  "manage.hostForm.directorySource": "Джерело-каталог, не організатор",
+  "manage.hostForm.directorySourceHint": "Сайт-каталог, що представляє багатьох не пов’язаних між собою організаторів. Його назва не вказується в заголовках подій і структурованих даних, а сторінка прихована від пошукових систем.",
   "manage.hostForm.editHost": "Редагувати організатора",
   "manage.hostForm.entityType": "Тип профілю",
   "manage.hostForm.entityTypeHint": "Повідомляє пошуковим системам, чи належить профіль особі, чи організації.",

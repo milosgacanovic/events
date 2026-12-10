@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Biztosan véglegesen törli ezt a szervezőt?",
   "manage.hostForm.createEvent": "+ Esemény létrehozása",
   "manage.hostForm.createHost": "Szervező létrehozása",
+  "manage.hostForm.directorySource": "Címtárforrás, nem szervező",
+  "manage.hostForm.directorySourceHint": "Listázó oldal, amely sok, egymástól független szervezőt képvisel. A neve nem jelenik meg az eseménycímekben és a strukturált adatokban, az oldala pedig rejtve marad a keresők elől.",
   "manage.hostForm.editHost": "Szervező szerkesztése",
   "manage.hostForm.entityType": "Profil típusa",
   "manage.hostForm.entityTypeHint": "Jelzi a keresőmotoroknak, hogy a profil személyé vagy szervezeté.",

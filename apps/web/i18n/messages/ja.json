@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "このホストを完全に削除してもよいですか？",
   "manage.hostForm.createEvent": "+ イベントを作成",
   "manage.hostForm.createHost": "ホストを作成",
+  "manage.hostForm.directorySource": "ディレクトリ情報源（主催者ではない）",
+  "manage.hostForm.directorySourceHint": "多数の無関係な主催者の代わりに掲載している一覧サイトです。名前はイベントのタイトルや構造化データに含まれず、ページは検索エンジンに表示されません。",
   "manage.hostForm.editHost": "ホストを編集",
   "manage.hostForm.entityType": "プロフィールの種類",
   "manage.hostForm.entityTypeHint": "このプロフィールが個人か団体かを検索エンジンに伝えます。",

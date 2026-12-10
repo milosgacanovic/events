@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Möchten Sie diesen Veranstalter wirklich dauerhaft löschen?",
   "manage.hostForm.createEvent": "+ Veranstaltung erstellen",
   "manage.hostForm.createHost": "Veranstalter erstellen",
+  "manage.hostForm.directorySource": "Verzeichnisquelle, kein Veranstalter",
+  "manage.hostForm.directorySourceHint": "Eine Verzeichnisseite, die für viele unabhängige Veranstalter steht. Ihr Name erscheint nicht in Veranstaltungstiteln und strukturierten Daten, und ihre Seite wird vor Suchmaschinen verborgen.",
   "manage.hostForm.editHost": "Veranstalter bearbeiten",
   "manage.hostForm.entityType": "Profiltyp",
   "manage.hostForm.entityTypeHint": "Teilt Suchmaschinen mit, ob dieses Profil eine Person oder eine Organisation ist.",

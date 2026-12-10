@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Er du sikker på, at du vil slette denne vært permanent?",
   "manage.hostForm.createEvent": "+ Opret begivenhed",
   "manage.hostForm.createHost": "Opret vært",
+  "manage.hostForm.directorySource": "Katalogkilde, ikke en arrangør",
+  "manage.hostForm.directorySourceHint": "Et katalogsite, der står for mange uafhængige arrangører. Navnet udelades af begivenhedstitler og strukturerede data, og siden skjules for søgemaskiner.",
   "manage.hostForm.editHost": "Rediger vært",
   "manage.hostForm.entityType": "Profiltype",
   "manage.hostForm.entityTypeHint": "Fortæller søgemaskiner, om profilen er en person eller en organisation.",

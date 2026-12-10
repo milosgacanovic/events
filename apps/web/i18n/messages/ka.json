@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "ნამდვილად გსურთ ამ მასპინძლის სამუდამოდ წაშლა?",
   "manage.hostForm.createEvent": "+ ღონისძიების შექმნა",
   "manage.hostForm.createHost": "მასპინძლის შექმნა",
+  "manage.hostForm.directorySource": "კატალოგის წყარო და არა ორგანიზატორი",
+  "manage.hostForm.directorySourceHint": "კატალოგის საიტი, რომელიც ბევრ ერთმანეთთან დაუკავშირებელ ორგანიზატორს წარმოადგენს. მისი სახელი არ ჩანს ღონისძიებების სათაურებსა და სტრუქტურირებულ მონაცემებში, ხოლო გვერდი დამალულია საძიებო სისტემებისგან.",
   "manage.hostForm.editHost": "მასპინძლის რედაქტირება",
   "manage.hostForm.entityType": "პროფილის ტიპი",
   "manage.hostForm.entityTypeHint": "საძიებო სისტემებს აცნობებს, ეს პროფილი პიროვნებაა თუ ორგანიზაცია.",

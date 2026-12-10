@@ -144,7 +144,9 @@ async function HostDetailPageServer({ slug }: { slug: string }) {
   // Only the host's own bio goes into structured data — the generic fallback
   // used for the meta description is not visible on the page.
   const bio = detail ? getBioText(detail, 500) : "";
-  const jsonLd = detail && isHostPublished(detail)
+  // A directory-source host (a scraped listing site, not an organizer) gets
+  // no structured data; its page is noindex via seo.indexable.
+  const jsonLd = detail && isHostPublished(detail) && !detail.organizer.isDirectorySource
     ? {
         "@context": "https://schema.org",
         // Set per host by an editor (default person); see migration 062.

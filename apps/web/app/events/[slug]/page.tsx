@@ -18,6 +18,7 @@ import {
   buildThinDescriptionSummary,
   formatSeoDate,
   resolveEventImage,
+  seoHosts,
   seoT,
   THIN_DESCRIPTION_CHARS,
 } from "../../../lib/eventSeo";
@@ -131,7 +132,9 @@ function buildEventJsonLd(detail: EventDetailResponse, slug: string, ctx: EventS
     location = physicalPlace ?? virtualPlace ?? undefined;
   }
 
-  const organizerNodes = detail.organizers.map((o) => ({
+  // Directory-source hosts (scraped listing sites) are not organizers: no
+  // organizer/performer at all when they are the only host.
+  const organizerNodes = seoHosts(detail.organizers).map((o) => ({
     "@type": "Person",
     name: o.organizer_name,
     url: `${SITE_ORIGIN}/hosts/${o.organizer_slug}`,
@@ -220,7 +223,8 @@ function buildEventSeoContext(
   const place = online
     ? seoT(locale, "attendanceMode.online")
     : loc?.city || (loc?.country_code ? regionName(loc.country_code, locale) : null);
-  const host = detail.organizers[0]?.organizer_name ?? null;
+  // First host that is a real organizer; directory sources are never named.
+  const host = seoHosts(detail.organizers)[0]?.organizer_name ?? null;
 
   const practiceLabel = taxonomy?.practices.categories.find(
     (c) => c.id === detail.event.practice_category_id,

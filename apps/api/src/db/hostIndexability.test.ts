@@ -27,6 +27,12 @@ describe("isHostIndexable (thin-host policy)", () => {
   it("never indexes an unpublished host", () => {
     expect(isHostIndexable({ ...thin, status: "draft", hasUpcomingEvent: true }, now)).toBe(false);
   });
+  it("never indexes a directory-source host, however active or described", () => {
+    const busy = { ...thin, hasUpcomingEvent: true, lastEventStartedAt: "2026-11-10T10:00:00Z", bioLength: 5000 };
+    expect(isHostIndexable(busy, now)).toBe(true);
+    expect(isHostIndexable({ ...busy, isDirectorySource: true }, now)).toBe(false);
+    expect(isHostIndexable({ ...busy, isDirectorySource: false }, now)).toBe(true);
+  });
 });
 
 describe("hostBioPlainText", () => {

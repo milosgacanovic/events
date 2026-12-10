@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "האם אתה בטוח שברצונך למחוק מארגן זה לצמיתות?",
   "manage.hostForm.createEvent": "+ צור אירוע",
   "manage.hostForm.createHost": "צור מארגן",
+  "manage.hostForm.directorySource": "מקור מדריך, לא מארגן",
+  "manage.hostForm.directorySourceHint": "אתר רישומים שמייצג מארגנים רבים שאינם קשורים זה לזה. שמו אינו מופיע בכותרות האירועים ובנתונים המובנים, והדף שלו מוסתר ממנועי חיפוש.",
   "manage.hostForm.editHost": "ערוך מארגן",
   "manage.hostForm.entityType": "סוג פרופיל",
   "manage.hostForm.entityTypeHint": "מציין למנועי חיפוש אם הפרופיל שייך לאדם או לארגון.",

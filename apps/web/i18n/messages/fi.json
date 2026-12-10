@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Haluatko varmasti poistaa tämän järjestäjän pysyvästi?",
   "manage.hostForm.createEvent": "+ Luo tapahtuma",
   "manage.hostForm.createHost": "Luo järjestäjä",
+  "manage.hostForm.directorySource": "Hakemistolähde, ei järjestäjä",
+  "manage.hostForm.directorySourceHint": "Listaussivusto, joka edustaa monia toisistaan riippumattomia järjestäjiä. Sen nimi jätetään pois tapahtumien otsikoista ja rakenteisesta datasta, ja sen sivu piilotetaan hakukoneilta.",
   "manage.hostForm.editHost": "Muokkaa järjestäjää",
   "manage.hostForm.entityType": "Profiilin tyyppi",
   "manage.hostForm.entityTypeHint": "Kertoo hakukoneille, onko profiili henkilö vai organisaatio.",

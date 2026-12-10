@@ -240,6 +240,8 @@ export type EventDetail = {
     organizer_slug: string;
     organizer_name: string;
     organizer_avatar_path: string | null;
+    /** A scraped listing site, not an organizer (SEO only; shown as usual). */
+    isDirectorySource?: boolean;
     role_key: string;
     role_label: string;
   }>;

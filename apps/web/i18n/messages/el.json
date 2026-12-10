@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Είστε βέβαιοι ότι θέλετε να διαγράψετε οριστικά αυτόν τον οργανωτή;",
   "manage.hostForm.createEvent": "+ Δημιουργία εκδήλωσης",
   "manage.hostForm.createHost": "Δημιουργία Οργανωτή",
+  "manage.hostForm.directorySource": "Πηγή καταλόγου, όχι διοργανωτής",
+  "manage.hostForm.directorySourceHint": "Ιστότοπος καταλόγου που αντιπροσωπεύει πολλούς άσχετους διοργανωτές. Το όνομά του παραλείπεται από τους τίτλους εκδηλώσεων και τα δομημένα δεδομένα και η σελίδα του κρύβεται από τις μηχανές αναζήτησης.",
   "manage.hostForm.editHost": "Επεξεργασία Οργανωτή",
   "manage.hostForm.entityType": "Τύπος προφίλ",
   "manage.hostForm.entityTypeHint": "Ενημερώνει τις μηχανές αναζήτησης αν το προφίλ αφορά πρόσωπο ή οργανισμό.",

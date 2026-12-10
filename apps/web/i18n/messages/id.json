@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Apakah Anda yakin ingin menghapus penyelenggara ini secara permanen?",
   "manage.hostForm.createEvent": "+ Buat acara",
   "manage.hostForm.createHost": "Buat Penyelenggara",
+  "manage.hostForm.directorySource": "Sumber direktori, bukan penyelenggara",
+  "manage.hostForm.directorySourceHint": "Situs daftar yang mewakili banyak penyelenggara yang tidak saling terkait. Namanya tidak dicantumkan di judul acara dan data terstruktur, dan halamannya disembunyikan dari mesin pencari.",
   "manage.hostForm.editHost": "Edit Penyelenggara",
   "manage.hostForm.entityType": "Jenis profil",
   "manage.hostForm.entityTypeHint": "Memberi tahu mesin pencari apakah profil ini perorangan atau organisasi.",

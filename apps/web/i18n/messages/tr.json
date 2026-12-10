@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Bu organizatörü kalıcı olarak silmek istediğinizden emin misiniz?",
   "manage.hostForm.createEvent": "+ Etkinlik oluştur",
   "manage.hostForm.createHost": "Organizatör Oluştur",
+  "manage.hostForm.directorySource": "Dizin kaynağı, düzenleyici değil",
+  "manage.hostForm.directorySourceHint": "Birbiriyle ilgisi olmayan birçok düzenleyicinin yerine geçen bir listeleme sitesi. Adı etkinlik başlıklarında ve yapılandırılmış verilerde yer almaz, sayfası arama motorlarından gizlenir.",
   "manage.hostForm.editHost": "Organizatörü Düzenle",
   "manage.hostForm.entityType": "Profil türü",
   "manage.hostForm.entityTypeHint": "Arama motorlarına bu profilin bir kişi mi yoksa bir kuruluş mu olduğunu bildirir.",

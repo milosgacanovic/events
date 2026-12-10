@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Sei sicuro di voler eliminare definitivamente questo organizzatore?",
   "manage.hostForm.createEvent": "+ Crea evento",
   "manage.hostForm.createHost": "Crea organizzatore",
+  "manage.hostForm.directorySource": "Fonte di directory, non un organizzatore",
+  "manage.hostForm.directorySourceHint": "Un sito di elenchi che rappresenta molti organizzatori non collegati tra loro. Il suo nome è omesso dai titoli degli eventi e dai dati strutturati, e la sua pagina è nascosta ai motori di ricerca.",
   "manage.hostForm.editHost": "Modifica organizzatore",
   "manage.hostForm.entityType": "Tipo di profilo",
   "manage.hostForm.entityTypeHint": "Indica ai motori di ricerca se questo profilo è una persona o un'organizzazione.",

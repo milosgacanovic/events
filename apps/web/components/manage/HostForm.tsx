@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { ROLE_ADMIN } from "@dr-events/shared";
 import { useKeycloakAuth } from "../auth/KeycloakAuthProvider";
 import { useI18n } from "../i18n/I18nProvider";
 import { RichTextEditor } from "../admin/RichTextEditor";
@@ -45,6 +46,7 @@ export type HostFormState = {
   descriptionHtml: string;
   websiteUrl: string;
   entityType: "person" | "organization";
+  isDirectorySource: boolean;
   imageUrl: string;
   tags: string;
   languages: string[];
@@ -74,6 +76,7 @@ export type AdminOrganizerDetailResponse = {
   website_url: string | null;
   external_url: string | null;
   entityType?: "person" | "organization";
+  isDirectorySource?: boolean;
   image_url: string | null;
   avatar_path: string | null;
   tags: string[];
@@ -118,6 +121,7 @@ export function hostFormStateFromApi(data: AdminOrganizerDetailResponse): HostFo
     descriptionHtml: descHtml,
     websiteUrl: data.website_url ?? "",
     entityType: data.entityType === "organization" ? "organization" : "person",
+    isDirectorySource: data.isDirectorySource === true,
     imageUrl: data.avatar_path ?? data.image_url ?? "",
     tags: (data.tags ?? []).join(", "),
     languages: data.languages ?? [],
@@ -147,6 +151,7 @@ export function newHostFormState(): HostFormState {
     descriptionHtml: "",
     websiteUrl: "",
     entityType: "person",
+    isDirectorySource: false,
     imageUrl: "",
     tags: "",
     languages: [],
@@ -185,7 +190,8 @@ export function HostForm({
   onStatusChange?: (status: string) => void;
   initialStatusMessage?: string;
 }) {
-  const { getToken } = useKeycloakAuth();
+  const { getToken, roles: authRoles } = useKeycloakAuth();
+  const isAdmin = authRoles.includes(ROLE_ADMIN);
   const { t, locale } = useI18n();
   const router = useRouter();
 
@@ -374,6 +380,8 @@ export function HostForm({
       descriptionHtml: form.descriptionHtml,
       websiteUrl: form.websiteUrl || null,
       entityType: form.entityType,
+      // Admin-only field; the API rejects it from other roles.
+      ...(isAdmin ? { isDirectorySource: form.isDirectorySource } : {}),
       imageUrl: image.imageUrl,
       avatarPath: image.avatarPath,
       tags,
@@ -486,6 +494,7 @@ export function HostForm({
         descriptionHtml: form.descriptionHtml,
         websiteUrl: form.websiteUrl || null,
         entityType: form.entityType,
+        ...(isAdmin ? { isDirectorySource: form.isDirectorySource } : {}),
         imageUrl: image.imageUrl,
         avatarPath: image.avatarPath,
         tags,
@@ -609,6 +618,23 @@ export function HostForm({
           </select>
           <span className="meta" style={{ fontSize: "0.75rem" }}>{t("manage.hostForm.entityTypeHint")}</span>
         </div>
+
+        {isAdmin && (
+          <div>
+            <label className="manage-checkbox-row">
+              <input
+                type="checkbox"
+                id="host-directory-source"
+                checked={form.isDirectorySource}
+                onChange={(e) => update("isDirectorySource", e.target.checked)}
+              />
+              <span>{t("manage.hostForm.directorySource")}</span>
+            </label>
+            <span className="meta manage-checkbox-row-hint" style={{ fontSize: "0.75rem" }}>
+              {t("manage.hostForm.directorySourceHint")}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Avatar */}

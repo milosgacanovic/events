@@ -12,6 +12,9 @@ const organizerSchemaBase = z.object({
   // studio/venue/collective/festival (Organization). Omitted = leave as is
   // on update; the DB default is "person".
   entityType: z.enum(["person", "organization"]).optional(),
+  // A listing site the importer scrapes (e.g. the ecstaticdance.org
+  // directory), not a real organizer. Admin-only; omitted = leave as is.
+  isDirectorySource: z.boolean().optional(),
   tags: z.array(plainText(z.string().min(1))).default([]),
   languages: z.array(z.string().min(2).max(16)).default([]),
   avatarPath: z.string().nullable().optional(),

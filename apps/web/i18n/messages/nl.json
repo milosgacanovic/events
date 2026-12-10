@@ -1001,6 +1001,8 @@
   "manage.hostForm.confirmDelete": "Weet u zeker dat u deze organisator permanent wilt verwijderen?",
   "manage.hostForm.createEvent": "+ Evenement aanmaken",
   "manage.hostForm.createHost": "Organisator aanmaken",
+  "manage.hostForm.directorySource": "Bron uit een overzichtssite, geen organisator",
+  "manage.hostForm.directorySourceHint": "Een overzichtssite die voor veel losse organisatoren staat. De naam wordt weggelaten uit evenementtitels en gestructureerde gegevens, en de pagina wordt verborgen voor zoekmachines.",
   "manage.hostForm.editHost": "Organisator bewerken",
   "manage.hostForm.entityType": "Profieltype",
   "manage.hostForm.entityTypeHint": "Vertelt zoekmachines of dit profiel een persoon of een organisatie is.",
