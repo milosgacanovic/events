@@ -20,6 +20,7 @@ Base path: `/api`
 - `GET /api/seo/sitemap/series` (returns `items: [{ slug, lastmod }]` — every indexable series hub)
 - `GET /api/organizers/search` (returns `items`, `facets`, `pagination`)
 - `GET /api/organizers/:slug`
+- `GET /api/organizers/:slug/redirect` (`{ slug }` — current slug of the host a merged duplicate at `:slug` was folded into; `404` otherwise. See "Host Merges")
 - `GET /api/map/clusters`
 - `GET /api/geocode/search`
 - `GET /api/uploads/*`
@@ -192,6 +193,20 @@ See `constitution.md` in this directory for complete behavior and field-level re
   - `existingHost` — `{ id, name, slug, status }` of the host holding it, or
     `null` if it could not be resolved. Includes draft/archived hosts, so the
     caller can be pointed at a record that is invisible in public search.
+
+## Host Merges (`host_slug_redirects`)
+- Duplicate and junk hosts are cleaned up with the API script
+  `node dist/scripts/mergeHosts.js --into <slug> [--merge a,b] [--remove c,d] [--apply]`
+  (dry run unless `--apply`; prints every event link and related row first).
+- `--merge`: event links and follows move to `--into`, the host is deleted, and
+  `host_slug_redirects` maps its slug to `--into`. `/hosts/<old>` then answers a
+  permanent redirect (Next.js `permanentRedirect`, HTTP 308) to `/hosts/<into>`.
+- `--remove`: event links move to `--into`, the host is deleted, no redirect —
+  `/hosts/<old>` is a plain 404.
+- The `--into` host row is never modified; event rows, slugs and URLs never change.
+  A redirect is ignored while a live host uses that slug, and is dropped if the
+  target host is deleted. Each source host gets a `host.merge`/`host.delete`
+  activity-log row (actor `script:mergeHosts`).
 
 ## Event Import Idempotency (Single/Recurring Event Create/Patch)
 - `POST /api/events` accepts optional `externalSource` and `externalId` (`string|null`, max 255 each).

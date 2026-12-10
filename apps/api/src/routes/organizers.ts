@@ -15,6 +15,7 @@ import {
   searchOrganizers,
   updateOrganizer,
 } from "../db/organizerRepo";
+import { getHostSlugRedirect } from "../db/hostMergeRepo";
 import { listHubsForOrganizer } from "../db/seriesHubRepo";
 import { resolveUserId, requireOrganizerAccess } from "../middleware/ownership";
 import { canUserEditOrganizer } from "../db/manageRepo";
@@ -262,6 +263,22 @@ const organizerRoutes: FastifyPluginAsync = async (app) => {
     };
     setSearchCache("organizers_search", searchInput, payload);
     return payload;
+  });
+
+  // Old slug of a host merged into another (host_slug_redirects) → the
+  // surviving host's current slug. The web answers 301 with it.
+  app.get("/organizers/:slug/redirect", async (request, reply) => {
+    const parsed = z.object({ slug: z.string().min(1).max(200) }).safeParse(request.params);
+    if (!parsed.success) {
+      reply.code(400);
+      return logValidation(request, parsed.error);
+    }
+    const slug = await getHostSlugRedirect(app.db, parsed.data.slug);
+    if (!slug) {
+      reply.code(404);
+      return { error: "not_found" };
+    }
+    return { slug };
   });
 
   app.get("/organizers/:slug", async (request, reply) => {

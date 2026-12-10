@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import type { EventCardHit } from "../../../components/EventCard";
 import { OrganizerDetailClient, type OrganizerDetail } from "../../../components/OrganizerDetailClient";
@@ -28,6 +28,12 @@ async function fetchHostDetail(slug: string): Promise<{ status: number; data: Or
   if (!response) return { status: 0, data: null };
   if (!response.ok) return { status: response.status, data: null };
   return { status: response.status, data: (await response.json()) as OrganizerDetail };
+}
+
+// Old slug of a host merged into another (host_slug_redirects) → its slug.
+async function findMergedHostSlug(slug: string): Promise<string | null> {
+  const body = await fetchServerJson<{ slug?: string }>(`/organizers/${encodeURIComponent(slug)}/redirect`);
+  return typeof body?.slug === "string" && body.slug && body.slug !== slug ? body.slug : null;
 }
 
 function isHostPublished(detail: OrganizerDetail): boolean {
@@ -107,7 +113,12 @@ async function HostDetailPageServer({ slug }: { slug: string }) {
   const { status, data: detail } = await fetchHostDetail(slug);
   // Real HTTP 404 for a host that doesn't exist. not-found.tsx keeps the
   // friendly page and lets a signed-in editor still open a draft host.
-  if (!detail && status === 404) notFound();
+  if (!detail && status === 404) {
+    // A merged duplicate host 301s to the surviving host before we call it missing.
+    const mergedInto = await findMergedHostSlug(slug);
+    if (mergedInto) permanentRedirect(`/hosts/${mergedInto}`);
+    notFound();
+  }
   const initialUpcoming = detail && isHostPublished(detail)
     ? await fetchUpcomingFirstPage(detail.organizer.id)
     : null;
