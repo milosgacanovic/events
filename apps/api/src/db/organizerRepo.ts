@@ -561,22 +561,7 @@ export async function getOrganizerBySlug(
     `,
     [organizer.rows[0].id],
   );
-  const upcomingEvents = upcomingCandidates.rows
-    .filter((r) => r.is_host_event && r.next_start !== null && isEventIndexable({
-      status: r.status,
-      visibility: r.visibility,
-      nextOccurrenceStartsAt: r.next_start,
-      siblingCount: r.sibling_count,
-      seriesNextOccurrenceStartsAt: r.series_next_start,
-    }))
-    .sort((x, y) => new Date(x.next_start!).getTime() - new Date(y.next_start!).getTime() || x.slug.localeCompare(y.slug))
-    .slice(0, 500)
-    .map((r) => ({
-      slug: r.slug,
-      title: r.title,
-      next_starts_at_utc: new Date(r.next_start!).toISOString(),
-      event_timezone: r.event_timezone,
-    }));
+  const upcomingEvents = selectHostUpcomingEvents(upcomingCandidates.rows);
 
   const past = await pool.query<{
     occurrence_id: string;
@@ -1160,4 +1145,39 @@ export async function reattachOrganizerToImport(pool: Pool, id: string): Promise
     [id],
   );
   return (result.rowCount ?? 0) > 0;
+}
+
+export type HostUpcomingCandidate = {
+  slug: string;
+  title: string;
+  status: string;
+  visibility: string;
+  event_timezone: string | null;
+  next_start: Date | null;
+  sibling_count: number;
+  series_next_start: Date | null;
+  is_host_event: boolean;
+};
+
+/**
+ * Every indexable upcoming event page of a host, soonest first (same
+ * predicate as the sitemap). Deliberately uncapped: the host page must link
+ * every one of them. A 500 cap left ~114 of the largest host's 614 unlinked.
+ */
+export function selectHostUpcomingEvents(rows: HostUpcomingCandidate[]) {
+  return rows
+    .filter((r) => r.is_host_event && r.next_start !== null && isEventIndexable({
+      status: r.status,
+      visibility: r.visibility,
+      nextOccurrenceStartsAt: r.next_start,
+      siblingCount: r.sibling_count,
+      seriesNextOccurrenceStartsAt: r.series_next_start,
+    }))
+    .sort((x, y) => new Date(x.next_start!).getTime() - new Date(y.next_start!).getTime() || x.slug.localeCompare(y.slug))
+    .map((r) => ({
+      slug: r.slug,
+      title: r.title,
+      next_starts_at_utc: new Date(r.next_start!).toISOString(),
+      event_timezone: r.event_timezone,
+    }));
 }

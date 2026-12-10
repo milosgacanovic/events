@@ -1,4 +1,5 @@
 import type { FastifyPluginAsync } from "fastify";
+import { plainText } from "@dr-events/shared";
 import { z } from "zod";
 
 import {
@@ -75,13 +76,13 @@ const organizerQuerySchema = z.object({
 const upsertOrganizerExternalSchema = z.object({
   externalSource: z.string().trim().min(1).max(255),
   externalId: z.string().trim().min(1).max(255),
-  name: z.string().trim().min(1).max(200),
+  name: plainText(z.string().trim().min(1).max(200)),
   websiteUrl: z.string().url().nullable().optional(),
   externalUrl: z.string().url().nullable().optional(),
   imageUrl: z.string().url().nullable().optional(),
   descriptionHtml: z.string().max(100000).nullable().optional(),
   descriptionJson: z.record(z.any()).optional(),
-  tags: z.array(z.string().min(1)).default([]),
+  tags: z.array(plainText(z.string().min(1))).default([]),
   languages: z.array(z.string().min(2).max(16)).default([]),
   profileRoleIds: z.array(z.string().uuid()).optional(),
   practiceCategoryIds: z.array(z.string().uuid()).optional(),
@@ -90,9 +91,9 @@ const upsertOrganizerExternalSchema = z.object({
     externalSource: z.string().max(255).nullable().optional(),
     externalId: z.string().max(255).nullable().optional(),
     isPrimary: z.boolean().optional(),
-    label: z.string().max(255).nullable().optional(),
-    formattedAddress: z.string().max(500).nullable().optional(),
-    city: z.string().max(120).nullable().optional(),
+    label: plainText(z.string().max(255).nullable().optional()),
+    formattedAddress: plainText(z.string().max(500).nullable().optional()),
+    city: plainText(z.string().max(120).nullable().optional()),
     countryCode: z.string().min(2).max(8).nullable().optional(),
     lat: z.number().gte(-90).lte(90).nullable().optional(),
     lng: z.number().gte(-180).lte(180).nullable().optional(),
@@ -100,7 +101,7 @@ const upsertOrganizerExternalSchema = z.object({
     placeId: z.string().max(255).nullable().optional(),
   })).optional(),
   primaryLocationId: z.string().uuid().nullable().optional(),
-  city: z.string().trim().min(1).max(120).nullable().optional(),
+  city: plainText(z.string().trim().min(1).max(120).nullable().optional()),
   countryCode: z.string().trim().min(2).max(8).nullable().optional(),
   status: z.enum(["published", "draft", "archived"]).default("published"),
 });
@@ -113,11 +114,11 @@ const replaceEventOrganizersSchema = z.array(z.object({
 
 const createLocationBaseSchema = z.object({
   type: z.enum(["physical", "online"]).default("physical"),
-  name: z.string().min(1).max(200).optional(),
-  label: z.string().min(1).max(200).optional(),
-  formattedAddress: z.string().min(1).max(500).optional(),
+  name: plainText(z.string().min(1).max(200).optional()),
+  label: plainText(z.string().min(1).max(200).optional()),
+  formattedAddress: plainText(z.string().min(1).max(500).optional()),
   countryCode: z.string().min(2).max(8).optional(),
-  city: z.string().max(120).nullish(),
+  city: plainText(z.string().max(120).nullish()),
   fingerprint: z.string().min(1).max(500).optional(),
   lat: z.number().gte(-90).lte(90).nullable().optional(),
   lng: z.number().gte(-180).lte(180).nullable().optional(),

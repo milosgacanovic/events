@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { organizerStatusSchema } from "./common";
+import { organizerStatusSchema, plainText } from "./common";
 
 const organizerSchemaBase = z.object({
-  name: z.string().min(1).max(200),
+  name: plainText(z.string().min(1).max(200)),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(200).optional(),
   descriptionJson: z.record(z.any()).default({}),
   descriptionHtml: z.string().max(100000).nullable().optional(),
@@ -12,18 +12,18 @@ const organizerSchemaBase = z.object({
   // studio/venue/collective/festival (Organization). Omitted = leave as is
   // on update; the DB default is "person".
   entityType: z.enum(["person", "organization"]).optional(),
-  tags: z.array(z.string().min(1)).default([]),
+  tags: z.array(plainText(z.string().min(1))).default([]),
   languages: z.array(z.string().min(2).max(16)).default([]),
   avatarPath: z.string().nullable().optional(),
   imageUrl: z.string().url().nullable().optional(),
-  city: z.string().min(1).max(120).nullable().optional(),
+  city: plainText(z.string().min(1).max(120).nullable().optional()),
   countryCode: z.string().min(2).max(8).nullable().optional(),
   profileRoleIds: z.array(z.string().uuid()).optional(),
   practiceCategoryIds: z.array(z.string().uuid()).optional(),
   primaryLocation: z.object({
-    label: z.string().max(255).nullable().optional(),
-    formattedAddress: z.string().max(500).nullable().optional(),
-    city: z.string().max(120).nullable().optional(),
+    label: plainText(z.string().max(255).nullable().optional()),
+    formattedAddress: plainText(z.string().max(500).nullable().optional()),
+    city: plainText(z.string().max(120).nullable().optional()),
     countryCode: z.string().min(2).max(8).nullable().optional(),
     lat: z.number().min(-90).max(90).nullable().optional(),
     lng: z.number().min(-180).max(180).nullable().optional(),
@@ -33,9 +33,9 @@ const organizerSchemaBase = z.object({
     externalSource: z.string().max(255).nullable().optional(),
     externalId: z.string().max(255).nullable().optional(),
     isPrimary: z.boolean().optional(),
-    label: z.string().max(255).nullable().optional(),
-    formattedAddress: z.string().max(500).nullable().optional(),
-    city: z.string().max(120).nullable().optional(),
+    label: plainText(z.string().max(255).nullable().optional()),
+    formattedAddress: plainText(z.string().max(500).nullable().optional()),
+    city: plainText(z.string().max(120).nullable().optional()),
     countryCode: z.string().min(2).max(8).nullable().optional(),
     lat: z.number().min(-90).max(90).nullable().optional(),
     lng: z.number().min(-180).max(180).nullable().optional(),

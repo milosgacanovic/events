@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   attendanceModeSchema,
   eventStatusSchema,
+  plainText,
   scheduleKindSchema,
   uuidSchema,
 } from "./common";
@@ -20,7 +21,7 @@ const coverImageUrlSchema = z
   }, "coverImageUrl must use http or https");
 
 const createEventBaseSchema = z.object({
-    title: z.string().min(1).max(250),
+    title: plainText(z.string().min(1).max(250)),
     descriptionJson: z.record(z.any()).default({}),
     coverImagePath: z.string().max(500).nullable().optional(),
     coverImageUrl: coverImageUrlSchema.nullable().optional(),
@@ -30,7 +31,7 @@ const createEventBaseSchema = z.object({
     practiceCategoryId: uuidSchema,
     practiceSubcategoryId: uuidSchema.nullable().optional(),
     eventFormatId: uuidSchema.nullable().optional(),
-    tags: z.array(z.string().min(1)).default([]),
+    tags: z.array(plainText(z.string().min(1))).default([]),
     languages: z.array(z.string().min(2).max(16)).default([]),
     scheduleKind: scheduleKindSchema,
     eventTimezone: z.string().min(1),

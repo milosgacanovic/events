@@ -1,5 +1,6 @@
 import {
   createEventSchema,
+  plainText,
   updateEventSchema,
   type CreateEventInput,
   type UpdateEventInput,
@@ -959,10 +960,10 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
     const locDetails = z.object({
       locationLat: z.number().nullable().optional(),
       locationLng: z.number().nullable().optional(),
-      locationCity: z.string().nullable().optional(),
+      locationCity: plainText(z.string().nullable().optional()),
       locationCountry: z.string().nullable().optional(),
-      locationAddress: z.string().nullable().optional(),
-      locationLabel: z.string().nullable().optional(),
+      locationAddress: plainText(z.string().nullable().optional()),
+      locationLabel: plainText(z.string().nullable().optional()),
     }).safeParse(request.body).data;
 
     let newLocationCreated = false;
