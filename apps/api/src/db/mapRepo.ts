@@ -260,7 +260,7 @@ export async function fetchEventCardBySeries(pool: Pool, seriesId: string): Prom
         limit 1
       ) org on true
       where eo.series_id = $1
-        and eo.starts_at_utc >= now()
+        and eo.ends_at_utc >= now()
         and e.status = 'published'
       order by eo.starts_at_utc asc
       limit 1
@@ -325,7 +325,7 @@ export async function fetchOrganizerCard(pool: Pool, organizerId: string): Promi
         join events e on e.id = eog.event_id and e.status = 'published'
         join event_occurrences occ on occ.event_id = e.id
         where eog.organizer_id = $1
-          and occ.starts_at_utc >= now()
+          and occ.ends_at_utc >= now()
       )
       select
         o.id as organizer_id,

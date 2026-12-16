@@ -14,10 +14,11 @@ export const SERIES_INDEX = "event_series";
  * shape the search route can stop doing SQL distinct math: native Meili totals
  * + facet counts are exact because each doc is already a series.
  *
- * Date filtering works through `upcoming_dates` — a pre-computed UTC date[]
- * bucket array on the Postgres row. The search route expands a user's
- * date-range preset into a list of YYYY-MM-DD strings and ORs them into the
- * Meili filter expression.
+ * Date filtering works through `upcoming_dates` — the event-local dates the
+ * series' not-ended occurrences cover (seriesTimeFields.ts). The search route
+ * expands a date range into YYYY-MM-DD strings and ORs them into the Meili
+ * filter; `listed_until_ts` / `last_upcoming_end_ts` drop ended series at
+ * query time.
  */
 export type SeriesDoc = {
   series_id: string;
@@ -50,6 +51,10 @@ export type SeriesDoc = {
   event_date_buckets: string[];
   earliest_upcoming_ts: number | null;
   earliest_upcoming_end_ts: number | null;
+  /** When the last not-ended occurrence ends (ms). Non-default listings filter on it. */
+  last_upcoming_end_ts: number | null;
+  /** Until when the default listing shows the series (ms). See seriesTimeFields.ts. */
+  listed_until_ts: number | null;
   upcoming_count: number;
   sibling_count: number;
   latest_created_ts: number | null;
@@ -206,6 +211,8 @@ export class MeilisearchService {
       "upcoming_dates",
       "event_date_buckets",
       "earliest_upcoming_ts",
+      "last_upcoming_end_ts",
+      "listed_until_ts",
       "has_geo",
       "_geo",
       "visibility",
@@ -492,6 +499,8 @@ export class MeilisearchService {
       event_date_buckets: row.event_date_buckets,
       earliest_upcoming_ts: row.earliest_upcoming_ts ? Date.parse(row.earliest_upcoming_ts) : null,
       earliest_upcoming_end_ts: row.earliest_upcoming_end_ts ? Date.parse(row.earliest_upcoming_end_ts) : null,
+      last_upcoming_end_ts: row.last_upcoming_end_ts ? Date.parse(row.last_upcoming_end_ts) : null,
+      listed_until_ts: row.listed_until_ts ? Date.parse(row.listed_until_ts) : null,
       upcoming_count: row.upcoming_count,
       sibling_count: row.sibling_count,
       latest_created_ts: row.latest_created_ts,

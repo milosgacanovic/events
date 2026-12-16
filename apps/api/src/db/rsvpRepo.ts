@@ -141,7 +141,7 @@ export async function listUserRsvps(
          SELECT eo.starts_at_utc
          FROM event_occurrences eo
          WHERE eo.event_id = e.id
-           AND eo.starts_at_utc >= now()
+           AND eo.ends_at_utc >= now()
            AND eo.status = 'active'
          ORDER BY eo.starts_at_utc
          LIMIT 1
@@ -158,7 +158,7 @@ export async function listUserRsvps(
      ORDER BY COALESCE(
        (SELECT eo3.starts_at_utc FROM event_occurrences eo3 WHERE eo3.id = r.occurrence_id),
        (SELECT eo2.starts_at_utc FROM event_occurrences eo2
-        WHERE eo2.event_id = e.id AND eo2.starts_at_utc >= now() AND eo2.status = 'active'
+        WHERE eo2.event_id = e.id AND eo2.ends_at_utc >= now() AND eo2.status = 'active'
         ORDER BY eo2.starts_at_utc LIMIT 1),
        e.single_start_at,
        r.created_at

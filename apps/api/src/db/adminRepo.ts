@@ -141,9 +141,9 @@ export async function listAdminEvents(
   }
 
   if (input.time === "upcoming") {
-    whereParts.push(`exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.starts_at_utc > now())`);
+    whereParts.push(`exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.ends_at_utc > now())`);
   } else if (input.time === "past") {
-    whereParts.push(`not exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.starts_at_utc > now())`);
+    whereParts.push(`not exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.ends_at_utc > now())`);
   }
 
   if (input.dateFrom) {
@@ -273,7 +273,7 @@ export async function listAdminEvents(
           where eo.event_id = e.id
         ) hosts_sub on true
         left join lateral (
-          (select oc.starts_at_utc, oc.ends_at_utc from event_occurrences oc where oc.event_id = e.id and oc.starts_at_utc > now() order by oc.starts_at_utc limit 1)
+          (select oc.starts_at_utc, oc.ends_at_utc from event_occurrences oc where oc.event_id = e.id and oc.ends_at_utc > now() order by oc.starts_at_utc limit 1)
           union all
           (select oc.starts_at_utc, oc.ends_at_utc from event_occurrences oc where oc.event_id = e.id order by oc.starts_at_utc desc limit 1)
           limit 1

@@ -17,6 +17,8 @@ export type MapFilterInput = {
   fromUtc: string;
   toUtc: string;
   eventDatePresets: EventDatePreset[];
+  /** Clock for the upcoming checks; defaults to Date.now(). */
+  nowMs?: number;
   practiceCategoryIds: string[];
   practiceSubcategoryId?: string;
   tags: string[];
@@ -74,6 +76,7 @@ export async function buildClusters(
     geoRadius: input.geoRadius,
     bbox: input.bbox,
     selectedEventDatePresets: input.eventDatePresets,
+    nowMs: input.nowMs,
   });
   // Map is a public surface; don't leak unlisted series.
   filters.push('visibility = "public"');

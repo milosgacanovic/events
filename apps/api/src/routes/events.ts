@@ -41,13 +41,14 @@ import {
   parseEventDatePresets,
   resolveSafeTimeZone,
 } from "../utils/eventDatePresets";
-import { buildSeriesMeiliFilters } from "../utils/seriesFilters";
+import { buildSeriesMeiliFilters, isDefaultListing } from "../utils/seriesFilters";
 
 const searchQuerySchema = z.object({
   q: z.string().optional(),
   from: z.string().datetime().optional(),
   to: z.string().datetime().optional(),
   includePast: z.enum(["true", "false"]).optional(),
+  includeInProgress: z.enum(["true", "false"]).optional(),
   practiceCategoryId: z.string().optional(),
   practice: z.string().optional(),
   practiceSubcategoryId: z.string().uuid().optional(),
@@ -219,6 +220,7 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
 
     const now = DateTime.utc();
     const includePast = parsed.data.includePast === "true";
+    const includeInProgress = parsed.data.includeInProgress === "true";
     const from = parsed.data.from ?? (includePast ? "1970-01-01T00:00:00.000Z" : now.toISO());
     const to = parsed.data.to ?? now.plus({ days: 365 }).toISO();
     const eventDatePresets = parseEventDatePresets(parsed.data.eventDate);
@@ -311,6 +313,7 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
       geoLng: parsed.data.geoLng ?? null,
       geoRadius: parsed.data.geoRadius ?? null,
       eventDate: sortedStrings(eventDatePresets),
+      includeInProgress,
       tz: timezone,
       skipEventDateFacet: parsed.data.skipEventDateFacet === "true",
       showUnlisted,
@@ -345,6 +348,8 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
         geoLng: parsed.data.geoLng,
         geoRadius: parsed.data.geoRadius,
         selectedEventDatePresets: eventDatePresets,
+        includeInProgress,
+        nowMs: now.toMillis(),
       });
       if (!showUnlisted) {
         seriesFilters.push(`visibility = "public"`);
@@ -382,6 +387,8 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
         geoLat: parsed.data.geoLat,
         geoLng: parsed.data.geoLng,
         geoRadius: parsed.data.geoRadius,
+        includeInProgress,
+        nowMs: now.toMillis(),
       };
 
       const mainFacets = [
@@ -452,11 +459,21 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
       // this preset off" counts — same semantics as the other facet
       // groups. Fire one extra variant with the eventDate filter stripped
       // and read the bucket facet from it when present.
+      //
+      // The default listing (no chip, no date filter) leaves out events
+      // that started on an earlier local day and are still running, but
+      // the chips include them, so their counts also come from a variant
+      // with the chip semantics.
       let dateBucketVariantIndex: number | null = null;
-      if (includeDateBucketFacet && eventDatePresets.length > 0) {
+      const mainIsDefaultListing = isDefaultListing({
+        ...baseFilterInput,
+        selectedEventDatePresets: eventDatePresets,
+      });
+      if (includeDateBucketFacet && (eventDatePresets.length > 0 || mainIsDefaultListing)) {
         const dateBucketVariantFilters = buildSeriesMeiliFilters({
           ...baseFilterInput,
           selectedEventDatePresets: [],
+          includeInProgress: true,
         });
         if (!showUnlisted) {
           dateBucketVariantFilters.push(`visibility = "public"`);

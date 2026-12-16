@@ -393,7 +393,13 @@ type HostIndexabilityRow = {
  * rule uses the same fragment narrowed to published events: a page that lists
  * only cancelled events is still thin (importer churn isn't activity).
  */
-export const HOST_PAGE_PAST_EVENT_SQL = `e.status in ('published', 'cancelled') and eo.starts_at_utc < now()`;
+export const HOST_PAGE_PAST_EVENT_SQL = `e.status in ('published', 'cancelled') and eo.ends_at_utc < now()`;
+
+/**
+ * Which occurrences the host page lists as upcoming: not yet ended, so an
+ * event in progress stays under upcoming until it ends, then moves to past.
+ */
+export const HOST_PAGE_UPCOMING_OCCURRENCE_SQL = `e.status in ('published', 'cancelled') and eo.ends_at_utc >= now()`;
 
 /**
  * Inputs of isHostIndexable() for one host or every published host. Upcoming
@@ -510,8 +516,7 @@ export async function getOrganizerBySlug(
       join events e on e.id = rel.event_id
       join event_occurrences eo on eo.event_id = e.id
       where rel.organizer_id = $1
-        and e.status in ('published', 'cancelled')
-        and eo.starts_at_utc >= now()
+        and ${HOST_PAGE_UPCOMING_OCCURRENCE_SQL}
       order by eo.starts_at_utc asc
       limit 20
     `,

@@ -18,33 +18,69 @@ export type SeriesFilterInput = {
   geoRadius?: number;
   bbox?: { south: number; west: number; north: number; east: number };
   selectedEventDatePresets: EventDatePreset[];
+  /**
+   * Show series whose current occurrence started on an earlier local day and
+   * is still running (host page). Chips and visitor date filters always do.
+   */
+  includeInProgress?: boolean;
+  /** Clock for the upcoming checks; defaults to Date.now(). */
+  nowMs?: number;
 };
+
+/** A visitor-picked date arrives as `YYYY-MM-DDT00:00:00.000Z` (from) / `T23:59:59.999Z` (to). */
+const DAY_START_MARKER = /T00:00:00(\.0+)?Z$/;
+const DAY_END_MARKER = /T23:59:59(\.9+)?Z$/;
+
+/**
+ * Default listing: no date chip and no visitor date filter. It shows what is
+ * coming up (not ended, local start date today or later); everything else
+ * shows any occurrence that has not ended, including multi-day events in
+ * progress.
+ */
+export function isDefaultListing(input: SeriesFilterInput): boolean {
+  return (
+    !input.includeInProgress &&
+    input.selectedEventDatePresets.length === 0 &&
+    !DAY_START_MARKER.test(input.fromUtc) &&
+    !DAY_END_MARKER.test(input.toUtc)
+  );
+}
 
 /**
  * Meili filter set for the series index. Shared by /events/search (list)
  * and /map/clusters so both paths produce identical totals for the same
  * user-facing filter state.
  *
- *   - Date-range filtering uses the `upcoming_dates` array (one YYYY-MM-DD
- *     per upcoming occurrence). A series is included if any of its dates
- *     falls within [fromUtc, toUtc]. Falls back to `earliest_upcoming_ts`
- *     bounds when the requested range exceeds 400 days (e.g. includePast).
- *   - Date-range presets filter on the precomputed `event_date_buckets`
- *     attribute — the exact same attribute whose facet distribution drives
- *     the preset-chip counts, so chip count === filter count by construction.
+ *   - Dates are event-local: `upcoming_dates` holds every local date a
+ *     not-ended occurrence covers (seriesTimeFields.ts). A visitor-picked
+ *     range (day markers) is matched date for date. A `from` instant ("now")
+ *     starts one day earlier, because local "today" anywhere on Earth is the
+ *     UTC date or the day before/after; the end-time clause below does the
+ *     exact cut.
+ *   - Upcoming = not ended, checked at query time so an event leaves search
+ *     the moment it ends: `listed_until_ts > now` in the default listing,
+ *     `last_upcoming_end_ts > now` otherwise. Docs written before these
+ *     fields existed (NOT EXISTS) pass until the next rebuild.
+ *   - Ranges over 400 days (includePast) fall back to `earliest_upcoming_ts`.
+ *   - Date presets filter on `event_date_buckets`, the same attribute whose
+ *     facet distribution drives the chip counts.
  *   - Optional `bbox` adds a `_geoBoundingBox` clause for the map viewport.
  */
 export function buildSeriesMeiliFilters(input: SeriesFilterInput): string[] {
   const filters: string[] = [];
+  const nowMs = input.nowMs ?? Date.now();
 
-  const dateList = enumerateUtcDates(input.fromUtc, input.toUtc);
+  const fromIsDay = DAY_START_MARKER.test(input.fromUtc);
+  const dateList = enumerateDates(input.fromUtc, input.toUtc, fromIsDay ? 0 : 1);
   if (dateList && dateList.length > 0) {
     // Meili applies array filters with implicit OR across elements, so
     // `upcoming_dates IN [...]` matches any series whose upcoming_dates
     // array contains at least one of the listed YYYY-MM-DD strings.
     filters.push(`upcoming_dates IN [${dateList.map((d) => JSON.stringify(d)).join(",")}]`);
+    const field = isDefaultListing(input) ? "listed_until_ts" : "last_upcoming_end_ts";
+    filters.push(`(${field} > ${nowMs} OR ${field} NOT EXISTS)`);
   } else {
-    // Range too wide (> 400 days, e.g. includePast=1970-…). Fall back to
+    // Range too wide (> 400 days, e.g. includePast=1970-…) or empty. Fall back to
     // the earliest-upcoming bound so we still drop series with no upcoming
     // dates without exploding the filter expression length.
     filters.push(`earliest_upcoming_ts <= ${Date.parse(input.toUtc)}`);
@@ -126,26 +162,23 @@ export function buildSeriesMeiliFilters(input: SeriesFilterInput): string[] {
 }
 
 /**
- * Build the inclusive list of YYYY-MM-DD UTC date strings between fromUtc
- * and toUtc. Returns null when the span exceeds 400 days so the caller can
- * fall back to a bounded filter expression.
+ * Inclusive list of YYYY-MM-DD dates from the UTC date of fromUtc (minus
+ * `leadDays`) to the UTC date of toUtc. Returns null when the span exceeds
+ * 400 days so the caller can fall back to a bounded filter expression, and
+ * [] for an empty or invalid range.
  */
-function enumerateUtcDates(fromUtc: string, toUtc: string): string[] | null {
+function enumerateDates(fromUtc: string, toUtc: string, leadDays: number): string[] | null {
   const fromMs = Date.parse(fromUtc);
   const toMs = Date.parse(toUtc);
   if (Number.isNaN(fromMs) || Number.isNaN(toMs) || toMs < fromMs) return [];
-  const fromDay = Date.UTC(
-    new Date(fromMs).getUTCFullYear(),
-    new Date(fromMs).getUTCMonth(),
-    new Date(fromMs).getUTCDate(),
-  );
-  const toDay = Date.UTC(
-    new Date(toMs).getUTCFullYear(),
-    new Date(toMs).getUTCMonth(),
-    new Date(toMs).getUTCDate(),
-  );
+  const utcDay = (ms: number) => {
+    const d = new Date(ms);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  };
+  const fromDay = utcDay(fromMs) - leadDays * 86400000;
+  const toDay = utcDay(toMs);
   const dayCount = Math.floor((toDay - fromDay) / 86400000) + 1;
-  if (dayCount > 400) return null;
+  if (dayCount > 400 + leadDays) return null;
   const out: string[] = [];
   for (let i = 0; i < dayCount; i++) {
     out.push(new Date(fromDay + i * 86400000).toISOString().slice(0, 10));

@@ -134,7 +134,7 @@ const profileRoutes: FastifyPluginAsync = async (app) => {
             and exists (
               select 1 from event_occurrences eo
               where eo.event_id = s.event_id
-                and eo.starts_at_utc >= now()
+                and eo.ends_at_utc >= now()
                 and eo.status = 'active'
             )
         ) as save_count,
@@ -144,7 +144,7 @@ const profileRoutes: FastifyPluginAsync = async (app) => {
           where r.user_id = u.id
             and exists (
               select 1 from event_occurrences eo
-              where eo.starts_at_utc >= now()
+              where eo.ends_at_utc >= now()
                 and eo.status = 'active'
                 and (
                   (r.occurrence_id is not null and eo.id = r.occurrence_id)

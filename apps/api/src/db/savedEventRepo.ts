@@ -117,7 +117,7 @@ export async function listSavedEvents(
          SELECT eo.starts_at_utc
          FROM event_occurrences eo
          WHERE eo.event_id = e.id
-           AND eo.starts_at_utc >= now()
+           AND eo.ends_at_utc >= now()
            AND eo.status = 'active'
          ORDER BY eo.starts_at_utc
          LIMIT 1
@@ -128,7 +128,7 @@ export async function listSavedEvents(
      WHERE se.user_id = $1
      ORDER BY COALESCE(
        (SELECT eo2.starts_at_utc FROM event_occurrences eo2
-        WHERE eo2.event_id = e.id AND eo2.starts_at_utc >= now() AND eo2.status = 'active'
+        WHERE eo2.event_id = e.id AND eo2.ends_at_utc >= now() AND eo2.status = 'active'
         ORDER BY eo2.starts_at_utc LIMIT 1),
        e.single_start_at,
        se.created_at

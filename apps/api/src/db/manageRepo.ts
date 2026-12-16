@@ -116,13 +116,13 @@ export async function listManagedEvents(
   }
 
   if (input.time === "upcoming") {
-    whereParts.push(`(exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.starts_at_utc > now()) or (e.schedule_kind = 'single' and e.single_start_at > now()))`);
+    whereParts.push(`(exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.ends_at_utc > now()) or (e.schedule_kind = 'single' and e.single_end_at > now()))`);
   } else if (input.time === "past") {
-    whereParts.push(`not (exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.starts_at_utc > now()) or (e.schedule_kind = 'single' and e.single_start_at > now()))`);
+    whereParts.push(`not (exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.ends_at_utc > now()) or (e.schedule_kind = 'single' and e.single_end_at > now()))`);
   } else if (input.time === "next_7_days") {
-    whereParts.push(`(exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.starts_at_utc > now() and oc.starts_at_utc < now() + interval '7 days') or (e.schedule_kind = 'single' and e.single_start_at > now() and e.single_start_at < now() + interval '7 days'))`);
+    whereParts.push(`(exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.ends_at_utc > now() and oc.starts_at_utc < now() + interval '7 days') or (e.schedule_kind = 'single' and e.single_end_at > now() and e.single_start_at < now() + interval '7 days'))`);
   } else if (input.time === "next_30_days") {
-    whereParts.push(`(exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.starts_at_utc > now() and oc.starts_at_utc < now() + interval '30 days') or (e.schedule_kind = 'single' and e.single_start_at > now() and e.single_start_at < now() + interval '30 days'))`);
+    whereParts.push(`(exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.ends_at_utc > now() and oc.starts_at_utc < now() + interval '30 days') or (e.schedule_kind = 'single' and e.single_end_at > now() and e.single_start_at < now() + interval '30 days'))`);
   } else if (input.time && (EVENT_DATE_PRESETS as readonly string[]).includes(input.time)) {
     const ranges = buildEventDateRangeMap("UTC");
     const range = ranges[input.time as EventDatePreset];
@@ -229,7 +229,7 @@ export async function listManagedEvents(
           where eo.event_id = e.id
         ) hosts_sub on true
         left join lateral (
-          (select oc.starts_at_utc, oc.ends_at_utc from event_occurrences oc where oc.event_id = e.id and oc.starts_at_utc > now() order by oc.starts_at_utc limit 1)
+          (select oc.starts_at_utc, oc.ends_at_utc from event_occurrences oc where oc.event_id = e.id and oc.ends_at_utc > now() order by oc.starts_at_utc limit 1)
           union all
           (select oc.starts_at_utc, oc.ends_at_utc from event_occurrences oc where oc.event_id = e.id order by oc.starts_at_utc desc limit 1)
           limit 1
@@ -646,24 +646,24 @@ export async function getEventFacets(
         select json_build_object(
           'upcoming', (
             select count(distinct e.id)::int from events e join filtered f on f.id = e.id
-            where exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.starts_at_utc > now())
-               or (e.schedule_kind = 'single' and e.single_start_at > now())
+            where exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.ends_at_utc > now())
+               or (e.schedule_kind = 'single' and e.single_end_at > now())
           ),
           'next_7_days', (
             select count(distinct e.id)::int from events e join filtered f on f.id = e.id
-            where exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.starts_at_utc > now() and oc.starts_at_utc < now() + interval '7 days')
-               or (e.schedule_kind = 'single' and e.single_start_at > now() and e.single_start_at < now() + interval '7 days')
+            where exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.ends_at_utc > now() and oc.starts_at_utc < now() + interval '7 days')
+               or (e.schedule_kind = 'single' and e.single_end_at > now() and e.single_start_at < now() + interval '7 days')
           ),
           'next_30_days', (
             select count(distinct e.id)::int from events e join filtered f on f.id = e.id
-            where exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.starts_at_utc > now() and oc.starts_at_utc < now() + interval '30 days')
-               or (e.schedule_kind = 'single' and e.single_start_at > now() and e.single_start_at < now() + interval '30 days')
+            where exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.ends_at_utc > now() and oc.starts_at_utc < now() + interval '30 days')
+               or (e.schedule_kind = 'single' and e.single_end_at > now() and e.single_start_at < now() + interval '30 days')
           ),
           'past', (
             select count(distinct e.id)::int from events e join filtered f on f.id = e.id
             where not (
-              exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.starts_at_utc > now())
-              or (e.schedule_kind = 'single' and e.single_start_at > now())
+              exists(select 1 from event_occurrences oc where oc.event_id = e.id and oc.ends_at_utc > now())
+              or (e.schedule_kind = 'single' and e.single_end_at > now())
             )
           )
         )
@@ -905,7 +905,7 @@ export async function getDashboardStats(
         left join host_users hu on hu.organizer_id = eo.organizer_id and hu.user_id = $1
         left join event_users eu on eu.event_id = e.id and eu.user_id = $1
         where (e.created_by_user_id = $1 or hu.id is not null or eu.id is not null)
-          and oc.starts_at_utc > now()
+          and oc.ends_at_utc > now()
           and e.status = 'published'
       `,
       [userId],

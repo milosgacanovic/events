@@ -71,6 +71,29 @@ See `constitution.md` in this directory for complete behavior and field-level re
   - `Cache-Control: public, max-age=30`
   - `Vary: Authorization`
 
+## Upcoming and Event Dates (search, map, chips)
+One definition everywhere: an occurrence is **upcoming until it ends** (`ends_at_utc`; every occurrence has one —
+the schedule check requires an end/duration, so there is no fallback). Dates are the **event's own local dates**
+(in each sibling's `event_timezone`). Rules live in `apps/api/src/db/seriesTimeFields.ts`:
+- An occurrence is listed under every local date from its start date to its end date (an end at exactly local
+  midnight does not count the next day). Past days of an occurrence in progress stay listed.
+- Occurrences longer than 14 local days are listed under their start date only (chips and date filters).
+- Chips (`eventDate=today,tomorrow,this_weekend,…`) are local-date windows at the event's location; weeks start
+  Monday. An occurrence is in a chip when its listed dates overlap the window and it has not ended.
+- **Default listing** (`/events/search` and `/map/clusters` with no `eventDate` and no visitor date): an occurrence
+  is shown if it has not ended and its local start date is today or later at the event's location. A multi-day
+  event that started on an earlier local day is not in the default listing, but is under the chips, any date
+  filter covering its days, and on host/city/series/event pages.
+- A visitor-picked date range is sent as `from=YYYY-MM-DDT00:00:00.000Z` / `to=YYYY-MM-DDT23:59:59.999Z` and
+  matched date for date against the local dates. Any other `from` is an instant ("now").
+- `includeInProgress=true` (search only) switches the default listing to "not ended" (host page cards).
+- Series docs carry `last_upcoming_end_ts` and `listed_until_ts` (filtered at query time, so an event leaves
+  search the moment it ends) and `earliest_upcoming_ts` (sort key: the next occurrence starting today or later,
+  else the running one).
+- `scripts/refresh-date-buckets-cron.sh` (every 15 min: `1,16,31,46 * * * *`) moves dates, chips and card dates
+  as local midnights pass and occurrences end.
+- Alert e-mails and saved-search digests keep start-time semantics.
+
 ## Map Clusters Contract
 - `GET /api/map/clusters` query params:
   - `bbox` (required): `west,south,east,north`
@@ -130,6 +153,11 @@ See `constitution.md` in this directory for complete behavior and field-level re
 - `GET /api/profile/alerts` returns saved alert items for the authenticated user.
 - `DELETE /api/profile/alerts/:id` removes a user-owned alert.
 - `GET /api/admin/alerts/run-dry` returns dry-run matches for the next 30 days (admin-only).
+
+## Host Page Upcoming / Past
+- Upcoming = not yet ended (an event in progress stays under upcoming until it ends); past = ended
+  (`HOST_PAGE_UPCOMING_OCCURRENCE_SQL` / `HOST_PAGE_PAST_EVENT_SQL` in `organizerRepo.ts`). Host cards query search
+  with `includeInProgress=true`.
 
 ## Host Upcoming Event Links (`GET /api/organizers/:slug`)
 - `upcomingEvents: [{ slug, title, startsAtUtc, eventTimezone }]` — every indexable upcoming event page of the

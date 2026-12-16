@@ -350,6 +350,9 @@ export function OrganizerDetailClient({ slug, initialData, initialUpcoming, serv
       page: String(upcomingPage),
       pageSize: String(HOST_EVENTS_PAGE_SIZE),
       sort: "date_asc",
+      // Upcoming on a host page = not yet ended, including a multi-day
+      // event in progress (the default search listing leaves those out).
+      includeInProgress: "true",
     });
     fetchJson<EventSearchResponse>(`/events/search?${params.toString()}`)
       .then((res) => {

@@ -1,5 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 
+import { seriesTimeFieldsCtes } from "./seriesTimeFields";
+
 /**
  * Row shape of the `event_series` table — one row per distinct `series_id`,
  * denormalized from `events` + `event_occurrences` + `event_organizers`.
@@ -38,10 +40,12 @@ export type EventSeriesDocRow = {
     avatarUrl: string | null;
     roles: string[];
   }>;
-  upcoming_dates: string[]; // YYYY-MM-DD UTC strings
-  event_date_buckets: string[]; // subset of EVENT_DATE_PRESETS (UTC-anchored)
+  upcoming_dates: string[]; // YYYY-MM-DD, local dates at each occurrence's event timezone
+  event_date_buckets: string[]; // subset of EVENT_DATE_PRESETS (event-local)
   earliest_upcoming_ts: string | null; // ISO UTC
   earliest_upcoming_end_ts: string | null; // ISO UTC
+  last_upcoming_end_ts: string | null; // ISO UTC: when the last occurrence ends
+  listed_until_ts: string | null; // ISO UTC: until when the default listing shows it
   upcoming_count: number;
   sibling_count: number;
   latest_created_ts: number | null;
@@ -53,8 +57,8 @@ export type EventSeriesDocRow = {
 /**
  * Upsert the `event_series` row for `seriesId`. Picks the canonical sibling
  * via (visibility=public desc, earliest upcoming asc, created_at asc); unions
- * tags/languages/organizers across siblings; aggregates upcoming date buckets
- * (UTC) from `event_occurrences`.
+ * tags/languages/organizers across siblings; time-derived fields (local
+ * dates, date chips, listing window) come from seriesTimeFieldsCtes().
  *
  * Returns `true` if the series has at least one published sibling (row
  * written), `false` if the row was deleted because no siblings remain.
@@ -86,7 +90,7 @@ export async function refreshEventSeries(
       -- canonical slug pointed at an archived page — SEO round 3, Task 1).
       join siblings s on s.id = eo.event_id
       where eo.series_id = $1
-        and eo.starts_at_utc >= now()
+        and eo.ends_at_utc > now()
       group by eo.event_id
     ),
     canonical as (
@@ -100,7 +104,7 @@ export async function refreshEventSeries(
       limit 1
     ),
     canonical_location as (
-      -- Prefer the earliest upcoming occurrence's location; if none, fall back
+      -- Prefer the earliest not-yet-ended occurrence's location; if none, fall back
       -- to the most recent past occurrence. Bools sort false<true in Postgres,
       -- so we negate the predicate for DESC ordering.
       select
@@ -110,9 +114,9 @@ export async function refreshEventSeries(
       from event_occurrences eo
       join canonical c on c.id = eo.event_id
       order by
-        (eo.starts_at_utc >= now()) desc,
+        (eo.ends_at_utc > now()) desc,
         case
-          when eo.starts_at_utc >= now() then extract(epoch from eo.starts_at_utc)
+          when eo.ends_at_utc > now() then extract(epoch from eo.starts_at_utc)
           else -extract(epoch from eo.starts_at_utc)
         end asc
       limit 1
@@ -164,77 +168,7 @@ export async function refreshEventSeries(
       ) as organizers_json
       from organizer_roles_agg
     ),
-    upcoming_all as (
-      select eo.starts_at_utc, eo.ends_at_utc
-      from event_occurrences eo
-      join siblings s on s.id = eo.event_id
-      where eo.series_id = $1
-        and eo.starts_at_utc >= now()
-    ),
-    upcoming_agg as (
-      select
-        coalesce(
-          array_agg(distinct (starts_at_utc at time zone 'UTC')::date order by (starts_at_utc at time zone 'UTC')::date),
-          '{}'
-        ) as upcoming_dates,
-        min(starts_at_utc) as earliest_upcoming_ts,
-        (select ends_at_utc from upcoming_all order by starts_at_utc limit 1) as earliest_upcoming_end_ts,
-        count(*)::int as upcoming_count
-      from upcoming_all
-    ),
-    date_bucket_agg as (
-      -- UTC-based preset windows. Week starts Monday (ISO). "Weekend" spans
-      -- Sat 00:00 → Mon 00:00; if we're already past Friday, the window is
-      -- anchored to the current/past Saturday.
-      select array(
-        select bucket from (values
-          ('today',         date_trunc('day', now() at time zone 'UTC'),                      date_trunc('day', now() at time zone 'UTC') + interval '1 day'),
-          ('tomorrow',      date_trunc('day', now() at time zone 'UTC') + interval '1 day',   date_trunc('day', now() at time zone 'UTC') + interval '2 days'),
-          ('this_weekend',  date_trunc('day', now() at time zone 'UTC')
-                            + case
-                                when extract(isodow from now() at time zone 'UTC') <= 5
-                                then make_interval(days := 6 - extract(isodow from now() at time zone 'UTC')::int)
-                                when extract(isodow from now() at time zone 'UTC') = 6
-                                then interval '0'
-                                else interval '-1 day'
-                              end,
-                            date_trunc('day', now() at time zone 'UTC')
-                            + case
-                                when extract(isodow from now() at time zone 'UTC') <= 5
-                                then make_interval(days := 6 - extract(isodow from now() at time zone 'UTC')::int)
-                                when extract(isodow from now() at time zone 'UTC') = 6
-                                then interval '0'
-                                else interval '-1 day'
-                              end + interval '2 days'),
-          ('this_week',     date_trunc('week', now() at time zone 'UTC'),                     date_trunc('week', now() at time zone 'UTC') + interval '1 week'),
-          ('next_weekend',  date_trunc('day', now() at time zone 'UTC')
-                            + case
-                                when extract(isodow from now() at time zone 'UTC') <= 5
-                                then make_interval(days := 6 - extract(isodow from now() at time zone 'UTC')::int)
-                                when extract(isodow from now() at time zone 'UTC') = 6
-                                then interval '0'
-                                else interval '-1 day'
-                              end + interval '7 days',
-                            date_trunc('day', now() at time zone 'UTC')
-                            + case
-                                when extract(isodow from now() at time zone 'UTC') <= 5
-                                then make_interval(days := 6 - extract(isodow from now() at time zone 'UTC')::int)
-                                when extract(isodow from now() at time zone 'UTC') = 6
-                                then interval '0'
-                                else interval '-1 day'
-                              end + interval '9 days'),
-          ('next_week',     date_trunc('week', now() at time zone 'UTC') + interval '1 week', date_trunc('week', now() at time zone 'UTC') + interval '2 weeks'),
-          ('this_month',    date_trunc('month', now() at time zone 'UTC'),                    date_trunc('month', now() at time zone 'UTC') + interval '1 month'),
-          ('next_month',    date_trunc('month', now() at time zone 'UTC') + interval '1 month', date_trunc('month', now() at time zone 'UTC') + interval '2 months')
-        ) as t(bucket, from_ts, to_ts)
-        where exists (
-          select 1
-          from upcoming_all ua
-          where ua.starts_at_utc >= t.from_ts
-            and ua.starts_at_utc <  t.to_ts
-        )
-      ) as event_date_buckets
-    ),
+    ${seriesTimeFieldsCtes("e.series_id = $1")},
     sibling_agg as (
       select count(*)::int as sibling_count from siblings
     ),
@@ -269,6 +203,8 @@ export async function refreshEventSeries(
       event_date_buckets,
       earliest_upcoming_ts,
       earliest_upcoming_end_ts,
+      last_upcoming_end_ts,
+      listed_until_ts,
       upcoming_count,
       sibling_count,
       latest_created_ts,
@@ -296,18 +232,20 @@ export async function refreshEventSeries(
       (select languages from language_union),
       coalesce((select organizer_ids from organizer_union), '{}'),
       coalesce((select organizers_json from organizer_json_build), '[]'::jsonb),
-      ua.upcoming_dates,
-      coalesce((select event_date_buckets from date_bucket_agg), '{}'),
-      ua.earliest_upcoming_ts,
-      ua.earliest_upcoming_end_ts,
-      ua.upcoming_count,
+      coalesce(tf.upcoming_dates, '{}'),
+      coalesce(tf.event_date_buckets, '{}'),
+      tf.earliest_upcoming_ts,
+      tf.earliest_upcoming_end_ts,
+      tf.last_upcoming_end_ts,
+      tf.listed_until_ts,
+      coalesce(tf.upcoming_count, 0),
       sa.sibling_count,
       lca.latest_created_ts,
       loc.geom is not null,
       c.visibility,
       now()
     from canonical c
-    cross join upcoming_agg ua
+    left join time_fields tf on tf.series_id = $1::uuid
     cross join sibling_agg sa
     cross join latest_created_agg lca
     left join loc on true
@@ -334,6 +272,8 @@ export async function refreshEventSeries(
       event_date_buckets = excluded.event_date_buckets,
       earliest_upcoming_ts = excluded.earliest_upcoming_ts,
       earliest_upcoming_end_ts = excluded.earliest_upcoming_end_ts,
+      last_upcoming_end_ts = excluded.last_upcoming_end_ts,
+      listed_until_ts = excluded.listed_until_ts,
       upcoming_count = excluded.upcoming_count,
       sibling_count = excluded.sibling_count,
       latest_created_ts = excluded.latest_created_ts,
@@ -394,6 +334,8 @@ export async function fetchAllEventSeries(
     event_date_buckets: string[];
     earliest_upcoming_ts: string | null;
     earliest_upcoming_end_ts: string | null;
+    last_upcoming_end_ts: string | null;
+    listed_until_ts: string | null;
     upcoming_count: number;
     sibling_count: number;
     latest_created_ts: string | number | null;
@@ -426,6 +368,8 @@ export async function fetchAllEventSeries(
       event_date_buckets,
       earliest_upcoming_ts,
       earliest_upcoming_end_ts,
+      last_upcoming_end_ts,
+      listed_until_ts,
       upcoming_count,
       sibling_count,
       latest_created_ts,
@@ -474,6 +418,8 @@ export async function fetchAllEventSeries(
       event_date_buckets: row.event_date_buckets ?? [],
       earliest_upcoming_ts: row.earliest_upcoming_ts,
       earliest_upcoming_end_ts: row.earliest_upcoming_end_ts,
+      last_upcoming_end_ts: row.last_upcoming_end_ts,
+      listed_until_ts: row.listed_until_ts,
       upcoming_count: row.upcoming_count,
       sibling_count: row.sibling_count,
       latest_created_ts: row.latest_created_ts == null ? null : Number(row.latest_created_ts),
@@ -523,6 +469,8 @@ export async function getEventSeriesBySeriesId(
     event_date_buckets: string[];
     earliest_upcoming_ts: string | null;
     earliest_upcoming_end_ts: string | null;
+    last_upcoming_end_ts: string | null;
+    listed_until_ts: string | null;
     upcoming_count: number;
     sibling_count: number;
     latest_created_ts: string | number | null;
@@ -555,6 +503,8 @@ export async function getEventSeriesBySeriesId(
       event_date_buckets,
       earliest_upcoming_ts,
       earliest_upcoming_end_ts,
+      last_upcoming_end_ts,
+      listed_until_ts,
       upcoming_count,
       sibling_count,
       latest_created_ts,
@@ -603,6 +553,8 @@ export async function getEventSeriesBySeriesId(
     event_date_buckets: row.event_date_buckets ?? [],
     earliest_upcoming_ts: row.earliest_upcoming_ts,
     earliest_upcoming_end_ts: row.earliest_upcoming_end_ts,
+    last_upcoming_end_ts: row.last_upcoming_end_ts,
+    listed_until_ts: row.listed_until_ts,
     upcoming_count: row.upcoming_count,
     sibling_count: row.sibling_count,
     latest_created_ts: row.latest_created_ts == null ? null : Number(row.latest_created_ts),

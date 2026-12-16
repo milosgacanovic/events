@@ -49,7 +49,7 @@ describe("seriesRepo.refreshEventSeries", () => {
     expect(sql).toContain("s.created_at asc");
   });
 
-  it("aggregates UTC date buckets from upcoming event_occurrences", async () => {
+  it("takes local dates, chips and the listing window from the shared time-fields SQL", async () => {
     const query = vi
       .fn()
       .mockResolvedValueOnce({ rowCount: 1, rows: [{ series_id: "s4" }] });
@@ -58,8 +58,12 @@ describe("seriesRepo.refreshEventSeries", () => {
     await refreshEventSeries(pool, "s4");
 
     const sql = String(query.mock.calls[0][0]);
-    expect(sql).toContain("(starts_at_utc at time zone 'UTC')::date");
-    expect(sql).toContain("starts_at_utc >= now()");
+    expect(sql).toContain("tf_buckets as (");
+    expect(sql).toContain("e.series_id = $1");
+    expect(sql).toContain("eo.ends_at_utc > (now())");
+    expect(sql).toContain("listed_until_ts = excluded.listed_until_ts");
+    expect(sql).toContain("last_upcoming_end_ts = excluded.last_upcoming_end_ts");
+    expect(sql).not.toContain("starts_at_utc >= now()");
   });
 
   it("unions tags, languages, and organizer ids across all siblings", async () => {

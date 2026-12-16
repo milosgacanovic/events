@@ -71,6 +71,9 @@ async function fetchUpcomingFirstPage(organizerId: string): Promise<HostUpcoming
     page: "1",
     pageSize: String(HOST_EVENTS_PAGE_SIZE),
     sort: "date_asc",
+    // Upcoming on a host page = not yet ended, including a multi-day
+    // event in progress (the default search listing leaves those out).
+    includeInProgress: "true",
   });
   const res = await fetchServerJson<{ hits: EventCardHit[]; totalHits: number }>(`/events/search?${params.toString()}`);
   if (!res || !Array.isArray(res.hits)) return null;
