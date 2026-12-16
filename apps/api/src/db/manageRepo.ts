@@ -187,6 +187,7 @@ export async function listManagedEvents(
       next_occurrence: string | null;
       next_ends_at: string | null;
       event_timezone: string | null;
+      dateOnly: boolean;
       host_names: string | null;
       created_by_name: string | null;
       save_count: number;
@@ -207,6 +208,7 @@ export async function listManagedEvents(
           coalesce(next_occ.starts_at_utc, e.single_start_at) as next_occurrence,
           coalesce(next_occ.ends_at_utc, e.single_end_at) as next_ends_at,
           e.event_timezone,
+          e.date_only as "dateOnly",
           hosts_sub.host_names,
           u.display_name as created_by_name,
           coalesce(eng.save_count, 0)::int as save_count,

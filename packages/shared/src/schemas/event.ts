@@ -40,6 +40,10 @@ const createEventBaseSchema = z.object({
     rrule: z.string().nullable().optional(),
     rruleDtstartLocal: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?/, "Invalid datetime").nullable().optional(),
     durationMinutes: z.number().int().positive().nullable().optional(),
+    // Calendar days without clock times: start = first day 00:00 and end =
+    // last day 23:59 in eventTimezone, last day inclusive. Shown as dates
+    // only everywhere. Omitted on create = false; omitted on PATCH = unchanged.
+    dateOnly: z.boolean().optional(),
     visibility: z.enum(["public", "unlisted"]).default("public"),
     locationId: uuidSchema.nullable().optional(),
     organizerRoles: z

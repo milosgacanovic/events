@@ -23,6 +23,7 @@ export type EventCardHit = {
     practiceCategoryId: string | null;
     scheduleKind?: string;
     siblingCount?: number | null;
+    dateOnly?: boolean;
   };
   location?: {
     formatted_address?: string | null;
@@ -62,6 +63,7 @@ export function EventCard({
     hit.endsAtUtc,
     hit.event.eventTimezone ?? "UTC",
     timeDisplayMode,
+    { dateOnly: hit.event.dateOnly === true },
   );
 
   const catKey = categoryKeyById.get(hit.event.practiceCategoryId ?? "") ?? "other";
@@ -135,7 +137,11 @@ export function EventCard({
           <h3>{hit.event.title}</h3>
           <div
             className="meta"
-            title={formatted.suffixLabel === "event" ? t("common.eventTimezone") : t("common.yourTimezone")}
+            title={
+              formatted.suffixLabel === null
+                ? undefined
+                : formatted.suffixLabel === "event" ? t("common.eventTimezone") : t("common.yourTimezone")
+            }
             suppressHydrationWarning
           >
             {formatted.primary}

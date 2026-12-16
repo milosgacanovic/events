@@ -55,6 +55,8 @@ export type SeriesDoc = {
   last_upcoming_end_ts: number | null;
   /** Until when the default listing shows the series (ms). See seriesTimeFields.ts. */
   listed_until_ts: number | null;
+  /** Dates without clock times (canonical sibling's dateOnly). Display only. */
+  date_only: boolean;
   upcoming_count: number;
   sibling_count: number;
   latest_created_ts: number | null;
@@ -501,6 +503,7 @@ export class MeilisearchService {
       earliest_upcoming_end_ts: row.earliest_upcoming_end_ts ? Date.parse(row.earliest_upcoming_end_ts) : null,
       last_upcoming_end_ts: row.last_upcoming_end_ts ? Date.parse(row.last_upcoming_end_ts) : null,
       listed_until_ts: row.listed_until_ts ? Date.parse(row.listed_until_ts) : null,
+      date_only: Boolean(row.date_only),
       upcoming_count: row.upcoming_count,
       sibling_count: row.sibling_count,
       latest_created_ts: row.latest_created_ts,

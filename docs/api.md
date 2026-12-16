@@ -154,6 +154,23 @@ the schedule check requires an end/duration, so there is no fallback). Dates are
 - `DELETE /api/profile/alerts/:id` removes a user-owned alert.
 - `GET /api/admin/alerts/run-dry` returns dry-run matches for the next 30 days (admin-only).
 
+## Date-Only Events (`dateOnly`)
+- `dateOnly` (boolean) on `POST /api/events` and `PATCH /api/events/:id`. Omitted on create = `false`; omitted on
+  PATCH = unchanged. Returned (camelCase only) by `GET /api/events/:slug` (`event.dateOnly`), POST/PATCH responses,
+  `GET /api/admin/events/:id`, search hits (`hits[].event.dateOnly`), map clusters (`date_only`, `ends_at_utc` on
+  leaf features), `GET /api/map/event-card` (`dateOnly`), map host card (`nextEventDateOnly`, `nextEventEndsAtUtc`),
+  host page (`upcomingEvents[].dateOnly/endsAtUtc`, past-events `hits[].event.dateOnly`), city pages
+  (`nextEvent.dateOnly`), series hubs (`upcoming[].dateOnly`), Manage lists (`dateOnly`), profile going/saved
+  (`dateOnly`, `eventTimezone`).
+- Meaning: start and end are calendar days in `eventTimezone`: start = first day 00:00 local, end = last day 23:59
+  local, last day inclusive (an end at 00:00 of the next day reads the same).
+- Display: dates only everywhere (one date for a one-day event, first to last day otherwise), no timezone label,
+  and the same dates in "event timezone" and "your timezone" mode. Event JSON-LD `startDate`/`endDate` are plain
+  dates (last day inclusive). "Add to calendar" makes an all-day entry (`DTSTART;VALUE=DATE` / exclusive `DTEND`).
+  Helpers: `packages/shared/src/time/dateOnly.ts`, `packages/shared/src/calendar/ics.ts`.
+- Sorting and filtering are unchanged (see "Upcoming and Event Dates"). The Manage form edits a date-only event's
+  days with date inputs and keeps the flag; there is no form control to set it.
+
 ## Host Page Upcoming / Past
 - Upcoming = not yet ended (an event in progress stays under upcoming until it ends); past = ended
   (`HOST_PAGE_UPCOMING_OCCURRENCE_SQL` / `HOST_PAGE_PAST_EVENT_SQL` in `organizerRepo.ts`). Host cards query search

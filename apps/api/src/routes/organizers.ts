@@ -167,7 +167,9 @@ function mapOrganizerDetail(result: Record<string, unknown>) {
         startsAtUtc: row.next_starts_at_utc instanceof Date
           ? row.next_starts_at_utc.toISOString()
           : String(row.next_starts_at_utc ?? ""),
+        endsAtUtc: typeof row.next_ends_at_utc === "string" ? row.next_ends_at_utc : null,
         eventTimezone: typeof row.event_timezone === "string" ? row.event_timezone : null,
+        dateOnly: row.date_only === true,
       };
     })
     : [];
@@ -384,6 +386,7 @@ const organizerRoutes: FastifyPluginAsync = async (app) => {
         practiceCategoryId: row.practice_category_id,
         scheduleKind: row.schedule_kind,
         siblingCount: row.sibling_count,
+        dateOnly: row.date_only === true,
       },
       location: {
         city: row.city,

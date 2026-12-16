@@ -286,6 +286,7 @@ const mapRoutes: FastifyPluginAsync = async (app) => {
       startsAtUtc: row.starts_at_utc,
       endsAtUtc: row.ends_at_utc,
       timezone: row.timezone,
+      dateOnly: row.date_only === true,
       coverImageUrl: row.cover_image_path,
       city: row.city,
       countryCode: row.country_code,
@@ -329,6 +330,8 @@ const mapRoutes: FastifyPluginAsync = async (app) => {
       upcomingEventCount: Number.parseInt(row.upcoming_event_count, 10) || 0,
       nextEventStartsAtUtc: row.next_event_starts_at_utc,
       nextEventTimezone: row.next_event_timezone,
+      nextEventEndsAtUtc: row.next_event_ends_at_utc,
+      nextEventDateOnly: row.next_event_date_only === true,
     };
   });
 };

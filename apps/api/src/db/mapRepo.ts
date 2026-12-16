@@ -215,6 +215,7 @@ export type EventCardRow = {
   starts_at_utc: string;
   ends_at_utc: string | null;
   timezone: string | null;
+  date_only: boolean;
   cover_image_path: string | null;
   city: string | null;
   country_code: string | null;
@@ -239,6 +240,7 @@ export async function fetchEventCardBySeries(pool: Pool, seriesId: string): Prom
         eo.starts_at_utc,
         eo.ends_at_utc,
         e.event_timezone as timezone,
+        e.date_only,
         e.cover_image_path,
         l.city,
         l.country_code,
@@ -262,7 +264,13 @@ export async function fetchEventCardBySeries(pool: Pool, seriesId: string): Prom
       where eo.series_id = $1
         and eo.ends_at_utc >= now()
         and e.status = 'published'
-      order by eo.starts_at_utc asc
+      -- Same occurrence as the search card (seriesTimeFields tf_pick): the
+      -- next one starting today or later at the event's location, else the
+      -- one running.
+      order by
+        ((eo.starts_at_utc at time zone e.event_timezone)::date
+          >= (now() at time zone e.event_timezone)::date) desc,
+        eo.starts_at_utc asc
       limit 1
     `,
     [seriesId],
@@ -281,6 +289,8 @@ export type OrganizerCardRow = {
   upcoming_event_count: string;
   next_event_starts_at_utc: string | null;
   next_event_timezone: string | null;
+  next_event_ends_at_utc: string | null;
+  next_event_date_only: boolean | null;
 };
 
 export async function fetchOrganizerCard(pool: Pool, organizerId: string): Promise<OrganizerCardRow | null> {
@@ -320,7 +330,9 @@ export async function fetchOrganizerCard(pool: Pool, organizerId: string): Promi
           (
             array_agg(e.event_timezone order by occ.starts_at_utc asc)
             filter (where e.event_timezone is not null)
-          )[1] as next_event_timezone
+          )[1] as next_event_timezone,
+          (array_agg(occ.ends_at_utc order by occ.starts_at_utc asc))[1] as next_event_ends_at_utc,
+          (array_agg(e.date_only order by occ.starts_at_utc asc))[1] as next_event_date_only
         from event_organizers eog
         join events e on e.id = eog.event_id and e.status = 'published'
         join event_occurrences occ on occ.event_id = e.id
@@ -336,7 +348,9 @@ export async function fetchOrganizerCard(pool: Pool, organizerId: string): Promi
         ll.city,
         coalesce(u.upcoming_event_count, 0)::text as upcoming_event_count,
         u.next_event_starts_at_utc,
-        u.next_event_timezone
+        u.next_event_timezone,
+        u.next_event_ends_at_utc,
+        u.next_event_date_only
       from organizers o
       left join practice_meta pm on pm.organizer_id = o.id
       left join latest_location ll on true

@@ -46,6 +46,7 @@ export type EventSeriesDocRow = {
   earliest_upcoming_end_ts: string | null; // ISO UTC
   last_upcoming_end_ts: string | null; // ISO UTC: when the last occurrence ends
   listed_until_ts: string | null; // ISO UTC: until when the default listing shows it
+  date_only: boolean; // canonical sibling's dateOnly: show dates without times
   upcoming_count: number;
   sibling_count: number;
   latest_created_ts: number | null;
@@ -205,6 +206,7 @@ export async function refreshEventSeries(
       earliest_upcoming_end_ts,
       last_upcoming_end_ts,
       listed_until_ts,
+      date_only,
       upcoming_count,
       sibling_count,
       latest_created_ts,
@@ -238,6 +240,7 @@ export async function refreshEventSeries(
       tf.earliest_upcoming_end_ts,
       tf.last_upcoming_end_ts,
       tf.listed_until_ts,
+      c.date_only,
       coalesce(tf.upcoming_count, 0),
       sa.sibling_count,
       lca.latest_created_ts,
@@ -274,6 +277,7 @@ export async function refreshEventSeries(
       earliest_upcoming_end_ts = excluded.earliest_upcoming_end_ts,
       last_upcoming_end_ts = excluded.last_upcoming_end_ts,
       listed_until_ts = excluded.listed_until_ts,
+      date_only = excluded.date_only,
       upcoming_count = excluded.upcoming_count,
       sibling_count = excluded.sibling_count,
       latest_created_ts = excluded.latest_created_ts,
@@ -336,6 +340,7 @@ export async function fetchAllEventSeries(
     earliest_upcoming_end_ts: string | null;
     last_upcoming_end_ts: string | null;
     listed_until_ts: string | null;
+    date_only: boolean;
     upcoming_count: number;
     sibling_count: number;
     latest_created_ts: string | number | null;
@@ -370,6 +375,7 @@ export async function fetchAllEventSeries(
       earliest_upcoming_end_ts,
       last_upcoming_end_ts,
       listed_until_ts,
+      date_only,
       upcoming_count,
       sibling_count,
       latest_created_ts,
@@ -420,6 +426,7 @@ export async function fetchAllEventSeries(
       earliest_upcoming_end_ts: row.earliest_upcoming_end_ts,
       last_upcoming_end_ts: row.last_upcoming_end_ts,
       listed_until_ts: row.listed_until_ts,
+      date_only: row.date_only,
       upcoming_count: row.upcoming_count,
       sibling_count: row.sibling_count,
       latest_created_ts: row.latest_created_ts == null ? null : Number(row.latest_created_ts),
@@ -471,6 +478,7 @@ export async function getEventSeriesBySeriesId(
     earliest_upcoming_end_ts: string | null;
     last_upcoming_end_ts: string | null;
     listed_until_ts: string | null;
+    date_only: boolean;
     upcoming_count: number;
     sibling_count: number;
     latest_created_ts: string | number | null;
@@ -505,6 +513,7 @@ export async function getEventSeriesBySeriesId(
       earliest_upcoming_end_ts,
       last_upcoming_end_ts,
       listed_until_ts,
+      date_only,
       upcoming_count,
       sibling_count,
       latest_created_ts,
@@ -555,6 +564,7 @@ export async function getEventSeriesBySeriesId(
     earliest_upcoming_end_ts: row.earliest_upcoming_end_ts,
     last_upcoming_end_ts: row.last_upcoming_end_ts,
     listed_until_ts: row.listed_until_ts,
+    date_only: row.date_only,
     upcoming_count: row.upcoming_count,
     sibling_count: row.sibling_count,
     latest_created_ts: row.latest_created_ts == null ? null : Number(row.latest_created_ts),

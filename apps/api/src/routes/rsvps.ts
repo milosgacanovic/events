@@ -105,6 +105,8 @@ const rsvpRoutes: FastifyPluginAsync = async (app) => {
         eventTitle: row.event_title,
         eventSlug: row.event_slug,
         singleStartAt: row.single_start_at,
+        eventTimezone: row.event_timezone,
+        dateOnly: row.date_only === true,
         nextOccurrenceStart: row.next_occurrence_start,
         rsvpOccurrenceStart: row.rsvp_occurrence_start,
         coverImagePath: row.cover_image_path,

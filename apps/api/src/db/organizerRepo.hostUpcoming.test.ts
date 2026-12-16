@@ -57,12 +57,17 @@ describe("selectHostUpcomingEvents", () => {
 
   it("maps to the API shape", () => {
     const start = new Date("2027-01-03T09:00:00.000Z");
-    const [first] = selectHostUpcomingEvents([row(1, { next_start: start, sibling_count: 1, event_timezone: "Africa/Casablanca" })]);
+    const end = new Date("2027-01-03T11:00:00.000Z");
+    const [first] = selectHostUpcomingEvents([row(1, {
+      next_start: start, next_end: end, sibling_count: 1, event_timezone: "Africa/Casablanca", date_only: true,
+    })]);
     expect(first).toEqual({
       slug: "event-0001",
       title: "Event 1",
       next_starts_at_utc: "2027-01-03T09:00:00.000Z",
+      next_ends_at_utc: "2027-01-03T11:00:00.000Z",
       event_timezone: "Africa/Casablanca",
+      date_only: true,
     });
   });
 });

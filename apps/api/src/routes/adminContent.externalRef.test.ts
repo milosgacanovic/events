@@ -105,6 +105,7 @@ describe("admin content external ref filters", () => {
           next_occurrence: null,
           next_ends_at: null,
           event_timezone: null,
+          dateOnly: false,
           host_names: null,
           created_by_name: null,
           save_count: 0,

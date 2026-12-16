@@ -16,6 +16,8 @@ type SavedEventItem = {
   eventSlug: string;
   eventStatus: string;
   singleStartAt: string | null;
+  eventTimezone?: string | null;
+  dateOnly?: boolean;
   nextOccurrenceStart: string | null;
   coverImagePath: string | null;
 };
@@ -97,6 +99,8 @@ export default function SavedEventsTab() {
                 weekday: "short",
                 month: "short",
                 day: "numeric",
+                // Date-only events: the event's own calendar day.
+                ...(item.dateOnly && item.eventTimezone ? { timeZone: item.eventTimezone } : {}),
               })}
             {item.scope === "all" && item.occurrenceId == null && (
               <> &middot; {t("profile.savedEvents.allSessions")}</>

@@ -1,9 +1,33 @@
+import { dateOnlyDays } from "@dr-events/shared";
 import { DateTime } from "luxon";
 
 export type FormattedDateTime = {
   primary: string;
-  suffixLabel: "event" | "user";
+  /** Which zone the times are in; null for date-only events (no zone label). */
+  suffixLabel: "event" | "user" | null;
 };
+
+export type DateDisplayOptions = {
+  /** Date-only event: show the event's own calendar days, no times, no zone. */
+  dateOnly?: boolean;
+};
+
+/**
+ * Calendar days of a date-only event, the same in every time display mode:
+ * "18 Dec 2026", "18 Dec – 20 Dec 2026", "30 Dec 2026 – 02 Jan 2027".
+ */
+export function formatDateOnlyRange(
+  startsAtIso: string,
+  endsAtIso: string | null | undefined,
+  eventTimezone: string,
+): string {
+  const { firstDay, lastDay } = dateOnlyDays(startsAtIso, endsAtIso, eventTimezone);
+  const first = DateTime.fromISO(firstDay, { zone: "utc" });
+  if (firstDay === lastDay) return first.toFormat("dd LLL yyyy");
+  const last = DateTime.fromISO(lastDay, { zone: "utc" });
+  if (first.year === last.year) return `${first.toFormat("dd LLL")} – ${last.toFormat("dd LLL yyyy")}`;
+  return `${first.toFormat("dd LLL yyyy")} – ${last.toFormat("dd LLL yyyy")}`;
+}
 
 export type TimeDisplayMode = "event" | "user";
 
@@ -24,7 +48,11 @@ export function formatDateTimeRange(
   endsAtIso: string,
   eventTimezone: string,
   mode: TimeDisplayMode = "user",
+  options: DateDisplayOptions = {},
 ): FormattedDateTime {
+  if (options.dateOnly) {
+    return { primary: formatDateOnlyRange(startsAtIso, endsAtIso, eventTimezone), suffixLabel: null };
+  }
   const startUtc = DateTime.fromISO(startsAtIso, { zone: "utc" });
   const endUtc = DateTime.fromISO(endsAtIso, { zone: "utc" });
   const useEventZone = mode === "event";
@@ -42,7 +70,11 @@ export function formatPointDateTime(
   startsAtIso: string,
   eventTimezone: string,
   mode: TimeDisplayMode = "user",
+  options: DateDisplayOptions & { endsAtIso?: string | null } = {},
 ): FormattedDateTime {
+  if (options.dateOnly) {
+    return { primary: formatDateOnlyRange(startsAtIso, options.endsAtIso, eventTimezone), suffixLabel: null };
+  }
   const startUtc = DateTime.fromISO(startsAtIso, { zone: "utc" });
   const useEventZone = mode === "event";
   const start = useEventZone ? startUtc.setZone(eventTimezone) : startUtc.toLocal();

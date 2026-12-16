@@ -33,6 +33,8 @@ type ManageEventCardProps = {
   nextOccurrence?: string | null;
   nextEndsAt?: string | null;
   eventTimezone?: string | null;
+  /** Date-only event: show calendar days, no times. */
+  dateOnly?: boolean;
   hostNames?: string | null;
   onPublish?: () => void;
   onUnpublish?: () => void;
@@ -77,6 +79,7 @@ export function ManageEventCard({
   nextOccurrence,
   nextEndsAt,
   eventTimezone,
+  dateOnly = false,
   hostNames,
   onPublish,
   onUnpublish,
@@ -107,7 +110,7 @@ export function ManageEventCard({
   ].filter(Boolean).join(", ");
 
   const dateDisplay = nextOccurrence && nextEndsAt
-    ? formatDateTimeRange(nextOccurrence, nextEndsAt, eventTimezone ?? "UTC", "event").primary
+    ? formatDateTimeRange(nextOccurrence, nextEndsAt, eventTimezone ?? "UTC", "event", { dateOnly }).primary
     : nextOccurrence
       ? new Date(nextOccurrence).toLocaleDateString()
       : null;

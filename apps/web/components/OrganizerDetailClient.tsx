@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { fetchJson } from "../lib/api";
 import { HOST_EVENTS_PAGE_SIZE } from "../lib/hostEvents";
+import { formatSeoDate } from "../lib/seoDate";
 import { stripDangerousHtml } from "../lib/sanitizeForSsr";
 import { labelForLanguageCode, toDisplayNamesLocale} from "../lib/i18n/languageLabels";
 import { toTitleCase } from "../lib/filterHelpers";
@@ -83,6 +84,8 @@ export type OrganizerDetail = {
     slug: string;
     title: string;
     startsAtUtc: string;
+    endsAtUtc?: string | null;
+    dateOnly?: boolean;
     eventTimezone: string | null;
   }>;
   practiceCategoryIds?: string[];
@@ -728,7 +731,11 @@ export function OrganizerDetailClient({ slug, initialData, initialUpcoming, serv
               {more.map((ev) => (
                 <Link key={ev.slug} className="org-past-event-row" href={`/events/${ev.slug}`}>
                   <span>{ev.title}</span>
-                  <span className="meta">{formatEventDay(ev.startsAtUtc, ev.eventTimezone, locale)}</span>
+                  <span className="meta">
+                    {ev.dateOnly
+                      ? formatSeoDate(ev.startsAtUtc, ev.endsAtUtc, ev.eventTimezone ?? "UTC", locale, { weekday: false })
+                      : formatEventDay(ev.startsAtUtc, ev.eventTimezone, locale)}
+                  </span>
                 </Link>
               ))}
             </div>
@@ -763,11 +770,13 @@ export function OrganizerDetailClient({ slug, initialData, initialUpcoming, serv
           >
             <span>{hit.event.title}</span>
             <span className="meta">
-              {new Date(hit.startsAtUtc).toLocaleDateString(locale, {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
+              {hit.event.dateOnly
+                ? formatSeoDate(hit.startsAtUtc, hit.endsAtUtc, hit.event.eventTimezone ?? "UTC", locale, { weekday: false })
+                : new Date(hit.startsAtUtc).toLocaleDateString(locale, {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
             </span>
           </Link>
         ))}

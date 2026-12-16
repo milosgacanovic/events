@@ -211,6 +211,7 @@ export async function listAdminEvents(
       next_occurrence: string | null;
       next_ends_at: string | null;
       event_timezone: string | null;
+      dateOnly: boolean;
       tags: string[] | null;
       host_names: string | null;
       created_by_name: string | null;
@@ -250,6 +251,7 @@ export async function listAdminEvents(
           next_occ.starts_at_utc as next_occurrence,
           next_occ.ends_at_utc as next_ends_at,
           e.event_timezone,
+          e.date_only as "dateOnly",
           hosts_sub.host_names,
           u.display_name as created_by_name,
           coalesce(eng.save_count, 0)::int as save_count,
@@ -556,6 +558,7 @@ export async function getAdminEventById(pool: Pool, eventId: string) {
     rrule_dtstart_local: string | null;
     duration_minutes: number | null;
     seriesId: string;
+    dateOnly: boolean;
     status: "draft" | "published" | "cancelled" | "archived";
     visibility: "public" | "unlisted";
     detached_from_import: boolean;
@@ -597,6 +600,7 @@ export async function getAdminEventById(pool: Pool, eventId: string) {
         e.rrule_dtstart_local,
         e.duration_minutes,
         e.series_id as "seriesId",
+        e.date_only as "dateOnly",
         e.status,
         e.visibility,
         e.detached_from_import,

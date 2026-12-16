@@ -330,6 +330,7 @@ export function RruleBuilder({
   onChange,
   initialStartTime,
   requireStartDate = false,
+  dateOnly = false,
 }: {
   rrule: string;
   dtstartLocal: string;
@@ -340,6 +341,11 @@ export function RruleBuilder({
   initialStartTime?: string;
   /** Leave the start date empty (and focused) instead of defaulting to today. */
   requireStartDate?: boolean;
+  /**
+   * Date-only event: its stored 00:00 start and duration are not real times,
+   * so the time inputs and the times in the summary are hidden (and kept).
+   */
+  dateOnly?: boolean;
 }) {
   const { t, locale } = useI18n();
 
@@ -580,7 +586,7 @@ export function RruleBuilder({
         parts.push(`${tt("manage.eventForm.rrule.on", "on").toLowerCase()} ${tt("manage.eventForm.rrule.the", "the")} ${posLabel.toLowerCase()} ${dayNames.long[setPosDay]}`);
       }
     }
-    if (startTime && endTime) parts[parts.length - 1] += `, ${startTime}\u2013${endTime}`;
+    if (startTime && endTime && !dateOnly) parts[parts.length - 1] += `, ${startTime}\u2013${endTime}`;
     if (startDate) {
       const d = new Date(startDate + "T00:00:00");
       const fmt = new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", year: "numeric" });
@@ -595,7 +601,7 @@ export function RruleBuilder({
       parts.push(`(${countValue} ${tt("manage.eventForm.rrule.occurrences", "occurrences")})`);
     }
     return parts.join(" ");
-  }, [ambiguous, freq, interval, byDay, monthlyMode, monthDay, setPos, setPosDay, dayNames, startTime, endTime, startDate, endsMode, untilDate, countValue, tt, locale]);
+  }, [ambiguous, freq, interval, byDay, monthlyMode, monthDay, setPos, setPosDay, dayNames, startTime, endTime, startDate, endsMode, untilDate, countValue, tt, locale, dateOnly]);
 
   // ---- Handlers ----
   function toggleDay(code: DayCode) {
@@ -819,6 +825,7 @@ export function RruleBuilder({
       )}
 
       {/* Times */}
+      {!dateOnly && (
       <div className="rrule-times">
         <div>
           <label className="rrule-sublabel" htmlFor="rrule-start-time">
@@ -842,6 +849,7 @@ export function RruleBuilder({
         </div>
         <div className="rrule-duration">{formatDuration(duration)}</div>
       </div>
+      )}
 
       {/* Series starts */}
       <div>

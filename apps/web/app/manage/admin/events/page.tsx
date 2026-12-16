@@ -49,6 +49,7 @@ type EventItem = {
   next_occurrence: string | null;
   next_ends_at: string | null;
   event_timezone: string | null;
+  dateOnly?: boolean;
   host_names: string | null;
   created_by_name: string | null;
   save_count: number;
@@ -667,6 +668,7 @@ export default function AdminAllEventsPage() {
                   nextOccurrence={event.next_occurrence}
                   nextEndsAt={event.next_ends_at}
                   eventTimezone={event.event_timezone}
+                  dateOnly={event.dateOnly === true}
                   hostNames={event.host_names}
                   saveCount={event.save_count}
                   rsvpCount={event.rsvp_count}

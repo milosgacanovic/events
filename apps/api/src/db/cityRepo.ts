@@ -234,7 +234,7 @@ export async function syncCityAliases(pool: Pool): Promise<number> {
 
 export type CityPageSeries = {
   title: string;
-  nextEvent: { slug: string; startsAtUtc: string; endsAtUtc: string; eventTimezone: string | null };
+  nextEvent: { slug: string; startsAtUtc: string; endsAtUtc: string; eventTimezone: string | null; dateOnly: boolean };
   upcomingCount: number;
   cadence: SeriesCadence | null;
   venue: string | null;
@@ -260,6 +260,7 @@ type CityOccurrenceRow = {
   starts_at_utc: Date;
   ends_at_utc: Date;
   event_timezone: string | null;
+  date_only: boolean;
   updated_at: Date;
   venue: string | null;
   practice: string | null;
@@ -321,7 +322,7 @@ export async function getCityPage(pool: Pool, countryCode: string, slug: string)
     const res = await pool.query<CityOccurrenceRow>(
       `
         select coalesce(e.series_id, e.id)::text as series_key, e.id as event_id, e.slug, e.title,
-          eo.starts_at_utc, eo.ends_at_utc, e.event_timezone, e.updated_at,
+          eo.starts_at_utc, eo.ends_at_utc, e.event_timezone, e.date_only, e.updated_at,
           nullif(btrim(l.label), '') as venue,
           p.label as practice,
           ss.slug as hub_slug,
@@ -378,7 +379,8 @@ export async function getCityPage(pool: Pool, countryCode: string, slug: string)
   for (const [seriesKey, occs] of bySeries) {
     const next = occs[0];
     const zone = next.event_timezone || "UTC";
-    const cadence = deriveSeriesCadence(
+    // Cadence names clock times; date-only events have none.
+    const cadence = next.date_only ? null : deriveSeriesCadence(
       { rrule: null, rrule_dtstart_local: null, duration_minutes: null, event_timezone: zone, schedule_kind: "single" } as never,
       occs.map((o) => ({ starts_at_utc: iso(o.starts_at_utc), ends_at_utc: iso(o.ends_at_utc) })),
     );
@@ -401,6 +403,7 @@ export async function getCityPage(pool: Pool, countryCode: string, slug: string)
         startsAtUtc: iso(next.starts_at_utc),
         endsAtUtc: iso(next.ends_at_utc),
         eventTimezone: next.event_timezone,
+        dateOnly: next.date_only === true,
       },
       upcomingCount: new Set(occs.map((o) => o.event_id)).size,
       cadence,

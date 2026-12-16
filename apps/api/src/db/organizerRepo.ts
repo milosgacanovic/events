@@ -535,7 +535,9 @@ export async function getOrganizerBySlug(
     status: string;
     visibility: string;
     event_timezone: string | null;
+    date_only: boolean;
     next_start: Date | null;
+    next_end: Date | null;
     sibling_count: number;
     series_next_start: Date | null;
     is_host_event: boolean;
@@ -550,15 +552,18 @@ export async function getOrganizerBySlug(
         where rel.organizer_id = $1 and e.series_id is not null
       ),
       candidates as (
-        select e.id, e.slug, e.title, e.status, e.visibility, e.event_timezone,
+        select e.id, e.slug, e.title, e.status, e.visibility, e.event_timezone, e.date_only,
           e.series_id as sid,
           (select min(eo.starts_at_utc) from event_occurrences eo
-            where eo.event_id = e.id and eo.ends_at_utc >= now()) as next_start
+            where eo.event_id = e.id and eo.ends_at_utc >= now()) as next_start,
+          (select eo.ends_at_utc from event_occurrences eo
+            where eo.event_id = e.id and eo.ends_at_utc >= now()
+            order by eo.starts_at_utc limit 1) as next_end
         from series s
         join events e on e.series_id = s.sid
         where e.status = 'published' and e.visibility = 'public'
       )
-      select c.slug, c.title, c.status, c.visibility, c.event_timezone, c.next_start,
+      select c.slug, c.title, c.status, c.visibility, c.event_timezone, c.date_only, c.next_start, c.next_end,
         count(*) over (partition by c.sid)::int as sibling_count,
         min(c.next_start) over (partition by c.sid) as series_next_start,
         exists (select 1 from event_organizers rel where rel.event_id = c.id and rel.organizer_id = $1) as is_host_event
@@ -673,6 +678,7 @@ export type OrganizerEventOccurrenceRow = {
   event_title: string;
   cover_image_url: string | null;
   attendance_mode: string;
+  date_only: boolean;
   event_timezone: string | null;
   languages: string[];
   tags: string[];
@@ -706,6 +712,7 @@ export async function listOrganizerPastOccurrences(
         e.cover_image_path as cover_image_url,
         e.attendance_mode,
         e.event_timezone,
+        e.date_only,
         e.languages,
         e.tags,
         e.practice_category_id::text as practice_category_id,
@@ -1161,7 +1168,9 @@ export type HostUpcomingCandidate = {
   status: string;
   visibility: string;
   event_timezone: string | null;
+  date_only?: boolean;
   next_start: Date | null;
+  next_end?: Date | null;
   sibling_count: number;
   series_next_start: Date | null;
   is_host_event: boolean;
@@ -1186,6 +1195,8 @@ export function selectHostUpcomingEvents(rows: HostUpcomingCandidate[]) {
       slug: r.slug,
       title: r.title,
       next_starts_at_utc: new Date(r.next_start!).toISOString(),
+      next_ends_at_utc: r.next_end ? new Date(r.next_end).toISOString() : null,
       event_timezone: r.event_timezone,
+      date_only: r.date_only === true,
     }));
 }

@@ -119,6 +119,8 @@ export type RsvpListItem = {
   event_title: string;
   event_slug: string;
   single_start_at: string | null;
+  event_timezone: string;
+  date_only: boolean;
   next_occurrence_start: string | null;
   rsvp_occurrence_start: string | null;
   cover_image_path: string | null;
@@ -137,6 +139,8 @@ export async function listUserRsvps(
        e.title AS event_title,
        e.slug  AS event_slug,
        e.single_start_at,
+       e.event_timezone,
+       e.date_only,
        (
          SELECT eo.starts_at_utc
          FROM event_occurrences eo

@@ -2,6 +2,7 @@ import { cookies, headers } from "next/headers";
 
 import { apiBase } from "./api";
 import { seoT } from "./eventSeo";
+import { formatSeoDate } from "./seoDate";
 import { localeCookieName } from "./i18n/config";
 import { toDisplayNamesLocale } from "./i18n/languageLabels";
 import { resolveRequestLocale } from "./i18n/locale";
@@ -53,9 +54,16 @@ function intlLocale(locale: string): string {
 }
 
 /** "Thu 12 Nov, 19:15" in the event's own timezone and the page locale. */
-export function formatDateTime(iso: string, timeZone: string | null | undefined, locale: string): string {
+export function formatDateTime(
+  iso: string,
+  timeZone: string | null | undefined,
+  locale: string,
+  options: { dateOnly?: boolean; endIso?: string | null } = {},
+): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
+  // Date-only events: calendar days only ("Thu 17 Dec 2026", "17–20 Dec 2026").
+  if (options.dateOnly) return formatSeoDate(iso, options.endIso, safeZone(timeZone), locale, { weekday: true });
   return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: safeZone(timeZone),
     weekday: "short",

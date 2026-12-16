@@ -22,6 +22,7 @@ export type EventCardData = {
   startsAtUtc: string;
   endsAtUtc: string | null;
   timezone: string | null;
+  dateOnly?: boolean;
   coverImageUrl: string | null;
   city: string | null;
   countryCode: string | null;
@@ -40,6 +41,8 @@ export type OrganizerCardData = {
   upcomingEventCount: number;
   nextEventStartsAtUtc: string | null;
   nextEventTimezone: string | null;
+  nextEventEndsAtUtc?: string | null;
+  nextEventDateOnly?: boolean;
 };
 
 type LRUCache<V> = {
@@ -136,6 +139,8 @@ type EventInstantData = {
   title: string;
   startsAtUtc: string;
   timezone: string | null;
+  endsAtUtc?: string | null;
+  dateOnly?: boolean;
 };
 
 type HostInstantData = {
@@ -174,7 +179,9 @@ export function MapHoverCard(
     const isoUtc = props.data?.startsAtUtc ?? props.instant.startsAtUtc;
     const tz = props.data?.timezone ?? props.instant.timezone ?? "UTC";
     if (!isoUtc) return "";
-    return formatPointDateTime(isoUtc, tz, "event").primary;
+    const dateOnly = props.data ? props.data.dateOnly === true : props.instant.dateOnly === true;
+    const endsAtIso = props.data ? props.data.endsAtUtc : props.instant.endsAtUtc;
+    return formatPointDateTime(isoUtc, tz, "event", { dateOnly, endsAtIso }).primary;
   })();
 
   const hostNextDate = (() => {
@@ -182,7 +189,10 @@ export function MapHoverCard(
     const iso = props.data?.nextEventStartsAtUtc;
     if (!iso) return "";
     const tz = props.data?.nextEventTimezone ?? "UTC";
-    return formatPointDateTime(iso, tz, "event").primary;
+    return formatPointDateTime(iso, tz, "event", {
+      dateOnly: props.data?.nextEventDateOnly === true,
+      endsAtIso: props.data?.nextEventEndsAtUtc,
+    }).primary;
   })();
 
   const eventLocation = props.kind === "event"

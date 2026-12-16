@@ -11,3 +11,5 @@ export * from "./seo/hostIndexability";
 export * from "./text/decodeEntityText";
 export * from "./text/htmlToPlainText";
 export * from "./text/truncate";
+export * from "./time/dateOnly";
+export * from "./calendar/ics";

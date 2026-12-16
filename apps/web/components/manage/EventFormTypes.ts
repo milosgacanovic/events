@@ -20,6 +20,11 @@ export type EventFormState = {
   rrule: string;
   rruleDtstartLocal: string;
   durationMinutes: string;
+  /**
+   * Date-only event (set by the importer; no form control). Start/end are
+   * edited as dates and saved as 00:00 / 23:59 in the event timezone.
+   */
+  dateOnly: boolean;
   visibility: "public" | "unlisted";
   coverImageUrl: string;
   locationId: string | null;
@@ -71,6 +76,8 @@ export type AdminEventDetailResponse = {
   rrule: string | null;
   rrule_dtstart_local: string | null;
   duration_minutes: number | null;
+  /** Calendar days without clock times (start 00:00, end 23:59 local). */
+  dateOnly?: boolean;
   visibility: "public" | "unlisted";
   status: "draft" | "published" | "cancelled" | "archived";
   cover_image_path: string | null;
@@ -122,6 +129,7 @@ export function eventFormStateFromApi(data: AdminEventDetailResponse): EventForm
     rrule: data.rrule ?? "FREQ=WEEKLY;INTERVAL=1",
     rruleDtstartLocal: (data.rrule_dtstart_local ?? "").slice(0, 16),
     durationMinutes: data.duration_minutes?.toString() ?? "90",
+    dateOnly: data.dateOnly === true,
     visibility: data.visibility ?? "public",
     coverImageUrl: data.cover_image_path ?? "",
     locationId: data.location_id,
@@ -172,6 +180,7 @@ export function newEventFormState(): EventFormState {
     rrule: "FREQ=WEEKLY;INTERVAL=1",
     rruleDtstartLocal: "",
     durationMinutes: "90",
+    dateOnly: false,
     visibility: "public",
     coverImageUrl: "",
     locationId: null,

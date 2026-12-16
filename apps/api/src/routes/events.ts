@@ -41,6 +41,7 @@ import {
   parseEventDatePresets,
   resolveSafeTimeZone,
 } from "../utils/eventDatePresets";
+import { withDateOnly } from "../utils/eventResponse";
 import { buildSeriesMeiliFilters, isDefaultListing } from "../utils/seriesFilters";
 
 const searchQuerySchema = z.object({
@@ -433,6 +434,7 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
         "sibling_count",
         "earliest_upcoming_ts",
         "earliest_upcoming_end_ts",
+        "date_only",
         "_geo",
         "city",
         "country_code",
@@ -566,6 +568,7 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
             scheduleKind: doc.schedule_kind as "single" | "recurring",
             siblingCount: doc.sibling_count ?? 1,
             seriesId: doc.series_id,
+            dateOnly: doc.date_only === true,
           },
           location: doc._geo || doc.city || doc.country_code
             ? {
@@ -729,7 +732,7 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
         roleLabel: row.role_label,
       })),
       event: {
-        ...event.event,
+        ...withDateOnly(event.event as typeof event.event & { date_only?: boolean }),
         coverImageUrl: event.event.cover_image_path ?? null,
         eventFormatId: event.event.event_format_id ?? null,
         isImported: event.event.is_imported,
@@ -874,7 +877,7 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
     });
 
     reply.code(201);
-    return event;
+    return withDateOnly(event);
   });
 
   app.patch("/events/:id", async (request, reply) => {
@@ -1126,7 +1129,7 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
         : undefined,
     });
 
-    return event;
+    return withDateOnly(event);
   });
 
   app.post("/events/:id/publish", async (request, reply) => {

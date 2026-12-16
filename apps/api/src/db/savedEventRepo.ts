@@ -94,6 +94,8 @@ export type SavedEventListItem = {
   event_slug: string;
   event_status: string;
   single_start_at: string | null;
+  event_timezone: string;
+  date_only: boolean;
   next_occurrence_start: string | null;
   cover_image_path: string | null;
 };
@@ -113,6 +115,8 @@ export async function listSavedEvents(
        e.slug  AS event_slug,
        e.status AS event_status,
        e.single_start_at,
+       e.event_timezone,
+       e.date_only,
        (
          SELECT eo.starts_at_utc
          FROM event_occurrences eo

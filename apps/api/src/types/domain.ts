@@ -30,6 +30,7 @@ export type EventSeriesRow = {
   created_at: string;
   updated_at: string;
   series_id: string;
+  date_only: boolean;
 };
 
 export type LocationRow = {

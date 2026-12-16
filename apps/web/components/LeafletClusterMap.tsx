@@ -43,6 +43,8 @@ type ClusterFeature = {
     event_title?: string;
     starts_at_utc?: string;
     event_timezone?: string | null;
+    ends_at_utc?: string | null;
+    date_only?: boolean;
   };
 };
 
@@ -95,6 +97,8 @@ type HoveredEventMarker = {
   title: string;
   startsAtUtc: string;
   timezone: string | null;
+  endsAtUtc: string | null;
+  dateOnly: boolean;
   lat: number;
   lng: number;
   markerRadius: number;
@@ -457,6 +461,8 @@ export function LeafletClusterMap({
                   title: feature.properties.event_title ?? "",
                   startsAtUtc: feature.properties.starts_at_utc,
                   timezone: feature.properties.event_timezone ?? null,
+                  endsAtUtc: feature.properties.ends_at_utc ?? null,
+                  dateOnly: feature.properties.date_only === true,
                   lat,
                   lng,
                   markerRadius: 14,
@@ -492,6 +498,8 @@ export function LeafletClusterMap({
                       title: feature.properties.event_title ?? "",
                       startsAtUtc: feature.properties.starts_at_utc,
                       timezone: feature.properties.event_timezone ?? null,
+                      endsAtUtc: feature.properties.ends_at_utc ?? null,
+                      dateOnly: feature.properties.date_only === true,
                       lat,
                       lng,
                       markerRadius: 14,
@@ -632,6 +640,8 @@ export function LeafletClusterMap({
             title: hovered.title,
             startsAtUtc: hovered.startsAtUtc,
             timezone: hovered.timezone,
+            endsAtUtc: hovered.endsAtUtc,
+            dateOnly: hovered.dateOnly,
           }}
           data={cardData}
           loading={cardLoading}

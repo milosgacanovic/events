@@ -314,7 +314,11 @@ export function EventForm({
       if (form.singleStartAt && form.singleEndAt && form.singleEndAt < form.singleStartAt) {
         errors.singleEndAt = t("manage.form.endBeforeStart");
       }
-      if (form.singleStartAt && isZonedLocalInPast(form.singleStartAt, eventZone)) {
+      // A date-only event's first day is in the past only once that day is over.
+      const startCheck = form.dateOnly && form.singleStartAt
+        ? `${form.singleStartAt.slice(0, 10)}T23:59`
+        : form.singleStartAt;
+      if (startCheck && isZonedLocalInPast(startCheck, eventZone)) {
         errors.singleStartAt = t("manage.form.dateInPast");
       }
     } else {
@@ -380,6 +384,8 @@ export function EventForm({
       payload.rruleDtstartLocal = f.rruleDtstartLocal;
       payload.durationMinutes = Number.parseInt(f.durationMinutes, 10) || 90;
     }
+    // Keep the flag on date-only events; others omit it (PATCH leaves it as is).
+    if (f.dateOnly) payload.dateOnly = true;
     return payload;
   }
 
@@ -823,12 +829,15 @@ export function EventForm({
             <div id="field-singleStartAt">
               <label>{t("manage.eventForm.start")} <span className="field-required-mark">*</span></label>
               <input
-                type="datetime-local"
-                value={form.singleStartAt}
+                type={form.dateOnly ? "date" : "datetime-local"}
+                value={form.dateOnly ? form.singleStartAt.slice(0, 10) : form.singleStartAt}
                 onChange={(e) => {
-                  const val = e.target.value;
+                  // Date-only: first day 00:00 in the event timezone.
+                  const val = form.dateOnly && e.target.value ? `${e.target.value}T00:00` : e.target.value;
                   update("singleStartAt", val);
-                  if (!form.singleEndAt && val) update("singleEndAt", val);
+                  if (!form.singleEndAt && val) {
+                    update("singleEndAt", form.dateOnly ? `${val.slice(0, 10)}T23:59` : val);
+                  }
                   if (fieldErrors.singleStartAt) setFieldErrors((p) => ({ ...p, singleStartAt: "" }));
                 }}
                 className={fieldErrors.singleStartAt ? "field-invalid" : undefined}
@@ -838,13 +847,19 @@ export function EventForm({
             <div id="field-singleEndAt">
               <label>{t("manage.eventForm.end")} <span className="field-required-mark">*</span></label>
               <input
-                type="datetime-local"
-                value={form.singleEndAt}
-                onChange={(e) => { update("singleEndAt", e.target.value); if (fieldErrors.singleEndAt) setFieldErrors((p) => ({ ...p, singleEndAt: "" })); }}
+                type={form.dateOnly ? "date" : "datetime-local"}
+                value={form.dateOnly ? form.singleEndAt.slice(0, 10) : form.singleEndAt}
+                onChange={(e) => {
+                  // Date-only: last day 23:59 in the event timezone (inclusive).
+                  const val = form.dateOnly && e.target.value ? `${e.target.value}T23:59` : e.target.value;
+                  update("singleEndAt", val);
+                  if (fieldErrors.singleEndAt) setFieldErrors((p) => ({ ...p, singleEndAt: "" }));
+                }}
                 className={fieldErrors.singleEndAt ? "field-invalid" : undefined}
               />
               {fieldErrors.singleEndAt && <span className="field-error">{fieldErrors.singleEndAt}</span>}
             </div>
+            {!form.dateOnly && (
             <span className="meta event-form-tz-hint" style={{ fontSize: "0.75rem", gridColumn: "1 / -1" }}>
               {t("manage.eventForm.timesInTimezone", {
                 // Offset on the event's own date, so a summer event shows summer time.
@@ -854,6 +869,7 @@ export function EventForm({
                 )})`,
               })}
             </span>
+            )}
           </div>
         ) : (
           <div id="field-rruleDtstartLocal" style={{ marginTop: 12 }}>
@@ -864,6 +880,7 @@ export function EventForm({
               eventTimezone={form.eventTimezone}
               initialStartTime={duplicate?.startTime || undefined}
               requireStartDate={Boolean(duplicate && mode === "create")}
+              dateOnly={form.dateOnly}
               onChange={(newRrule, newDtstart, newDuration) => {
                 update("rrule", newRrule);
                 update("rruleDtstartLocal", newDtstart);

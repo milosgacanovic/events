@@ -201,7 +201,7 @@ export type SeriesHubPayload =
       description: string | null;
     };
     hosts: Array<{ slug: string; name: string; imageUrl: string | null }>;
-    upcoming: Array<{ slug: string; title: string; startsAtUtc: string; endsAtUtc: string; eventTimezone: string | null }>;
+    upcoming: Array<{ slug: string; title: string; startsAtUtc: string; endsAtUtc: string; eventTimezone: string | null; dateOnly: boolean }>;
     cityPage: { path: string; name: string } | null;
     seo: { indexable: boolean; lastmod: string | null };
   };
@@ -213,6 +213,7 @@ type HubOccurrenceRow = {
   starts_at_utc: Date;
   ends_at_utc: Date;
   event_timezone: string | null;
+  date_only: boolean;
   updated_at: Date;
   venue: string | null;
   city: string | null;
@@ -239,7 +240,7 @@ export async function getSeriesHub(pool: Pool, slug: string): Promise<SeriesHubP
 
   const occRes = await pool.query<HubOccurrenceRow>(
     `
-      select e.id as event_id, e.slug, e.title, eo.starts_at_utc, eo.ends_at_utc, e.event_timezone, e.updated_at,
+      select e.id as event_id, e.slug, e.title, eo.starts_at_utc, eo.ends_at_utc, e.event_timezone, e.date_only, e.updated_at,
         nullif(btrim(l.label), '') as venue, eo.city, lower(eo.country_code) as country_code,
         p.label as practice, e.description_json ->> 'html' as description_html
       from event_occurrences eo
@@ -265,7 +266,8 @@ export async function getSeriesHub(pool: Pool, slug: string): Promise<SeriesHubP
 
   const next = occs[0] ?? null;
   const zone = next?.event_timezone || "UTC";
-  const cadence = occs.length
+  // Cadence names clock times; date-only events have none.
+  const cadence = occs.length && !next?.date_only
     ? deriveSeriesCadence(
       { rrule: null, rrule_dtstart_local: null, duration_minutes: null, event_timezone: zone, schedule_kind: "single" } as never,
       occs.map((o) => ({ starts_at_utc: iso(o.starts_at_utc), ends_at_utc: iso(o.ends_at_utc) })),
@@ -297,6 +299,7 @@ export async function getSeriesHub(pool: Pool, slug: string): Promise<SeriesHubP
       startsAtUtc: iso(o.starts_at_utc),
       endsAtUtc: iso(o.ends_at_utc),
       eventTimezone: o.event_timezone,
+      dateOnly: o.date_only === true,
     }));
   const lastmod = occs.reduce((max, o) => Math.max(max, new Date(o.updated_at).getTime()), 0);
 

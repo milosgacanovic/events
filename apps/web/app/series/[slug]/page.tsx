@@ -34,7 +34,7 @@ type Hub = {
     description: string | null;
   };
   hosts: Array<{ slug: string; name: string; imageUrl: string | null }>;
-  upcoming: Array<{ slug: string; title: string; startsAtUtc: string; endsAtUtc: string; eventTimezone: string | null }>;
+  upcoming: Array<{ slug: string; title: string; startsAtUtc: string; endsAtUtc: string; eventTimezone: string | null; dateOnly?: boolean }>;
   cityPage: { path: string; name: string } | null;
   seo: { indexable: boolean; lastmod: string | null };
 };
@@ -145,7 +145,7 @@ export default async function SeriesHubPage({ params }: Params) {
           {res.upcoming.map((o) => (
             <li key={o.slug}>
               <Link className="org-past-event-row" href={`/events/${o.slug}`}>
-                <span>{formatDateTime(o.startsAtUtc, o.eventTimezone, locale)}</span>
+                <span>{formatDateTime(o.startsAtUtc, o.eventTimezone, locale, { dateOnly: o.dateOnly, endIso: o.endsAtUtc })}</span>
                 {o.title !== res.hub.title && <span className="meta">{o.title}</span>}
               </Link>
             </li>

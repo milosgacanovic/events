@@ -1,3 +1,4 @@
+import { dateOnlyJsonLdDates } from "@dr-events/shared";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -85,8 +86,12 @@ function buildEventJsonLd(detail: EventDetailResponse, slug: string, ctx: EventS
 
   const startUtc = event.single_start_at ?? own?.starts_at_utc ?? undefined;
   const endUtc = event.single_end_at ?? own?.ends_at_utc ?? undefined;
-  const startDate = startUtc ? toZonedIsoString(startUtc, tz) : undefined;
-  const endDate = endUtc ? toZonedIsoString(endUtc, tz) : undefined;
+  // Date-only events: plain dates ("2026-12-17"), last day inclusive.
+  const dateOnlyDates = event.dateOnly === true && startUtc
+    ? dateOnlyJsonLdDates(startUtc, endUtc, tz ?? "UTC")
+    : null;
+  const startDate = dateOnlyDates?.startDate ?? (startUtc ? toZonedIsoString(startUtc, tz) : undefined);
+  const endDate = dateOnlyDates?.endDate ?? (endUtc ? toZonedIsoString(endUtc, tz) : undefined);
 
   const attendanceMode =
     event.attendance_mode === "online"

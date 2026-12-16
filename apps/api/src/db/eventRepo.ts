@@ -12,7 +12,7 @@ const EVENT_SELECT_COLUMNS = `
   practice_category_id, practice_subcategory_id, event_format_id, tags, languages,
   schedule_kind, event_timezone, single_start_at, single_end_at, rrule,
   rrule_dtstart_local, duration_minutes, status, visibility, published_at,
-  created_by_user_id, created_at, updated_at, series_id
+  created_by_user_id, created_at, updated_at, series_id, date_only
 `;
 
 export async function eventHasOrganizers(pool: Pool, eventId: string): Promise<boolean> {
@@ -237,12 +237,14 @@ export async function createEvent(pool: Pool, createdByUserId: string | null, in
         status,
         visibility,
         created_by_user_id,
-        series_id
+        series_id,
+        date_only
       )
       values (
         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
         $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, 'draft', $24, $25,
-        coalesce($26::uuid, gen_random_uuid())
+        coalesce($26::uuid, gen_random_uuid()),
+        $27
       )
       returning *
     `,
@@ -273,6 +275,7 @@ export async function createEvent(pool: Pool, createdByUserId: string | null, in
       input.visibility,
       createdByUserId,
       input.seriesId ?? null,
+      input.dateOnly ?? false,
     ],
   );
 
@@ -315,6 +318,7 @@ export async function updateEvent(pool: Pool, eventId: string, input: UpdateEven
     rrule: input.rrule,
     rrule_dtstart_local: input.rruleDtstartLocal,
     duration_minutes: input.durationMinutes,
+    date_only: input.dateOnly,
     visibility: input.visibility,
     status: input.status,
     series_id: input.seriesId,

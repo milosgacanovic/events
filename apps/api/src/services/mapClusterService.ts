@@ -46,6 +46,8 @@ type PointProps = {
   event_title: string;
   starts_at_utc: string;
   event_timezone: string | null;
+  ends_at_utc: string | null;
+  date_only: boolean;
 };
 type OrganizerPointProps = {
   organizer_id: string;
@@ -91,7 +93,9 @@ export async function buildClusters(
       "title",
       "_geo",
       "earliest_upcoming_ts",
+      "earliest_upcoming_end_ts",
       "event_timezone",
+      "date_only",
     ],
   });
 
@@ -117,6 +121,10 @@ export async function buildClusters(
           ? new Date(doc.earliest_upcoming_ts).toISOString()
           : new Date().toISOString(),
         event_timezone: doc.event_timezone,
+        ends_at_utc: doc.earliest_upcoming_end_ts
+          ? new Date(doc.earliest_upcoming_end_ts).toISOString()
+          : null,
+        date_only: doc.date_only === true,
       },
     });
   }
@@ -135,6 +143,8 @@ export async function buildClusters(
             event_title: feature.properties.event_title,
             starts_at_utc: feature.properties.starts_at_utc,
             event_timezone: feature.properties.event_timezone,
+            ends_at_utc: feature.properties.ends_at_utc,
+            date_only: feature.properties.date_only,
           },
         })),
       },
@@ -185,6 +195,8 @@ export async function buildClusters(
           event_title: props.event_title,
           starts_at_utc: props.starts_at_utc,
           event_timezone: props.event_timezone,
+          ends_at_utc: props.ends_at_utc,
+          date_only: props.date_only,
         },
       };
     }),

@@ -24,7 +24,7 @@ type CityPage = {
   city: { countryCode: string; slug: string; name: string };
   series: Array<{
     title: string;
-    nextEvent: { slug: string; startsAtUtc: string; endsAtUtc: string; eventTimezone: string | null };
+    nextEvent: { slug: string; startsAtUtc: string; endsAtUtc: string; eventTimezone: string | null; dateOnly?: boolean };
     upcomingCount: number;
     cadence: { kind: "weekly"; weekday: number; startLocalHHMM: string; endLocalHHMM: string; timezone: string } | null;
     venue: string | null;
@@ -109,7 +109,7 @@ export default async function CityLandingPage({ params }: Params) {
               <li key={s.nextEvent.slug} className="seo-landing-row">
                 <Link className="seo-landing-row-title" href={`/events/${s.nextEvent.slug}`}>{s.title}</Link>
                 <div className="meta">
-                  {t("cityPage.next", { date: formatDateTime(s.nextEvent.startsAtUtc, s.nextEvent.eventTimezone, locale) })}
+                  {t("cityPage.next", { date: formatDateTime(s.nextEvent.startsAtUtc, s.nextEvent.eventTimezone, locale, { dateOnly: s.nextEvent.dateOnly, endIso: s.nextEvent.endsAtUtc }) })}
                   {cadence ? ` · ${cadence}` : ""}
                 </div>
                 {(s.hosts.length > 0 || details) && (

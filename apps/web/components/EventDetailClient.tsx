@@ -8,6 +8,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { fetchJson } from "../lib/api";
 import { stripDangerousHtml } from "../lib/sanitizeForSsr";
+import { buildIcsContent, googleCalendarDates } from "@dr-events/shared";
+
 import { formatDateTimeRange } from "../lib/datetime";
 import { formatSeoDate } from "../lib/seoDate";
 import { labelForLanguageCode, toDisplayNamesLocale} from "../lib/i18n/languageLabels";
@@ -211,6 +213,8 @@ export type EventDetail = {
     single_start_at: string | null;
     single_end_at: string | null;
     event_timezone: string;
+    /** Calendar days without clock times: show dates only, no zone. */
+    dateOnly?: boolean;
     attendance_mode: "in_person" | "online" | "hybrid";
     languages: string[];
     external_source: string | null;
@@ -335,61 +339,6 @@ function stripHtml(input: string): string {
     .replace(/&#39;/g, "'")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-function formatDateForGoogle(utcString: string): string {
-  return new Date(utcString).toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-}
-
-function formatDateForIcs(utcString: string, timezone: string): string {
-  const date = new Date(utcString);
-  const parts = new Intl.DateTimeFormat("en", {
-    timeZone: timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  }).formatToParts(date);
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00";
-  const hour = get("hour") === "24" ? "00" : get("hour");
-  return `${get("year")}${get("month")}${get("day")}T${hour}${get("minute")}${get("second")}`;
-}
-
-function escapeIcsText(s: string): string {
-  return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
-}
-
-function buildIcsContent(params: {
-  title: string;
-  startUtc: string;
-  endUtc: string;
-  timezone: string;
-  location: string;
-  description: string;
-  url: string;
-  uid: string;
-}): string {
-  const dtstart = formatDateForIcs(params.startUtc, params.timezone);
-  const dtend = formatDateForIcs(params.endUtc, params.timezone);
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//DanceResource//Events//EN",
-    "BEGIN:VEVENT",
-    `UID:${params.uid}@danceresource.org`,
-    `DTSTART;TZID=${params.timezone}:${dtstart}`,
-    `DTEND;TZID=${params.timezone}:${dtend}`,
-    `SUMMARY:${escapeIcsText(params.title)}`,
-    `LOCATION:${escapeIcsText(params.location)}`,
-    `DESCRIPTION:${escapeIcsText(params.description)}`,
-    `URL:${params.url}`,
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ];
-  return lines.join("\r\n");
 }
 
 function downloadIcs(content: string, filename: string): void {
@@ -890,6 +839,7 @@ export function EventDetailClient({
         whenEndIso,
         data.event.event_timezone,
         timeDisplayMode,
+        { dateOnly: data.event.dateOnly === true },
       )
     : null;
   const whenLabel = whenFormatted?.primary ?? t("eventDetail.timeTbd");
@@ -961,12 +911,17 @@ export function EventDetailClient({
   const calUrl = `${SITE_URL}/events/${slug}${targetDate ? `?date=${targetDate}` : ""}`;
   const calGoogleDetails = calDescriptionBody ? `${calUrl}\n\n${calDescriptionBody}` : calUrl;
   const calUid = data?.event.id ?? "";
+  const calDateOnly = data?.event.dateOnly === true;
 
   function handleGoogleCalendar() {
     if (!calStartUtc || !calEndUtc) return;
-    const start = formatDateForGoogle(calStartUtc);
-    const end = formatDateForGoogle(calEndUtc);
-    const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(calEventTitle)}&dates=${start}/${end}&location=${encodeURIComponent(calLocation)}&details=${encodeURIComponent(calGoogleDetails)}`;
+    const dates = googleCalendarDates({
+      startUtc: calStartUtc,
+      endUtc: calEndUtc,
+      timezone: calTimezone,
+      dateOnly: calDateOnly,
+    });
+    const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(calEventTitle)}&dates=${dates}&location=${encodeURIComponent(calLocation)}&details=${encodeURIComponent(calGoogleDetails)}`;
     window.open(url, "_blank", "noreferrer");
     setCalOpen(false);
   }
@@ -982,6 +937,7 @@ export function EventDetailClient({
       description: calDescriptionBody,
       url: calUrl,
       uid: calUid,
+      dateOnly: calDateOnly,
     });
     const filename = calEventTitle.replace(/[^a-z0-9]/gi, "-").toLowerCase().slice(0, 40) + ".ics";
     downloadIcs(content, filename);
@@ -1105,7 +1061,8 @@ export function EventDetailClient({
           );
         })()}
         {(() => {
-          const cadence = data.series?.cadence;
+          // Cadence names clock times; date-only events have none.
+          const cadence = data.event.dateOnly === true ? null : data.series?.cadence;
           if (cadence) {
             const weekdayKey = WEEKDAY_I18N_KEYS[cadence.weekday];
             if (weekdayKey) {
@@ -1213,6 +1170,7 @@ export function EventDetailClient({
                 selected.ends_at_utc,
                 data.event.event_timezone,
                 timeDisplayMode,
+                { dateOnly: data.event.dateOnly === true },
               ).primary
             : null;
           return (
@@ -1269,6 +1227,7 @@ export function EventDetailClient({
                   : t("eventDetail.recurringChip")}</>
               )}
             </span>
+            {data.event.dateOnly !== true && (
             <label className="toggle-control toggle-control-sm" style={{ marginTop: 6 }}>
               <input
                 className="toggle-control-input"
@@ -1301,6 +1260,7 @@ export function EventDetailClient({
                 )}
               </span>
             </label>
+            )}
           </div>
         )}
         <div className="event-detail-meta-item">
@@ -1411,7 +1371,7 @@ export function EventDetailClient({
       </div>
 
       {/* Timezone toggle for recurring events (no When cell in grid) */}
-      {data.event.schedule_kind !== "single" && (
+      {data.event.schedule_kind !== "single" && data.event.dateOnly !== true && (
         <label className="toggle-control toggle-control-sm">
           <input
             className="toggle-control-input"
@@ -1568,6 +1528,7 @@ export function EventDetailClient({
                   {visible.map((item, idx) => {
                     const formatted = formatDateTimeRange(
                       item.starts_at_utc, item.ends_at_utc, data.event.event_timezone, timeDisplayMode,
+                      { dateOnly: data.event.dateOnly === true },
                     );
                     const isHighlighted = item.id === highlightedOccurrenceId;
                     const isLastVisible = idx === visible.length - 1;
@@ -1641,6 +1602,7 @@ export function EventDetailClient({
                 {data.occurrences.past.map((item) => {
                   const formatted = formatDateTimeRange(
                     item.starts_at_utc, item.ends_at_utc, data.event.event_timezone, timeDisplayMode,
+                      { dateOnly: data.event.dateOnly === true },
                   );
                   const isHighlighted = !!targetDate && item.starts_at_utc.slice(0, 10) === targetDate;
                   return (

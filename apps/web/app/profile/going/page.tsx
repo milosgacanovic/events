@@ -14,6 +14,8 @@ type RsvpItem = {
   eventTitle: string;
   eventSlug: string;
   singleStartAt: string | null;
+  eventTimezone?: string | null;
+  dateOnly?: boolean;
   nextOccurrenceStart: string | null;
   rsvpOccurrenceStart: string | null;
   coverImagePath: string | null;
@@ -102,6 +104,8 @@ export default function GoingTab() {
                 weekday: "short",
                 month: "short",
                 day: "numeric",
+                // Date-only events: the event's own calendar day.
+                ...(item.dateOnly && item.eventTimezone ? { timeZone: item.eventTimezone } : {}),
               }) : null;
             })()}
           </div>
