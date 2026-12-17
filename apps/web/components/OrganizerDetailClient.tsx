@@ -8,6 +8,8 @@ import { useEffect, useRef, useState } from "react";
 import { fetchJson } from "../lib/api";
 import { HOST_EVENTS_PAGE_SIZE } from "../lib/hostEvents";
 import { formatSeoDate } from "../lib/seoDate";
+import { formatSiteDate } from "../lib/localeDates";
+import { LocalDate } from "./LocalDate";
 import { stripDangerousHtml } from "../lib/sanitizeForSsr";
 import { labelForLanguageCode, toDisplayNamesLocale} from "../lib/i18n/languageLabels";
 import { toTitleCase } from "../lib/filterHelpers";
@@ -99,14 +101,7 @@ export type OrganizerDetail = {
 // Date in the event's own zone: deterministic on server and client, and the
 // day the event actually happens there.
 function formatEventDay(startsAtUtc: string, timeZone: string | null, locale: string): string {
-  const date = new Date(startsAtUtc);
-  if (Number.isNaN(date.getTime())) return "";
-  const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
-  try {
-    return date.toLocaleDateString(locale, { ...options, timeZone: timeZone ?? "UTC" });
-  } catch {
-    return date.toLocaleDateString(locale, { ...options, timeZone: "UTC" });
-  }
+  return formatSiteDate(startsAtUtc, locale, { timeZone: timeZone ?? "UTC" });
 }
 
 type TaxonomyResponse = {
@@ -732,9 +727,9 @@ export function OrganizerDetailClient({ slug, initialData, initialUpcoming, serv
                 <Link key={ev.slug} className="org-past-event-row" href={`/events/${ev.slug}`}>
                   <span>{ev.title}</span>
                   <span className="meta">
-                    {ev.dateOnly
+                    <LocalDate text={ev.dateOnly
                       ? formatSeoDate(ev.startsAtUtc, ev.endsAtUtc, ev.eventTimezone ?? "UTC", locale, { weekday: false })
-                      : formatEventDay(ev.startsAtUtc, ev.eventTimezone, locale)}
+                      : formatEventDay(ev.startsAtUtc, ev.eventTimezone, locale)} />
                   </span>
                 </Link>
               ))}
@@ -770,13 +765,9 @@ export function OrganizerDetailClient({ slug, initialData, initialUpcoming, serv
           >
             <span>{hit.event.title}</span>
             <span className="meta">
-              {hit.event.dateOnly
+              <LocalDate text={hit.event.dateOnly
                 ? formatSeoDate(hit.startsAtUtc, hit.endsAtUtc, hit.event.eventTimezone ?? "UTC", locale, { weekday: false })
-                : new Date(hit.startsAtUtc).toLocaleDateString(locale, {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
+                : formatEventDay(hit.startsAtUtc, hit.event.eventTimezone ?? null, locale)} />
             </span>
           </Link>
         ))}

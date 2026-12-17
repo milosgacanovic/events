@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useKeycloakAuth } from "../../../components/auth/KeycloakAuthProvider";
 import { useI18n } from "../../../components/i18n/I18nProvider";
 import { apiBase } from "../../../lib/api";
+import { formatSiteDate } from "../../../lib/localeDates";
 
 type SavedEventItem = {
   id: string;
@@ -26,7 +27,7 @@ type SavedEventItem = {
 
 export default function SavedEventsTab() {
   const { getToken } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [items, setItems] = useState<SavedEventItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -102,12 +103,11 @@ export default function SavedEventsTab() {
           </a>
           <div className="meta">
             {(item.nextOccurrenceStart ?? item.singleStartAt) &&
-              new Date(item.nextOccurrenceStart ?? item.singleStartAt!).toLocaleDateString(undefined, {
-                weekday: "short",
-                month: "short",
-                day: "numeric",
+              formatSiteDate(item.nextOccurrenceStart ?? item.singleStartAt!, locale, {
+                weekday: true,
+                year: false,
                 // Date-only events: the event's own calendar day.
-                ...(item.dateOnly && item.eventTimezone ? { timeZone: item.eventTimezone } : {}),
+                timeZone: item.dateOnly && item.eventTimezone ? item.eventTimezone : null,
               })}
             {item.scope === "all" && item.occurrenceId == null && (
               <> &middot; {t("profile.savedEvents.allSessions")}</>

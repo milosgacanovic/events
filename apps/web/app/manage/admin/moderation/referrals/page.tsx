@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useKeycloakAuth } from "../../../../../components/auth/KeycloakAuthProvider";
 import { useI18n } from "../../../../../components/i18n/I18nProvider";
 import { authorizedGet } from "../../../../../lib/manageApi";
+import { formatSiteDate } from "../../../../../lib/localeDates";
 
 type Stats = {
   total: number;
@@ -30,7 +31,7 @@ type ReferralsResponse = {
 
 export default function AdminReferralsPage() {
   const { getToken } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [stats, setStats] = useState<Stats | null>(null);
   const [referrals, setReferrals] = useState<ReferralItem[]>([]);
@@ -122,7 +123,7 @@ export default function AdminReferralsPage() {
               <tbody>
                 {referrals.map((r) => (
                   <tr key={r.id}>
-                    <td style={{ whiteSpace: "nowrap" }}>{new Date(r.sent_at).toLocaleDateString()}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{formatSiteDate(r.sent_at, locale)}</td>
                     <td>
                       <div>{r.sender_name ?? "\u2014"}</div>
                       {r.sender_email && <div className="meta" style={{ fontSize: "0.75rem" }}>{r.sender_email}</div>}

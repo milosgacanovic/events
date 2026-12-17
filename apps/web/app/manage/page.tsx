@@ -8,6 +8,7 @@ import { ROLE_ADMIN } from "@dr-events/shared";
 import { useKeycloakAuth } from "../../components/auth/KeycloakAuthProvider";
 import { useI18n } from "../../components/i18n/I18nProvider";
 import { authorizedGet } from "../../lib/manageApi";
+import { formatSiteDate } from "../../lib/localeDates";
 
 type RecentActivity = {
   entityType: string;
@@ -36,7 +37,7 @@ type DashboardData = {
 
 export default function ManageDashboard() {
   const { roles, getToken, userName } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -190,7 +191,7 @@ export default function ManageDashboard() {
                   </Link>
                   <span className="meta" style={{ marginLeft: 8 }}>{t(`manage.dashboard.action.${item.action}`)}</span>
                 </div>
-                <span className="meta">{new Date(item.activityAt).toLocaleDateString()}</span>
+                <span className="meta">{formatSiteDate(item.activityAt, locale)}</span>
               </div>
             ))}
           </div>

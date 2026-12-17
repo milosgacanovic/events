@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { apiBase } from "./api";
 import { seoT } from "./eventSeo";
 import { formatSeoDate } from "./seoDate";
+import { calendarDayInZone, dateFormatter, formatCalendarDay } from "./localeDates";
 import { localeCookieName } from "./i18n/config";
 import { toDisplayNamesLocale } from "./i18n/languageLabels";
 import { resolveRequestLocale } from "./i18n/locale";
@@ -64,7 +65,7 @@ export function formatDateTime(
   if (Number.isNaN(date.getTime())) return "";
   // Date-only events: calendar days only ("Thu 17 Dec 2026", "17–20 Dec 2026").
   if (options.dateOnly) return formatSeoDate(iso, options.endIso, safeZone(timeZone), locale, { weekday: true });
-  return new Intl.DateTimeFormat(intlLocale(locale), {
+  return dateFormatter(locale, {
     timeZone: safeZone(timeZone),
     weekday: "short",
     day: "numeric",
@@ -79,13 +80,7 @@ export function formatDateTime(
 export function formatDay(iso: string, timeZone: string | null | undefined, locale: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(intlLocale(locale), {
-    timeZone: safeZone(timeZone),
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+  return formatCalendarDay(calendarDayInZone(date, safeZone(timeZone)), locale, { weekday: true });
 }
 
 const WEEKDAY_KEYS: Record<number, string> = {

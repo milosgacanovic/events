@@ -153,7 +153,7 @@ export function MapHoverCard(
     | (CommonProps & { kind: "event"; instant: EventInstantData; data: EventCardData | null; loading: boolean })
     | (CommonProps & { kind: "host"; instant: HostInstantData; data: OrganizerCardData | null; loading: boolean }),
 ) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const cardRef = useRef<HTMLAnchorElement | null>(null);
   const [measuredHeight, setMeasuredHeight] = useState<number>(CARD_DEFAULT_HEIGHT);
 
@@ -181,7 +181,7 @@ export function MapHoverCard(
     if (!isoUtc) return "";
     const dateOnly = props.data ? props.data.dateOnly === true : props.instant.dateOnly === true;
     const endsAtIso = props.data ? props.data.endsAtUtc : props.instant.endsAtUtc;
-    return formatPointDateTime(isoUtc, tz, "event", { dateOnly, endsAtIso }).primary;
+    return formatPointDateTime(isoUtc, tz, "event", { dateOnly, endsAtIso, locale }).primary;
   })();
 
   const hostNextDate = (() => {
@@ -192,6 +192,7 @@ export function MapHoverCard(
     return formatPointDateTime(iso, tz, "event", {
       dateOnly: props.data?.nextEventDateOnly === true,
       endsAtIso: props.data?.nextEventEndsAtUtc,
+      locale,
     }).primary;
   })();
 

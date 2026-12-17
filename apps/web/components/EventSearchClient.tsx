@@ -163,6 +163,7 @@ type DisjunctiveFacetState = {
 };
 
 import { getFormatLabel, toTitleCase as toTitleCaseHelper } from "../lib/filterHelpers";
+import { formatIsoDay } from "../lib/localeDates";
 
 export function EventSearchClient({
   initialResults,
@@ -1580,8 +1581,8 @@ export function EventSearchClient({
       });
     }
     if (customFrom || customTo) {
-      const fromLabel = customFrom ? new Date(`${customFrom}T12:00:00Z`).toLocaleDateString(locale, { month: "short", day: "numeric" }) : "";
-      const toLabel = customTo ? new Date(`${customTo}T12:00:00Z`).toLocaleDateString(locale, { month: "short", day: "numeric" }) : "";
+      const fromLabel = customFrom ? formatIsoDay(customFrom, locale, { year: false }) : "";
+      const toLabel = customTo ? formatIsoDay(customTo, locale, { year: false }) : "";
       const label = customFrom && customTo
         ? `${fromLabel} – ${toLabel}`
         : customFrom ? `${t("eventSearch.dateFrom")} ${fromLabel}`

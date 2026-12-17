@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { isSeriesGroupingEnabled } from "../lib/features";
 import { formatDateTimeRange, type TimeDisplayMode } from "../lib/datetime";
+import { LocalDate } from "./LocalDate";
 import { useI18n } from "./i18n/I18nProvider";
 import { SaveEventButton } from "./SaveEventButton";
 
@@ -56,14 +57,14 @@ export function EventCard({
   timeDisplayMode = "event",
   onClick,
 }: EventCardProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const formatted = formatDateTimeRange(
     hit.startsAtUtc,
     hit.endsAtUtc,
     hit.event.eventTimezone ?? "UTC",
     timeDisplayMode,
-    { dateOnly: hit.event.dateOnly === true },
+    { dateOnly: hit.event.dateOnly === true, locale },
   );
 
   const catKey = categoryKeyById.get(hit.event.practiceCategoryId ?? "") ?? "other";
@@ -144,7 +145,7 @@ export function EventCard({
             }
             suppressHydrationWarning
           >
-            {formatted.primary}
+            <LocalDate text={formatted.primary} />
             {isRecurring && ` · ${t("eventDetail.recurringChip")}`}
             {" · "}
             {t(`attendanceMode.${hit.event.attendanceMode}`)}

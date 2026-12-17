@@ -6,6 +6,7 @@ import { useKeycloakAuth } from "../../../components/auth/KeycloakAuthProvider";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { useI18n } from "../../../components/i18n/I18nProvider";
 import { apiBase } from "../../../lib/api";
+import { formatSiteDate } from "../../../lib/localeDates";
 
 type UserCommentItem = {
   id: string;
@@ -19,7 +20,7 @@ type UserCommentItem = {
 
 export default function CommentsTab() {
   const { getToken } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [items, setItems] = useState<UserCommentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [pendingDelete, setPendingDelete] = useState<{ eventId: string; commentId: string } | null>(null);
@@ -90,7 +91,7 @@ export default function CommentsTab() {
             <div className="comments-item-header">
               <a href={`/events/${comment.eventSlug}`}>{comment.eventTitle}</a>
               <span className="muted">
-                {new Date(comment.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+                {formatSiteDate(comment.createdAt, locale)}
               </span>
               <span className={`profile-comment-status profile-comment-status--${statusClass(comment.status)}`}>
                 {STATUS_LABEL[comment.status] ?? comment.status}

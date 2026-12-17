@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useKeycloakAuth } from "../../../../components/auth/KeycloakAuthProvider";
 import { useI18n } from "../../../../components/i18n/I18nProvider";
 import { authorizedGet, authorizedPatch } from "../../../../lib/manageApi";
+import { formatSiteDate } from "../../../../lib/localeDates";
 
 type ModerationItem = {
   id: string;
@@ -62,7 +63,7 @@ const REPORT_REASONS = [
 
 export function ModerationContent({ tab }: { tab: NativeModerationTab }) {
   const { getToken } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [items, setItems] = useState<ModerationItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -245,7 +246,7 @@ export function ModerationContent({ tab }: { tab: NativeModerationTab }) {
                   const escalated = item.item_type === "report" && (item.report_count ?? 0) >= 3;
                   return (
                     <tr key={item.id} style={escalated ? { backgroundColor: "rgba(217, 119, 6, 0.1)" } : undefined}>
-                      <td style={{ whiteSpace: "nowrap" }}>{new Date(item.created_at).toLocaleDateString()}</td>
+                      <td style={{ whiteSpace: "nowrap" }}>{formatSiteDate(item.created_at, locale)}</td>
                       <td>{item.item_type === "comment" ? item.comment_user_name : item.item_type === "suggestion" ? item.suggestion_user_name : item.reporter_name}</td>
                       <td>
                         {item.item_type === "comment" && item.comment_event_id ? (

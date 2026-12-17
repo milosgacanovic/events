@@ -6,6 +6,7 @@ import { useKeycloakAuth } from "../auth/KeycloakAuthProvider";
 import { useI18n } from "../i18n/I18nProvider";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { authorizedGet, authorizedPatch } from "../../lib/manageApi";
+import { formatSiteDate } from "../../lib/localeDates";
 
 type TagSuggestionItem = {
   id: string;
@@ -31,7 +32,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 export function TagSuggestionsList() {
   const { getToken } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [items, setItems] = useState<TagSuggestionItem[]>([]);
   const [totalItems, setTotalItems] = useState(0);
   const [page, setPage] = useState(1);
@@ -73,7 +74,7 @@ export function TagSuggestionsList() {
   }
 
   function formatDate(iso: string) {
-    return new Date(iso).toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" });
+    return formatSiteDate(iso, locale);
   }
 
   const pageStart = (page - 1) * pageSize + 1;

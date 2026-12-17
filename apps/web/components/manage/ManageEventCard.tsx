@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { apiBase } from "../../lib/api";
 import { formatDateTimeRange } from "../../lib/datetime";
+import { formatSiteDate } from "../../lib/localeDates";
 import { getLocalizedRegionLabel } from "../../lib/i18n/icuFallback";
 import { toDisplayNamesLocale } from "../../lib/i18n/languageLabels";
 
@@ -110,9 +111,9 @@ export function ManageEventCard({
   ].filter(Boolean).join(", ");
 
   const dateDisplay = nextOccurrence && nextEndsAt
-    ? formatDateTimeRange(nextOccurrence, nextEndsAt, eventTimezone ?? "UTC", "event", { dateOnly }).primary
+    ? formatDateTimeRange(nextOccurrence, nextEndsAt, eventTimezone ?? "UTC", "event", { dateOnly, locale }).primary
     : nextOccurrence
-      ? new Date(nextOccurrence).toLocaleDateString()
+      ? formatSiteDate(nextOccurrence, locale, { timeZone: eventTimezone ?? "UTC" })
       : null;
 
   const publishConfirm: ConfirmAction | undefined = onPublish ? {

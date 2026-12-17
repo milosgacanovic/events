@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useKeycloakAuth } from "../../../../../components/auth/KeycloakAuthProvider";
 import { useI18n } from "../../../../../components/i18n/I18nProvider";
 import { authorizedGet, authorizedPatch } from "../../../../../lib/manageApi";
+import { formatSiteDate } from "../../../../../lib/localeDates";
 
 type SaveItem = { id: string; event_id: string; event_title: string; event_slug: string; scope: string; created_at: string };
 type RsvpItem = { id: string; event_id: string; event_title: string; event_slug: string; created_at: string };
@@ -44,7 +45,7 @@ type Tab = "saves" | "rsvps" | "follows" | "comments" | "reports" | "recommendat
 export default function UserDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { getToken } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [user, setUser] = useState<UserDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -112,7 +113,7 @@ export default function UserDetailPage() {
           <div style={{ color: "var(--muted)", fontSize: "0.85rem" }}>
             {user.email ?? "\u2014"}
             {" \u00B7 "}
-            {t("manage.admin.users.joined")} {new Date(user.created_at).toLocaleDateString()}
+            {t("manage.admin.users.joined")} {formatSiteDate(user.created_at, locale)}
           </div>
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -183,7 +184,7 @@ export default function UserDetailPage() {
                   <tr key={s.id}>
                     <td><Link href={`/events/${s.event_slug}`} target="_blank">{s.event_title}</Link></td>
                     <td>{s.scope}</td>
-                    <td style={{ whiteSpace: "nowrap" }}>{new Date(s.created_at).toLocaleDateString()}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{formatSiteDate(s.created_at, locale)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -208,7 +209,7 @@ export default function UserDetailPage() {
                 {user.rsvps.map((r) => (
                   <tr key={r.id}>
                     <td><Link href={`/events/${r.event_slug}`} target="_blank">{r.event_title}</Link></td>
-                    <td style={{ whiteSpace: "nowrap" }}>{new Date(r.created_at).toLocaleDateString()}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{formatSiteDate(r.created_at, locale)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -242,7 +243,7 @@ export default function UserDetailPage() {
                     </td>
                     <td>{f.radius_km} km</td>
                     <td>{f.unsubscribed_at ? t("manage.admin.users.unsubscribed") : t("manage.admin.users.active")}</td>
-                    <td style={{ whiteSpace: "nowrap" }}>{new Date(f.created_at).toLocaleDateString()}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{formatSiteDate(f.created_at, locale)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -271,7 +272,7 @@ export default function UserDetailPage() {
                     <td>{c.event_title}</td>
                     <td style={{ maxWidth: 300, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.body}</td>
                     <td><span className={`tag tag--${c.status}`} style={{ fontSize: "0.7rem" }}>{c.status}</span></td>
-                    <td style={{ whiteSpace: "nowrap" }}>{new Date(c.created_at).toLocaleDateString()}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{formatSiteDate(c.created_at, locale)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -300,7 +301,7 @@ export default function UserDetailPage() {
                     <td>{r.target_name} <span className="meta">({r.target_type})</span></td>
                     <td>{r.reason}</td>
                     <td><span className={`tag tag--${r.status}`} style={{ fontSize: "0.7rem" }}>{r.status}</span></td>
-                    <td style={{ whiteSpace: "nowrap" }}>{new Date(r.created_at).toLocaleDateString()}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{formatSiteDate(r.created_at, locale)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -329,7 +330,7 @@ export default function UserDetailPage() {
                     <td>{r.recipient_email}</td>
                     <td>{r.event_title}</td>
                     <td style={{ maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.note ?? "\u2014"}</td>
-                    <td style={{ whiteSpace: "nowrap" }}>{new Date(r.created_at).toLocaleDateString()}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{formatSiteDate(r.created_at, locale)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -360,7 +361,7 @@ export default function UserDetailPage() {
                     <td>{s.category}</td>
                     <td style={{ maxWidth: 250, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.body}</td>
                     <td><span className={`tag tag--${s.status}`} style={{ fontSize: "0.7rem" }}>{s.status}</span></td>
-                    <td style={{ whiteSpace: "nowrap" }}>{new Date(s.created_at).toLocaleDateString()}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{formatSiteDate(s.created_at, locale)}</td>
                   </tr>
                 ))}
               </tbody>

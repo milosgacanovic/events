@@ -1,12 +1,9 @@
-import { toDisplayNamesLocale } from "./i18n/languageLabels";
+import { calendarDayInZone, formatCalendarDay, formatCalendarDayRange } from "./localeDates";
 
 // Client-safe (no message catalogs imported): used by the server-built
 // <title> and by the visible subtitle under the event H1, so they match.
-
-function intlLocale(locale: string): string {
-  // "Thu 12 Nov 2026" (day-month order) reads better internationally than en-US.
-  return locale === "en" ? "en-GB" : toDisplayNamesLocale(locale);
-}
+// Same rule as every other date on the site (lib/localeDates.ts): the site
+// language, Gregorian calendar, Latin digits.
 
 const MULTI_DAY_MIN_MS = 20 * 60 * 60 * 1000;
 
@@ -25,35 +22,11 @@ export function formatSeoDate(
   const start = new Date(startIso);
   if (Number.isNaN(start.getTime())) return "";
   const end = endIso ? new Date(endIso) : null;
-  const loc = intlLocale(locale);
-  const safeTz = (() => {
-    try {
-      new Intl.DateTimeFormat("en", { timeZone }).format(start);
-      return timeZone;
-    } catch {
-      return "UTC";
-    }
-  })();
-  const dayKey = (d: Date) =>
-    new Intl.DateTimeFormat("en-CA", { timeZone: safeTz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
-  const isMultiDay =
-    end !== null &&
-    !Number.isNaN(end.getTime()) &&
-    end.getTime() - start.getTime() >= MULTI_DAY_MIN_MS &&
-    dayKey(start) !== dayKey(end);
-  if (isMultiDay && end) {
-    const fmt = new Intl.DateTimeFormat(loc, { timeZone: safeTz, day: "numeric", month: "short", year: "numeric" });
-    return fmt.formatRange(start, end);
+  const startDay = calendarDayInZone(start, timeZone);
+  if (end !== null && !Number.isNaN(end.getTime()) && end.getTime() - start.getTime() >= MULTI_DAY_MIN_MS) {
+    const endDay = calendarDayInZone(end, timeZone);
+    const differs = endDay.year !== startDay.year || endDay.month !== startDay.month || endDay.day !== startDay.day;
+    if (differs) return formatCalendarDayRange(startDay, endDay, locale);
   }
-  return new Intl.DateTimeFormat(loc, {
-    timeZone: safeTz,
-    ...(options.weekday ? { weekday: "short" as const } : {}),
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  })
-    .format(start)
-    // en-GB inserts a comma after the weekday ("Thu, 12 Nov 2026"); the
-    // middle-dot separators already delimit, so drop it for English only.
-    .replace(/^(\p{L}+),\s/u, locale === "en" ? "$1 " : "$&");
+  return formatCalendarDay(startDay, locale, { weekday: options.weekday });
 }

@@ -5,6 +5,8 @@ import { useSearchParams, useRouter, usePathname } from "next/navigation";
 
 import { useKeycloakAuth } from "../../../../components/auth/KeycloakAuthProvider";
 import { authorizedGet } from "../../../../lib/manageApi";
+import { formatSiteDate } from "../../../../lib/localeDates";
+import { useI18n } from "../../../../components/i18n/I18nProvider";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -111,6 +113,7 @@ const PAGE_SIZE = 20;
 
 export function LogsContent({ tab }: { tab: "activity" | "errors" }) {
   const { getToken } = useKeycloakAuth();
+  const { locale } = useI18n();
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -253,8 +256,9 @@ export function LogsContent({ tab }: { tab: "activity" | "errors" }) {
 
   function formatDate(iso: string) {
     const d = new Date(iso);
-    return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
-      + " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    // Date in the site language; the time stays 24-hour HH:mm:ss.
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${formatSiteDate(d, locale)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   }
 
   function targetUrl(item: { targetType: string; targetSlug?: string | null; targetLabel?: string | null }): string | null {

@@ -22,6 +22,7 @@ import { authorizedGet, authorizedPatch, authorizedPost, authorizedUpload } from
 import { apiBase } from "../../lib/api";
 import { getFormatLabel, getRoleLabel } from "../../lib/filterHelpers";
 import { toDisplayNamesLocale } from "../../lib/i18n/languageLabels";
+import { formatSiteDate } from "../../lib/localeDates";
 
 const AdminLocationPreviewMap = dynamic(
   () => import("../admin/AdminLocationPreviewMap").then((m) => m.AdminLocationPreviewMap),
@@ -703,7 +704,7 @@ export function EventForm({
               {form.externalId && <span> &middot; {t("manage.eventForm.externalId", { id: form.externalId })}</span>}
             </div>
             {form.detachedAt && (
-              <div className="meta">{t("manage.eventForm.detachedOn", { date: new Date(form.detachedAt).toLocaleDateString() })}</div>
+              <div className="meta">{t("manage.eventForm.detachedOn", { date: formatSiteDate(form.detachedAt, locale) })}</div>
             )}
           </div>
         )}

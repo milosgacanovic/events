@@ -7,6 +7,7 @@ import { useI18n } from "../../../components/i18n/I18nProvider";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { apiBase, fetchJson } from "../../../lib/api";
 import type { TaxonomyResponse } from "../../../components/EventSearchClient";
+import { formatSiteDate } from "../../../lib/localeDates";
 
 type SavedSearchItem = {
   id: string;
@@ -25,17 +26,7 @@ const KNOWN_EVENT_DATE_PRESETS = new Set([
 ]);
 
 function formatLastSent(iso: string, locale: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  try {
-    return new Intl.DateTimeFormat(locale || "en", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    }).format(date);
-  } catch {
-    return date.toLocaleDateString();
-  }
+  return formatSiteDate(iso, locale) || iso;
 }
 
 export default function SearchAlertsTab() {

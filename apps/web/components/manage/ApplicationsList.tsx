@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useKeycloakAuth } from "../auth/KeycloakAuthProvider";
 import { useI18n } from "../i18n/I18nProvider";
 import { authorizedGet, authorizedPatch } from "../../lib/manageApi";
+import { formatSiteDate } from "../../lib/localeDates";
 
 type ApplicationItem = {
   id: string;
@@ -47,7 +48,7 @@ If you believe this was in error or your circumstances have changed, please feel
 
 export function ApplicationsList() {
   const { getToken } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [apps, setApps] = useState<ApplicationItem[]>([]);
   const [statusFilter, setStatusFilter] = useState("pending");
   const [loading, setLoading] = useState(true);
@@ -159,7 +160,7 @@ export function ApplicationsList() {
                   Link: <a href={app.proof_url} target="_blank" rel="noopener noreferrer">{app.proof_url}</a>
                 </div>
               )}
-              <div className="meta">{t("manage.admin.applications.appliedDate", { date: new Date(app.created_at).toLocaleDateString() })}</div>
+              <div className="meta">{t("manage.admin.applications.appliedDate", { date: formatSiteDate(app.created_at, locale) })}</div>
               {app.status === "pending" && (
                 <div className="manage-event-card-actions" style={{ marginTop: 8 }}>
                   <button type="button" className="primary-btn" style={{ fontSize: "0.85rem" }} onClick={() => openDialog("approve", app)}>

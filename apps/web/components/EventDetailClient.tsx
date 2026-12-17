@@ -12,6 +12,7 @@ import { buildIcsContent, googleCalendarDates } from "@dr-events/shared";
 
 import { formatDateTimeRange } from "../lib/datetime";
 import { formatSeoDate } from "../lib/seoDate";
+import { LocalDate } from "./LocalDate";
 import { labelForLanguageCode, toDisplayNamesLocale} from "../lib/i18n/languageLabels";
 import { formatTimeZone } from "../lib/timeDisplay";
 import { useTimeDisplayPreference } from "../lib/useTimeDisplayPreference";
@@ -353,6 +354,7 @@ function downloadIcs(content: string, filename: string): void {
 
 const URL_REGEX = /https?:\/\/[^\s<>"']+[^\s<>"'.,!?)]/g;
 import { getRoleLabel, getFormatLabel } from "../lib/filterHelpers";
+import { formatSiteDate } from "../lib/localeDates";
 
 function linkifyHtml(html: string): string {
   return html.replace(/(<a[\s\S]*?<\/a>)|([^<]+)/g, (match, anchor, text) => {
@@ -839,7 +841,7 @@ export function EventDetailClient({
         whenEndIso,
         data.event.event_timezone,
         timeDisplayMode,
-        { dateOnly: data.event.dateOnly === true },
+        { dateOnly: data.event.dateOnly === true, locale },
       )
     : null;
   const whenLabel = whenFormatted?.primary ?? t("eventDetail.timeTbd");
@@ -857,12 +859,7 @@ export function EventDetailClient({
   const transparencySource = data.event.import_source ?? data.event.external_source ?? t("common.none");
   const canEdit = data.canEdit === true;
   const lastSyncedRaw = data.event.lastSyncedAt ?? data.event.updated_at;
-  const lastSyncedUtc = new Date(lastSyncedRaw).toLocaleDateString(locale, {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  const lastSyncedUtc = formatSiteDate(lastSyncedRaw, locale, { timeZone: "UTC" });
   const mapLat = data.defaultLocation?.lat ?? data.occurrences.upcoming[0]?.lat ?? null;
   const mapLng = data.defaultLocation?.lng ?? data.occurrences.upcoming[0]?.lng ?? null;
   const hasGeo = mapLat !== null && mapLng !== null;
@@ -1038,7 +1035,7 @@ export function EventDetailClient({
               || (data.defaultLocation?.country_code ? getCountryLabel(data.defaultLocation.country_code) : null);
           if (!dateLabel && !placeLabel && hosts.length === 0) return null;
           const parts: React.ReactNode[] = [];
-          if (dateLabel) parts.push(<span key="date">{dateLabel}</span>);
+          if (dateLabel) parts.push(<LocalDate key="date" text={dateLabel} />);
           if (placeLabel) parts.push(<span key="place">{placeLabel}</span>);
           if (hosts.length > 0) {
             parts.push(
@@ -1170,7 +1167,7 @@ export function EventDetailClient({
                 selected.ends_at_utc,
                 data.event.event_timezone,
                 timeDisplayMode,
-                { dateOnly: data.event.dateOnly === true },
+                { dateOnly: data.event.dateOnly === true, locale },
               ).primary
             : null;
           return (
@@ -1220,7 +1217,7 @@ export function EventDetailClient({
               </span>
             </span>
             <span className="event-detail-meta-value">
-              {whenLabel}
+              {whenFormatted ? <LocalDate text={whenLabel} /> : whenLabel}
               {(data.series?.siblingCount ?? 1) > 1 && (
                 <> · {recurrenceCadence
                   ? t(`eventDetail.recurrence.${recurrenceCadence}`)
@@ -1528,7 +1525,7 @@ export function EventDetailClient({
                   {visible.map((item, idx) => {
                     const formatted = formatDateTimeRange(
                       item.starts_at_utc, item.ends_at_utc, data.event.event_timezone, timeDisplayMode,
-                      { dateOnly: data.event.dateOnly === true },
+                      { dateOnly: data.event.dateOnly === true, locale },
                     );
                     const isHighlighted = item.id === highlightedOccurrenceId;
                     const isLastVisible = idx === visible.length - 1;
@@ -1552,7 +1549,7 @@ export function EventDetailClient({
                             className="meta event-detail-occurrence-date"
                             href={`/events/${item.event_slug}`}
                           >
-                            {formatted.primary}
+                            <LocalDate text={formatted.primary} />
                           </Link>
                         ) : (
                         <span
@@ -1568,7 +1565,7 @@ export function EventDetailClient({
                             }
                           }}
                         >
-                          {formatted.primary}
+                          <LocalDate text={formatted.primary} />
                         </span>
                         )}
                         <RowRsvpButton
@@ -1602,7 +1599,7 @@ export function EventDetailClient({
                 {data.occurrences.past.map((item) => {
                   const formatted = formatDateTimeRange(
                     item.starts_at_utc, item.ends_at_utc, data.event.event_timezone, timeDisplayMode,
-                      { dateOnly: data.event.dateOnly === true },
+                      { dateOnly: data.event.dateOnly === true, locale },
                   );
                   const isHighlighted = !!targetDate && item.starts_at_utc.slice(0, 10) === targetDate;
                   return (
@@ -1611,7 +1608,7 @@ export function EventDetailClient({
                       key={item.id}
                       aria-current={isHighlighted ? "date" : undefined}
                     >
-                      <span className="meta">{formatted.primary}</span>
+                      <span className="meta"><LocalDate text={formatted.primary} /></span>
                     </div>
                   );
                 })}

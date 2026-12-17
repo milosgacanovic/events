@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useKeycloakAuth } from "../auth/KeycloakAuthProvider";
 import { useI18n } from "../i18n/I18nProvider";
 import { authorizedGet } from "../../lib/manageApi";
+import { formatSiteDate } from "../../lib/localeDates";
 
 type RsvpRow = { id: string; user_name: string; user_id: string; created_at: string };
 type CommentRow = { id: string; user_name: string; body: string; status: string; created_at: string };
@@ -26,7 +27,7 @@ type HostEngagement = {
 
 export function EventEngagementSection({ eventId }: { eventId: string }) {
   const { getToken } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [data, setData] = useState<EventEngagement | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -68,7 +69,7 @@ export function EventEngagementSection({ eventId }: { eventId: string }) {
             {data.rsvps.map((r) => (
               <li key={r.id} className="meta" style={{ padding: "2px 0" }}>
                 <a href={`/manage/admin/users/${r.user_id}`}>{r.user_name}</a>
-                <span style={{ marginLeft: 8, opacity: 0.7 }}>{new Date(r.created_at).toLocaleDateString()}</span>
+                <span style={{ marginLeft: 8, opacity: 0.7 }}>{formatSiteDate(r.created_at, locale)}</span>
               </li>
             ))}
           </ul>
@@ -96,7 +97,7 @@ export function EventEngagementSection({ eventId }: { eventId: string }) {
                     <td>{c.user_name}</td>
                     <td style={{ maxWidth: 300, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.body}</td>
                     <td><span className={`tag tag--${c.status}`} style={{ fontSize: "0.7rem" }}>{c.status}</span></td>
-                    <td style={{ whiteSpace: "nowrap" }}>{new Date(c.created_at).toLocaleDateString()}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{formatSiteDate(c.created_at, locale)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -114,7 +115,7 @@ export function EventEngagementSection({ eventId }: { eventId: string }) {
 
 export function HostEngagementSection({ hostId }: { hostId: string }) {
   const { getToken } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [data, setData] = useState<HostEngagement | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -155,7 +156,7 @@ export function HostEngagementSection({ hostId }: { hostId: string }) {
             {data.followers.map((f) => (
               <li key={f.id} className="meta" style={{ padding: "2px 0" }}>
                 <a href={`/manage/admin/users/${f.user_id}`}>{f.user_name}</a>
-                <span style={{ marginLeft: 8, opacity: 0.7 }}>{new Date(f.created_at).toLocaleDateString()}</span>
+                <span style={{ marginLeft: 8, opacity: 0.7 }}>{formatSiteDate(f.created_at, locale)}</span>
               </li>
             ))}
           </ul>
@@ -184,7 +185,7 @@ function StatCard({ label, value, danger }: { label: string; value: number; dang
 }
 
 function ReportsSection({ reports }: { reports: ReportRow[] }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <details style={{ marginBottom: 12 }}>
       <summary className="meta" style={{ cursor: "pointer", fontWeight: 600, color: "var(--danger, #dc2626)" }}>
@@ -208,7 +209,7 @@ function ReportsSection({ reports }: { reports: ReportRow[] }) {
                 <td>{r.reason}</td>
                 <td style={{ maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.detail ?? "\u2014"}</td>
                 <td><span className={`tag tag--${r.status}`} style={{ fontSize: "0.7rem" }}>{r.status}</span></td>
-                <td style={{ whiteSpace: "nowrap" }}>{new Date(r.created_at).toLocaleDateString()}</td>
+                <td style={{ whiteSpace: "nowrap" }}>{formatSiteDate(r.created_at, locale)}</td>
               </tr>
             ))}
           </tbody>

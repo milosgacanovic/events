@@ -25,7 +25,7 @@ for (const viewerZone of VIEWER_ZONES) {
 
     test("one-day event: one date, no time, no zone label, in both modes", () => {
       for (const mode of ["event", "user"] as const) {
-        const out = formatDateTimeRange(ONE.start, ONE.end, ONE.tz, mode, { dateOnly: true });
+        const out = formatDateTimeRange(ONE.start, ONE.end, ONE.tz, mode, { dateOnly: true, locale: "en" });
         expect(out.primary).toBe("18 Dec 2026");
         expect(out.suffixLabel).toBeNull();
       }
@@ -33,24 +33,24 @@ for (const viewerZone of VIEWER_ZONES) {
 
     test("multi-day event: first to last day, in both modes", () => {
       for (const mode of ["event", "user"] as const) {
-        expect(formatDateTimeRange(MULTI.start, MULTI.end, MULTI.tz, mode, { dateOnly: true }).primary)
-          .toBe("17 Dec – 20 Dec 2026");
+        expect(formatDateTimeRange(MULTI.start, MULTI.end, MULTI.tz, mode, { dateOnly: true, locale: "en" }).primary)
+          .toBe("17–20 Dec 2026");
       }
     });
 
     test("map card (point formatter) shows the same dates", () => {
-      expect(formatPointDateTime(MULTI.start, MULTI.tz, "user", { dateOnly: true, endsAtIso: MULTI.end }).primary)
-        .toBe("17 Dec – 20 Dec 2026");
-      expect(formatPointDateTime(ONE.start, ONE.tz, "user", { dateOnly: true }).primary).toBe("18 Dec 2026");
+      expect(formatPointDateTime(MULTI.start, MULTI.tz, "user", { dateOnly: true, endsAtIso: MULTI.end, locale: "en" }).primary)
+        .toBe("17–20 Dec 2026");
+      expect(formatPointDateTime(ONE.start, ONE.tz, "user", { dateOnly: true, locale: "en" }).primary).toBe("18 Dec 2026");
     });
 
     test("year boundary", () => {
-      expect(formatDateTimeRange("2026-12-30T23:00:00.000Z", "2027-01-02T22:59:00.000Z", "Europe/Berlin", "user", { dateOnly: true }).primary)
-        .toBe("31 Dec 2026 – 02 Jan 2027");
+      expect(formatDateTimeRange("2026-12-30T23:00:00.000Z", "2027-01-02T22:59:00.000Z", "Europe/Berlin", "user", { dateOnly: true, locale: "en" }).primary)
+        .toBe("31 Dec 2026\u2009–\u20092 Jan 2027"); // ICU puts thin spaces around the dash
     });
 
     test("timed events are unchanged", () => {
-      const out = formatDateTimeRange("2026-12-18T18:00:00.000Z", "2026-12-18T20:00:00.000Z", "Europe/Berlin", "event");
+      const out = formatDateTimeRange("2026-12-18T18:00:00.000Z", "2026-12-18T20:00:00.000Z", "Europe/Berlin", "event", { locale: "en" });
       expect(out.primary).toBe("18 Dec 2026 · 19:00–21:00");
       expect(out.suffixLabel).toBe("event");
     });

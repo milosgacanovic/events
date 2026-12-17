@@ -35,6 +35,7 @@ import { useDisjunctiveFacets, FacetGroupSpec } from "../../../lib/useDisjunctiv
 import { getFormatLabel, formatCityLabel, toTitleCase } from "../../../lib/filterHelpers";
 import { getLocalizedRegionLabel, getLocalizedLanguageLabel } from "../../../lib/i18n/icuFallback";
 import { toDisplayNamesLocale } from "../../../lib/i18n/languageLabels";
+import { formatIsoDay } from "../../../lib/localeDates";
 
 type TaxonomyResponse = {
   uiLabels?: { categorySingular?: string };
@@ -453,8 +454,8 @@ export default function MyEventsPage() {
       chips.push({ key: `time:${timeFilter}`, label: t(`eventSearch.eventDateOption.${timeFilter}`), onRemove: () => { setFilters({ timeFilter: "", page: 1 }); } });
     }
     if (dateFrom || dateTo) {
-      const fromLabel = dateFrom ? new Date(`${dateFrom}T12:00:00Z`).toLocaleDateString(locale, { month: "short", day: "numeric" }) : "";
-      const toLabel = dateTo ? new Date(`${dateTo}T12:00:00Z`).toLocaleDateString(locale, { month: "short", day: "numeric" }) : "";
+      const fromLabel = dateFrom ? formatIsoDay(dateFrom, locale, { year: false }) : "";
+      const toLabel = dateTo ? formatIsoDay(dateTo, locale, { year: false }) : "";
       const label = dateFrom && dateTo ? `${fromLabel} – ${toLabel}` : dateFrom ? `${t("eventSearch.dateFrom")} ${fromLabel}` : `${t("eventSearch.dateTo")} ${toLabel}`;
       chips.push({ key: "dateRange", label, onRemove: () => { setFilters({ dateFrom: "", dateTo: "", page: 1 }); setDateRangeOpen(false); } });
     }

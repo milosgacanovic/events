@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useKeycloakAuth } from "../../../components/auth/KeycloakAuthProvider";
 import { useI18n } from "../../../components/i18n/I18nProvider";
 import { apiBase } from "../../../lib/api";
+import { formatSiteDate } from "../../../lib/localeDates";
 
 type RsvpItem = {
   id: string;
@@ -26,7 +27,7 @@ type RsvpItem = {
 
 export default function GoingTab() {
   const { getToken } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [items, setItems] = useState<RsvpItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -110,12 +111,11 @@ export default function GoingTab() {
           <div className="meta">
             {(() => {
               const d = item.rsvpOccurrenceStart ?? item.nextOccurrenceStart ?? item.singleStartAt;
-              return d ? new Date(d).toLocaleDateString(undefined, {
-                weekday: "short",
-                month: "short",
-                day: "numeric",
+              return d ? formatSiteDate(d, locale, {
+                weekday: true,
+                year: false,
                 // Date-only events: the event's own calendar day.
-                ...(item.dateOnly && item.eventTimezone ? { timeZone: item.eventTimezone } : {}),
+                timeZone: item.dateOnly && item.eventTimezone ? item.eventTimezone : null,
               }) : null;
             })()}
           </div>

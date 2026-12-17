@@ -11,6 +11,7 @@ import { useKeycloakAuth } from "../../../../components/auth/KeycloakAuthProvide
 import { useI18n } from "../../../../components/i18n/I18nProvider";
 import { ConfirmDialog } from "../../../../components/manage/ConfirmDialog";
 import { authorizedDelete, authorizedGet, authorizedPatch, authorizedPost } from "../../../../lib/manageApi";
+import { formatSiteDate } from "../../../../lib/localeDates";
 
 type UserItem = {
   id: string;
@@ -42,7 +43,7 @@ type LinkedEvent = { id: string; title: string; status: string };
 
 type SortKey = "created" | "name" | "email" | "hosts" | "events" | "last_login";
 
-function fmtRelative(iso: string | null, never: string): string {
+function fmtRelative(iso: string | null, never: string, locale: string): string {
   if (!iso) return never;
   const diff = Date.now() - new Date(iso).getTime();
   const mins = Math.floor(diff / 60000);
@@ -51,12 +52,12 @@ function fmtRelative(iso: string | null, never: string): string {
   if (hrs < 24) return `${hrs}h ago`;
   const days = Math.floor(hrs / 24);
   if (days < 30) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString();
+  return formatSiteDate(iso, locale);
 }
 
 export default function AdminUsersPage() {
   const { getToken } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -477,11 +478,11 @@ export default function AdminUsersPage() {
                       </div>
                     </td>
                     <td style={{ whiteSpace: "nowrap" }}>
-                      {new Date(user.created_at).toLocaleDateString()}
+                      {formatSiteDate(user.created_at, locale)}
                     </td>
                     <td style={{ whiteSpace: "nowrap" }}>
                       <span className={user.last_login_at ? undefined : "meta"}>
-                        {fmtRelative(user.last_login_at, neverLabel)}
+                        {fmtRelative(user.last_login_at, neverLabel, locale)}
                       </span>
                     </td>
                     <td>
@@ -555,19 +556,19 @@ export default function AdminUsersPage() {
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span className="meta">{t("manage.admin.users.joined")}</span>
-                <span>{new Date(infoUser.created_at).toLocaleDateString()}</span>
+                <span>{formatSiteDate(infoUser.created_at, locale)}</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span className="meta">{t("manage.admin.users.lastLogin")}</span>
                 <span className={infoUser.last_login_at ? undefined : "meta"}>
-                  {fmtRelative(infoUser.last_login_at, neverLabel)}
+                  {fmtRelative(infoUser.last_login_at, neverLabel, locale)}
                 </span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span className="meta">Status</span>
                 <span>
                   {infoUser.suspended_at
-                    ? <span style={{ color: "#dc2626" }}>Suspended {new Date(infoUser.suspended_at).toLocaleDateString()}</span>
+                    ? <span style={{ color: "#dc2626" }}>Suspended {formatSiteDate(infoUser.suspended_at, locale)}</span>
                     : <span style={{ color: "var(--success, #16a34a)" }}>Active</span>
                   }
                 </span>
@@ -747,7 +748,7 @@ export default function AdminUsersPage() {
                     <div style={{ fontWeight: 500, fontSize: "0.9rem" }}>{t("manage.admin.users.suspend")}</div>
                     <div className="meta" style={{ fontSize: "0.8rem" }}>
                       {editUser.suspended_at
-                        ? `Suspended since ${new Date(editUser.suspended_at).toLocaleDateString()}`
+                        ? `Suspended since ${formatSiteDate(editUser.suspended_at, locale)}`
                         : "Account is active"
                       }
                     </div>

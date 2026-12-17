@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useKeycloakAuth } from "../../../../../components/auth/KeycloakAuthProvider";
 import { useI18n } from "../../../../../components/i18n/I18nProvider";
 import { authorizedGet, authorizedPatch } from "../../../../../lib/manageApi";
+import { formatSiteDate } from "../../../../../lib/localeDates";
 
 type Overview = {
   totalAlerts: number;
@@ -32,7 +33,7 @@ type AlertsResponse = {
 
 export default function AdminNotificationsPage() {
   const { getToken } = useKeycloakAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [overview, setOverview] = useState<Overview | null>(null);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
@@ -153,7 +154,7 @@ export default function AdminNotificationsPage() {
                         {alert.unsubscribedAt ? t("manage.admin.notifications.statusPaused") : t("manage.admin.notifications.statusActive")}
                       </span>
                     </td>
-                    <td style={{ whiteSpace: "nowrap" }}>{new Date(alert.createdAt).toLocaleDateString()}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{formatSiteDate(alert.createdAt, locale)}</td>
                     <td className="text-right">
                       <div style={{ display: "flex", gap: 4, justifyContent: "flex-end" }}>
                         {alert.unsubscribedAt ? (
