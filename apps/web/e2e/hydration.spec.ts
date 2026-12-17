@@ -55,6 +55,11 @@ const VARIANTS: Variant[] = [
   { name: "dr_locale=th, browser en-GB", context: { timezoneId: "Asia/Bangkok", locale: "en-GB" }, localeCookie: "th" },
   { name: "dr_locale=ru, browser ja-JP", context: { timezoneId: "Europe/Moscow", locale: "ja-JP" }, localeCookie: "ru" },
   { name: "dr_locale=sr, browser en-US", context: { timezoneId: "Europe/Belgrade", locale: "en-US" }, localeCookie: "sr" },
+  // Chromium has no date data for these three; the site formats them from its
+  // own table (lib/fixedLocaleDates.ts) on both sides.
+  { name: "dr_locale=is, browser en-US", context: { timezoneId: "Atlantic/Reykjavik", locale: "en-US" }, localeCookie: "is" },
+  { name: "dr_locale=ka, browser en-US", context: { timezoneId: "Asia/Tbilisi", locale: "en-US" }, localeCookie: "ka" },
+  { name: "dr_locale=zu, browser en-US", context: { timezoneId: "Africa/Johannesburg", locale: "en-US" }, localeCookie: "zu" },
 ];
 
 /**
@@ -163,6 +168,10 @@ const SERVER_LOCALES: Array<{ locale: string; expect: RegExp; notEnglish: boolea
   { locale: "ja", expect: /\d{1,2}月\d{1,2}日/, notEnglish: true },
   { locale: "ar", expect: /(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)/, notEnglish: true },
   { locale: "th", expect: /(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)/, notEnglish: true },
+  { locale: "is", expect: /\d{1,2}\. (jan\.|feb\.|mar\.|apr\.|maí|jún\.|júl\.|ágú\.|sep\.|okt\.|nóv\.|des\.) 20\d\d/, notEnglish: true },
+  { locale: "ka", expect: /\d{1,2} (იან|თებ|მარ|აპრ|მაი|ივნ|ივლ|აგვ|სექ|ოქტ|ნოე|დეკ)\.? 20\d\d/, notEnglish: true },
+  // Zulu short months mostly match English ("Jan", "Nov"); December is "Dis".
+  { locale: "zu", expect: /(Jan|Feb|Mas|Eph|Mey|Jun|Jul|Aga|Sep|Okt|Nov|Dis) \d{1,2}, 20\d\d/, notEnglish: false },
 ];
 // English short months; for German only the ones spelled differently.
 const ENGLISH_MONTH = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/;
