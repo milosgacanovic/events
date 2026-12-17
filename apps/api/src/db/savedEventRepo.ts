@@ -94,9 +94,11 @@ export type SavedEventListItem = {
   event_slug: string;
   event_status: string;
   single_start_at: string | null;
+  single_end_at: string | null;
   event_timezone: string;
   date_only: boolean;
   next_occurrence_start: string | null;
+  next_occurrence_end: string | null;
   cover_image_path: string | null;
 };
 
@@ -115,28 +117,26 @@ export async function listSavedEvents(
        e.slug  AS event_slug,
        e.status AS event_status,
        e.single_start_at,
+       e.single_end_at,
        e.event_timezone,
        e.date_only,
-       (
-         SELECT eo.starts_at_utc
-         FROM event_occurrences eo
-         WHERE eo.event_id = e.id
-           AND eo.ends_at_utc >= now()
-           AND eo.status = 'active'
-         ORDER BY eo.starts_at_utc
-         LIMIT 1
-       ) AS next_occurrence_start,
+       nx.starts_at_utc AS next_occurrence_start,
+       nx.ends_at_utc AS next_occurrence_end,
        e.cover_image_path
      FROM saved_events se
      JOIN events e ON e.id = se.event_id
+     LEFT JOIN LATERAL (
+       -- Next occurrence that has not ended (an event in progress counts).
+       SELECT eo.starts_at_utc, eo.ends_at_utc
+       FROM event_occurrences eo
+       WHERE eo.event_id = e.id
+         AND eo.ends_at_utc >= now()
+         AND eo.status = 'published'
+       ORDER BY eo.starts_at_utc
+       LIMIT 1
+     ) nx ON true
      WHERE se.user_id = $1
-     ORDER BY COALESCE(
-       (SELECT eo2.starts_at_utc FROM event_occurrences eo2
-        WHERE eo2.event_id = e.id AND eo2.ends_at_utc >= now() AND eo2.status = 'active'
-        ORDER BY eo2.starts_at_utc LIMIT 1),
-       e.single_start_at,
-       se.created_at
-     ) ASC`,
+     ORDER BY COALESCE(nx.starts_at_utc, e.single_start_at, se.created_at) ASC`,
     [userId],
   );
   return result.rows;

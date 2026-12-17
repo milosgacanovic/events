@@ -16,8 +16,11 @@ type RsvpItem = {
   singleStartAt: string | null;
   eventTimezone?: string | null;
   dateOnly?: boolean;
+  singleEndAt?: string | null;
   nextOccurrenceStart: string | null;
+  nextOccurrenceEnd?: string | null;
   rsvpOccurrenceStart: string | null;
+  rsvpOccurrenceEnd?: string | null;
   coverImagePath: string | null;
 };
 
@@ -76,12 +79,19 @@ export default function GoingTab() {
   const now = Date.now();
   const effectiveDate = (r: RsvpItem) =>
     r.rsvpOccurrenceStart ?? r.nextOccurrenceStart ?? r.singleStartAt;
+  // Upcoming until the event ends (an event in progress is still upcoming).
+  const effectiveEnd = (r: RsvpItem) =>
+    r.rsvpOccurrenceStart
+      ? (r.rsvpOccurrenceEnd ?? r.rsvpOccurrenceStart)
+      : r.nextOccurrenceStart
+        ? (r.nextOccurrenceEnd ?? r.nextOccurrenceStart)
+        : (r.singleEndAt ?? r.singleStartAt);
   const upcoming = items.filter((r) => {
-    const d = effectiveDate(r);
+    const d = effectiveEnd(r);
     return !d || new Date(d).getTime() >= now;
   });
   const past = items.filter((r) => {
-    const d = effectiveDate(r);
+    const d = effectiveEnd(r);
     return d && new Date(d).getTime() < now;
   });
 

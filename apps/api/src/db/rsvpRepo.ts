@@ -119,10 +119,13 @@ export type RsvpListItem = {
   event_title: string;
   event_slug: string;
   single_start_at: string | null;
+  single_end_at: string | null;
   event_timezone: string;
   date_only: boolean;
   next_occurrence_start: string | null;
+  next_occurrence_end: string | null;
   rsvp_occurrence_start: string | null;
+  rsvp_occurrence_end: string | null;
   cover_image_path: string | null;
 };
 
@@ -139,34 +142,29 @@ export async function listUserRsvps(
        e.title AS event_title,
        e.slug  AS event_slug,
        e.single_start_at,
+       e.single_end_at,
        e.event_timezone,
        e.date_only,
-       (
-         SELECT eo.starts_at_utc
-         FROM event_occurrences eo
-         WHERE eo.event_id = e.id
-           AND eo.ends_at_utc >= now()
-           AND eo.status = 'active'
-         ORDER BY eo.starts_at_utc
-         LIMIT 1
-       ) AS next_occurrence_start,
-       (
-         SELECT eo.starts_at_utc
-         FROM event_occurrences eo
-         WHERE eo.id = r.occurrence_id
-       ) AS rsvp_occurrence_start,
+       nx.starts_at_utc AS next_occurrence_start,
+       nx.ends_at_utc AS next_occurrence_end,
+       ro.starts_at_utc AS rsvp_occurrence_start,
+       ro.ends_at_utc AS rsvp_occurrence_end,
        e.cover_image_path
      FROM event_rsvps r
      JOIN events e ON e.id = r.event_id
+     LEFT JOIN event_occurrences ro ON ro.id = r.occurrence_id
+     LEFT JOIN LATERAL (
+       -- Next occurrence that has not ended (an event in progress counts).
+       SELECT eo.starts_at_utc, eo.ends_at_utc
+       FROM event_occurrences eo
+       WHERE eo.event_id = e.id
+         AND eo.ends_at_utc >= now()
+         AND eo.status = 'published'
+       ORDER BY eo.starts_at_utc
+       LIMIT 1
+     ) nx ON true
      WHERE r.user_id = $1
-     ORDER BY COALESCE(
-       (SELECT eo3.starts_at_utc FROM event_occurrences eo3 WHERE eo3.id = r.occurrence_id),
-       (SELECT eo2.starts_at_utc FROM event_occurrences eo2
-        WHERE eo2.event_id = e.id AND eo2.ends_at_utc >= now() AND eo2.status = 'active'
-        ORDER BY eo2.starts_at_utc LIMIT 1),
-       e.single_start_at,
-       r.created_at
-     ) ASC`,
+     ORDER BY COALESCE(ro.starts_at_utc, nx.starts_at_utc, e.single_start_at, r.created_at) ASC`,
     [userId],
   );
   return result.rows;

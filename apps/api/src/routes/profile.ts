@@ -9,6 +9,7 @@ import {
   listUserAlerts,
   updateUserAlert,
 } from "../db/alertRepo";
+import { getProfileCounts } from "../db/profileCountsRepo";
 import { getUserProfileBySub, updateUserProfileBySub } from "../db/userRepo";
 import { recordActivity } from "../services/activityLogger";
 import { logValidation } from "../utils/validationError";
@@ -120,50 +121,7 @@ const profileRoutes: FastifyPluginAsync = async (app) => {
     const auth = request.auth;
     if (!auth?.sub) throw app.httpErrors.unauthorized("invalid_subject");
 
-    const result = await app.db.query<{
-      save_count: string;
-      rsvp_count: string;
-      follow_count: string;
-      comment_count: string;
-    }>(
-      `select
-        (
-          select count(*)::int
-          from saved_events s
-          where s.user_id = u.id
-            and exists (
-              select 1 from event_occurrences eo
-              where eo.event_id = s.event_id
-                and eo.ends_at_utc >= now()
-                and eo.status = 'active'
-            )
-        ) as save_count,
-        (
-          select count(*)::int
-          from event_rsvps r
-          where r.user_id = u.id
-            and exists (
-              select 1 from event_occurrences eo
-              where eo.ends_at_utc >= now()
-                and eo.status = 'active'
-                and (
-                  (r.occurrence_id is not null and eo.id = r.occurrence_id)
-                  or (r.occurrence_id is null and eo.event_id = r.event_id)
-                )
-            )
-        ) as rsvp_count,
-        (select count(*)::int from user_alerts where user_id = u.id and unsubscribed_at is null) as follow_count,
-        (select count(*)::int from comments where user_id = u.id) as comment_count
-       from users u where u.keycloak_sub = $1`,
-      [auth.sub],
-    );
-    const row = result.rows[0];
-    return {
-      saves: Number(row?.save_count ?? 0),
-      rsvps: Number(row?.rsvp_count ?? 0),
-      follows: Number(row?.follow_count ?? 0),
-      comments: Number(row?.comment_count ?? 0),
-    };
+    return getProfileCounts(app.db, auth.sub);
   });
 
   app.get("/profile/alerts", async (request) => {

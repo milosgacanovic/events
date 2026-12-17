@@ -18,7 +18,9 @@ type SavedEventItem = {
   singleStartAt: string | null;
   eventTimezone?: string | null;
   dateOnly?: boolean;
+  singleEndAt?: string | null;
   nextOccurrenceStart: string | null;
+  nextOccurrenceEnd?: string | null;
   coverImagePath: string | null;
 };
 
@@ -72,12 +74,17 @@ export default function SavedEventsTab() {
   }
 
   const now = Date.now();
+  // Upcoming until the event ends (an event in progress is still upcoming).
+  const endOf = (i: SavedEventItem) =>
+    i.nextOccurrenceStart
+      ? (i.nextOccurrenceEnd ?? i.nextOccurrenceStart)
+      : (i.singleEndAt ?? i.singleStartAt);
   const upcoming = items.filter((i) => {
-    const d = i.nextOccurrenceStart ?? i.singleStartAt;
+    const d = endOf(i);
     return !d || new Date(d).getTime() >= now;
   });
   const past = items.filter((i) => {
-    const d = i.nextOccurrenceStart ?? i.singleStartAt;
+    const d = endOf(i);
     return d && new Date(d).getTime() < now;
   });
 

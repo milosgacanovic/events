@@ -105,10 +105,13 @@ const rsvpRoutes: FastifyPluginAsync = async (app) => {
         eventTitle: row.event_title,
         eventSlug: row.event_slug,
         singleStartAt: row.single_start_at,
+        singleEndAt: row.single_end_at,
         eventTimezone: row.event_timezone,
         dateOnly: row.date_only === true,
         nextOccurrenceStart: row.next_occurrence_start,
+        nextOccurrenceEnd: row.next_occurrence_end,
         rsvpOccurrenceStart: row.rsvp_occurrence_start,
+        rsvpOccurrenceEnd: row.rsvp_occurrence_end,
         coverImagePath: row.cover_image_path,
       })),
     };
