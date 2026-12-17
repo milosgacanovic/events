@@ -382,6 +382,7 @@ export function EventDetailClient({
   serverTranslations,
   targetDate,
   thinSummary,
+  subtitleDate,
 }: {
   slug: string;
   /**
@@ -390,6 +391,8 @@ export function EventDetailClient({
    * Google reads is also visible on the page (SEO round 3, Task 5).
    */
   thinSummary?: string | null;
+  /** Subtitle date formatted by the server page (same text as the <title>). */
+  subtitleDate?: string | null;
   initialData?: EventDetail | null;
   initialTaxonomy?: TaxonomyResponse | null;
   serverTranslations?: EventServerTranslations;
@@ -1026,7 +1029,9 @@ export function EventDetailClient({
               : data.occurrences.past[0]
                 ? { start: data.occurrences.past[0].starts_at_utc, end: data.occurrences.past[0].ends_at_utc }
                 : null;
-          const dateLabel = own
+          const dateLabel = subtitleDate
+            ? subtitleDate
+            : own
             ? formatSeoDate(own.start, own.end, data.event.event_timezone || "UTC", locale, { weekday: true })
             : null;
           const placeLabel = data.event.attendance_mode === "online"

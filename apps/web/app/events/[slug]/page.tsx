@@ -206,6 +206,12 @@ type EventSeoContext = {
   description: string;
   /** Factual summary shown on the page when the description is thin, else null. */
   thinSummary: string | null;
+  /**
+   * Date under the H1, formatted once here and handed to the client, so the
+   * server HTML and the browser render the same text (the browser's date
+   * data can spell a weekday differently, e.g. Thai "อา." vs "อาทิตย์").
+   */
+  subtitleDate: string | null;
   jsonLdDescription: string;
   image: string;
 };
@@ -275,6 +281,7 @@ function buildEventSeoContext(
     socialTitle: title.replace(/ \| DanceResource$/, ""),
     description: buildEventMetaDescription(lead, text) || "DanceResource event details",
     thinSummary,
+    subtitleDate: dateWithWeekday || null,
     jsonLdDescription,
     image,
   };
@@ -400,7 +407,7 @@ async function EventDetailPageServer({ slug, targetDate }: { slug: string; targe
       {/* Own Suspense boundary: a future hydration mismatch inside the event
           client re-renders only this subtree, not the whole document. */}
       <Suspense fallback={null}>
-        <EventDetailClient slug={slug} initialData={detail} initialTaxonomy={taxonomy} serverTranslations={serverTranslations} targetDate={targetDate} thinSummary={seoCtx?.thinSummary ?? null} />
+        <EventDetailClient slug={slug} initialData={detail} initialTaxonomy={taxonomy} serverTranslations={serverTranslations} targetDate={targetDate} thinSummary={seoCtx?.thinSummary ?? null} subtitleDate={seoCtx?.subtitleDate ?? null} />
       </Suspense>
     </>
   );
