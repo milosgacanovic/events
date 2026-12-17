@@ -1,4 +1,5 @@
 import { toDisplayNamesLocale } from "./i18n/languageLabels";
+import { FIXED_DATE_LOCALES } from "./fixedLocaleDates";
 
 /**
  * One rule for every date on the site: dates follow the SITE language (the
@@ -62,14 +63,52 @@ function dayToDate(d: CalendarDay): Date {
   return new Date(Date.UTC(d.year, d.month - 1, d.day, 12));
 }
 
+/**
+ * Server (Node ICU) and browsers disagree on spacing in some languages: thin
+ * or narrow no-break spaces around range dashes and before "г." / "р.", and
+ * "~" with or without spaces in Korean. Normalised to plain forms, so the
+ * text is identical wherever it is rendered: ordinary spaces; a range dash
+ * between two numbers ("17–20", "17.–20.") has no spaces, any other range
+ * dash has one on each side (so "2026 – 2 Jan" keeps its spaces).
+ */
+function normalizeSpacing(text: string): string {
+  return text
+    .replace(/[\u2009\u202f\u00a0]/g, " ")
+    .replace(/\s*[–~～]\s*/g, (_m, offset: number, whole: string) => {
+      const before = whole.slice(0, offset).trimEnd();
+      const after = whole.slice(offset + _m.length).slice(0, 1);
+      // "17–20", "17.–20." (a day number, optionally with its period)
+      return /(^|\D)\d{1,2}\.?$/.test(before) && /\d/.test(after) ? "–" : " – ";
+    })
+    .replace(/ {2,}/g, " ")
+    .trim();
+}
+
 function tidy(text: string, siteLocale: string, style: DayStyle): string {
   // en-GB puts a comma after the weekday ("Thu, 17 Dec 2026"); the site's
   // middle-dot separators already delimit, so drop it for English only.
-  return style.weekday && siteLocale === "en" ? text.replace(/^(\p{L}+),\s/u, "$1 ") : text;
+  const t = normalizeSpacing(text);
+  return style.weekday && siteLocale === "en" ? t.replace(/^(\p{L}+),\s/u, "$1 ") : t;
+}
+
+/** Languages the browser has no date data for: formatted from our own table. */
+function formatFixed(day: CalendarDay, siteLocale: string, style: DayStyle): string | null {
+  const table = FIXED_DATE_LOCALES[siteLocale];
+  if (!table) return null;
+  const key = `${style.weekday ? "w" : ""}${style.year === false ? "ny" : "y"}` as keyof typeof table;
+  const st = table[key];
+  const weekday = new Date(Date.UTC(day.year, day.month - 1, day.day, 12)).getUTCDay();
+  return st.template
+    .replace("{day}", String(day.day))
+    .replace("{month}", st.months[day.month - 1])
+    .replace("{year}", String(day.year))
+    .replace("{weekday}", st.weekdays?.[weekday] ?? "");
 }
 
 /** "17 Dec 2026", "17. Dez. 2026", "2026年12月17日" for a calendar day. */
 export function formatCalendarDay(day: CalendarDay, siteLocale: string, style: DayStyle = {}): string {
+  const fixed = formatFixed(day, siteLocale, style);
+  if (fixed !== null) return fixed;
   return tidy(dateFormatter(siteLocale, dayOptions(style)).format(dayToDate(day)), siteLocale, style);
 }
 
@@ -105,6 +144,10 @@ export function formatCalendarDayRange(
   style: DayStyle = {},
 ): string {
   if (sameDay(first, last)) return formatCalendarDay(first, siteLocale, style);
+  if (FIXED_DATE_LOCALES[siteLocale]) {
+    const firstText = formatCalendarDay(first, siteLocale, { ...style, year: first.year !== last.year });
+    return `${firstText} – ${formatCalendarDay(last, siteLocale, style)}`;
+  }
   const fmt = dateFormatter(siteLocale, dayOptions(style));
   const a = dayToDate(first);
   const b = dayToDate(last);

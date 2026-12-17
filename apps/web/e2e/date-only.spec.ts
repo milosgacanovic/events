@@ -46,7 +46,7 @@ for (const viewerZone of VIEWER_ZONES) {
 
     test("year boundary", () => {
       expect(formatDateTimeRange("2026-12-30T23:00:00.000Z", "2027-01-02T22:59:00.000Z", "Europe/Berlin", "user", { dateOnly: true, locale: "en" }).primary)
-        .toBe("31 Dec 2026\u2009–\u20092 Jan 2027"); // ICU puts thin spaces around the dash
+        .toBe("31 Dec 2026 – 2 Jan 2027");
     });
 
     test("timed events are unchanged", () => {

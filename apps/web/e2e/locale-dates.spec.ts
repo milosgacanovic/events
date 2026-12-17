@@ -163,3 +163,33 @@ test.describe("site-language dates", () => {
     expect(formatIsoDay("2026-12-17", "de", { year: false })).toBe("17. Dez.");
   });
 });
+
+// Server (Node ICU 78) vs browser (Chromium ICU 77) comparison, 2026-12-17:
+// differences a visitor could see are fixed here, so both render the same.
+test.describe("same text on server and in the browser", () => {
+  test("Icelandic, Georgian, Zulu: own table (Chromium has no date data for them)", () => {
+    const day = { year: 2026, month: 12, day: 17 };
+    expect(formatCalendarDayRange(day, day, "is")).toBe("17. des. 2026");
+    expect(formatSiteDate("2026-12-17T12:00:00Z", "is", { timeZone: "UTC", weekday: true })).toBe("fim., 17. des. 2026");
+    expect(formatSiteDate("2026-12-17T12:00:00Z", "ka", { timeZone: "UTC" })).toBe("17 დეკ. 2026");
+    expect(formatSiteDate("2026-12-17T12:00:00Z", "zu", { timeZone: "UTC", year: false })).toBe("Dis 17");
+    expect(formatCalendarDayRange(day, { year: 2026, month: 12, day: 20 }, "is")).toBe("17. des. – 20. des. 2026");
+    expect(formatCalendarDayRange({ year: 2026, month: 12, day: 30 }, { year: 2027, month: 1, day: 2 }, "zu"))
+      .toBe("Dis 30, 2026 – Jan 2, 2027");
+  });
+
+  test("plain spaces: no thin / narrow no-break spaces, no spacing variants around range dashes", () => {
+    const r = (a: [number, number, number], b: [number, number, number], l: string) =>
+      formatCalendarDayRange({ year: a[0], month: a[1], day: a[2] }, { year: b[0], month: b[1], day: b[2] }, l);
+    expect(r([2026, 12, 17], [2026, 12, 20], "en")).toBe("17–20 Dec 2026");
+    expect(r([2026, 11, 29], [2026, 12, 2], "en")).toBe("29 Nov – 2 Dec 2026");
+    expect(r([2026, 12, 30], [2027, 1, 2], "en")).toBe("30 Dec 2026 – 2 Jan 2027");
+    expect(r([2026, 12, 17], [2026, 12, 20], "de")).toBe("17.–20. Dez. 2026");
+    expect(r([2026, 11, 29], [2026, 12, 2], "de")).toBe("29. Nov. – 2. Dez. 2026");
+    expect(r([2026, 12, 17], [2026, 12, 20], "ru")).toBe("17–20 дек. 2026 г.");
+    expect(r([2026, 12, 17], [2026, 12, 20], "ko")).toBe("2026년 12월 17일 – 20일");
+    for (const l of SITE_LOCALES) {
+      for (const text of Object.values(render(l))) expect(text, l).not.toMatch(/[\u2009\u202f\u00a0]/);
+    }
+  });
+});
