@@ -9,7 +9,7 @@ import { recordActivity } from "../services/activityLogger";
 import { runAlertsDry } from "../db/alertRepo";
 import { getSetting, updateSetting } from "../db/settingsRepo";
 import { syncSeriesForEvent } from "../services/eventLifecycleService";
-import { OCCURRENCES_INDEX, SERIES_INDEX } from "../services/meiliService";
+import { acquireReindexLock, rebuildIndexesWithSwap, releaseReindexLock } from "../services/meiliReindex";
 import {
   createEventFormat,
   createOrganizerRole,
@@ -46,12 +46,10 @@ import { logValidation } from "../utils/validationError";
 // each other through the shadow-build → swap flow. Observed on 2026-05-11:
 // two clicks ~18s apart left the live event_series with primaryKey=null and
 // zero filterable attributes; every subsequent document add failed and the
-// listing fell back to the SQL path returning 15k undeduplicated rows. The
-// guard is per-process; it doesn't protect against the host's
-// `node dist/scripts/reindexMeili.js` running at the same time as the admin
-// endpoint, but in practice those don't overlap (cron at 03:30 UTC, admin
-// triggered ad-hoc), and the `ensureIndexExistsWithPrimaryKey` self-heal in
-// meiliService is the belt to this suspenders.
+// listing fell back to the SQL path returning 15k undeduplicated rows.
+// The importer calls this endpoint after every run (every 2 h), which can
+// overlap the 03:30 nightly script, so the rebuild also takes a Postgres
+// advisory lock shared with scripts/reindexMeili.ts (services/meiliReindex.ts).
 let reindexInFlight = false;
 
 const createPracticeSchema = z.object({
@@ -529,76 +527,24 @@ const adminRoutes: FastifyPluginAsync = async (app) => {
       reply.code(409);
       return { error: "reindex_already_running", message: "A reindex is already in progress; try again once it finishes." };
     }
+    // Cross-process guard: the nightly script takes the same advisory lock.
+    const lock = await acquireReindexLock(app.db, false);
+    if (!lock) {
+      reply.code(409);
+      return { error: "reindex_already_running", message: "A reindex is already in progress; try again once it finishes." };
+    }
     reindexInFlight = true;
-    // Fire-and-forget — returns immediately; reindex runs in background.
-    //
-    // Strategy: build into shadow indexes, then atomically swap. Search
-    // queries hit the fully populated live index right up to the swap, and
-    // the fully populated new index immediately after — no partial-state
-    // window like the old delete-then-readd approach.
-    const OCC_SHADOW = `${OCCURRENCES_INDEX}_shadow`;
-    const SERIES_SHADOW_UID = `${SERIES_INDEX}_shadow`;
-    const client = app.meiliService.client;
-
-    const deleteIndexIfExists = async (uid: string) => {
-      try {
-        const task = await client.deleteIndex(uid);
-        await client.waitForTask(task.taskUid, { timeOutMs: 60000 });
-      } catch {
-        // index didn't exist — nothing to do
-      }
-    };
-
+    // Fire-and-forget: returns immediately; the rebuild (shadow indexes, then
+    // an atomic swap) runs in the background. See services/meiliReindex.ts.
     setImmediate(async () => {
-      const BATCH = 500;
       try {
-        // Clean up any leftover shadow indexes from an interrupted run.
-        await deleteIndexIfExists(OCC_SHADOW);
-        await deleteIndexIfExists(SERIES_SHADOW_UID);
-
-        // Occurrence shadow.
-        await app.meiliService.applyOccurrenceIndexSettings(OCC_SHADOW);
-        const occShadow = client.index(OCC_SHADOW);
-        const occDocs = await app.meiliService.fetchOccurrenceDocs(app.db);
-        let lastOccTask: number | null = null;
-        for (let i = 0; i < occDocs.length; i += BATCH) {
-          const task = await occShadow.addDocuments(occDocs.slice(i, i + BATCH));
-          lastOccTask = task.taskUid;
-        }
-        if (lastOccTask !== null) {
-          await client.waitForTask(lastOccTask, { timeOutMs: 600000 });
-        }
-
-        // Series shadow.
-        await app.meiliService.applySeriesIndexSettings(SERIES_SHADOW_UID);
-        const seriesShadow = client.index(SERIES_SHADOW_UID);
-        let seriesOffset = 0;
-        let lastSeriesTask: number | null = null;
-        while (true) {
-          const batch = await app.meiliService.fetchSeriesDocs(app.db, BATCH, seriesOffset);
-          if (batch.length === 0) break;
-          const task = await seriesShadow.addDocuments(batch);
-          lastSeriesTask = task.taskUid;
-          seriesOffset += BATCH;
-        }
-        if (lastSeriesTask !== null) {
-          await client.waitForTask(lastSeriesTask, { timeOutMs: 600000 });
-        }
-
-        // Atomic swap (single task — both flip together or neither does).
-        const swapTask = await client.swapIndexes([
-          { indexes: [OCCURRENCES_INDEX, OCC_SHADOW] },
-          { indexes: [SERIES_INDEX, SERIES_SHADOW_UID] },
-        ]);
-        await client.waitForTask(swapTask.taskUid, { timeOutMs: 60000 });
-
-        // Drop the now-stale-named shadow indexes.
-        await deleteIndexIfExists(OCC_SHADOW);
-        await deleteIndexIfExists(SERIES_SHADOW_UID);
+        const result = await rebuildIndexesWithSwap(app.db, app.meiliService);
+        request.log.info(result, "admin.events.reindex.done");
       } catch (err) {
         request.log.error({ err }, "admin.events.reindex.failed");
       } finally {
         reindexInFlight = false;
+        await releaseReindexLock(lock).catch((err) => request.log.error({ err }, "admin.events.reindex.unlock_failed"));
       }
     });
     return { ok: true, message: "Reindex started in background" };
