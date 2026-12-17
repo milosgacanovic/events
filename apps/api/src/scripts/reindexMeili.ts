@@ -21,13 +21,16 @@ const BATCH_SIZE = 500;
  * After the swap the shadow UIDs hold the now-stale old data — delete them
  * to reclaim disk.
  */
+/** Swap wait: prod swaps take 60–90 s; 10 min leaves room without hiding a stuck task. */
+const SWAP_WAIT_MS = 10 * 60_000;
+const DELETE_WAIT_MS = 5 * 60_000;
 const OCCURRENCES_SHADOW = `${OCCURRENCES_INDEX}_shadow`;
 const SERIES_SHADOW = `${SERIES_INDEX}_shadow`;
 
 async function deleteIndexIfExists(client: MeiliSearch, uid: string): Promise<void> {
   try {
     const task = await client.deleteIndex(uid);
-    await client.waitForTask(task.taskUid, { timeOutMs: 60000 });
+    await client.waitForTask(task.taskUid, { timeOutMs: DELETE_WAIT_MS });
   } catch {
     // index didn't exist — nothing to do
   }
@@ -108,7 +111,18 @@ async function main() {
       { indexes: [OCCURRENCES_INDEX, OCCURRENCES_SHADOW] },
       { indexes: [SERIES_INDEX, SERIES_SHADOW] },
     ]);
-    await client.waitForTask(swapTask.taskUid, { timeOutMs: 60000 });
+    // Swaps take 60–90 s on prod (the old 60 s wait logged successful swaps as
+    // timeouts and skipped the cleanup). Wait up to SWAP_WAIT_MS and fail loudly
+    // if the task itself failed.
+    const swapStarted = Date.now();
+    const swapResult = await client.waitForTask(swapTask.taskUid, { timeOutMs: SWAP_WAIT_MS, intervalMs: 1000 });
+    if (swapResult.status !== "succeeded") {
+      throw new Error(
+        `Index swap task ${swapTask.taskUid} ${swapResult.status}: ${JSON.stringify(swapResult.error ?? null)}`,
+      );
+    }
+    // eslint-disable-next-line no-console
+    console.log(`Swap succeeded in ${Math.round((Date.now() - swapStarted) / 1000)}s (task ${swapTask.taskUid}).`);
 
     // --- Cleanup -----------------------------------------------------------
     // Shadow UIDs now hold the old data — drop them.
