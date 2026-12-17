@@ -1,4 +1,4 @@
-import { test, expect, type BrowserContextOptions } from "@playwright/test";
+import { test, expect, firefox, type Browser, type BrowserContextOptions } from "@playwright/test";
 
 /**
  * Hydration regression test (handoff fix-hydration-and-404, 2026-11-11).
@@ -31,6 +31,13 @@ type Variant = {
   storedUserTime?: boolean;
   /** dr_locale cookie, as set by the locale switcher. */
   localeCookie?: string;
+  /**
+   * Run in Firefox: Playwright's Chromium ships no locale data for Icelandic,
+   * Georgian and Zulu, so numbers and language/country names it formats come
+   * out in English there (a test-browser artifact; desktop Chrome and Firefox
+   * have the data).
+   */
+  firefox?: boolean;
 };
 
 const VARIANTS: Variant[] = [
@@ -55,11 +62,11 @@ const VARIANTS: Variant[] = [
   { name: "dr_locale=th, browser en-GB", context: { timezoneId: "Asia/Bangkok", locale: "en-GB" }, localeCookie: "th" },
   { name: "dr_locale=ru, browser ja-JP", context: { timezoneId: "Europe/Moscow", locale: "ja-JP" }, localeCookie: "ru" },
   { name: "dr_locale=sr, browser en-US", context: { timezoneId: "Europe/Belgrade", locale: "en-US" }, localeCookie: "sr" },
-  // Chromium has no date data for these three; the site formats them from its
-  // own table (lib/fixedLocaleDates.ts) on both sides.
-  { name: "dr_locale=is, browser en-US", context: { timezoneId: "Atlantic/Reykjavik", locale: "en-US" }, localeCookie: "is" },
-  { name: "dr_locale=ka, browser en-US", context: { timezoneId: "Asia/Tbilisi", locale: "en-US" }, localeCookie: "ka" },
-  { name: "dr_locale=zu, browser en-US", context: { timezoneId: "Africa/Johannesburg", locale: "en-US" }, localeCookie: "zu" },
+  // Chromium has no locale data for these three (see Variant.firefox); dates come
+  // from the site's own table (lib/fixedLocaleDates.ts) on both sides.
+  { name: "dr_locale=is, browser en-US", context: { timezoneId: "Atlantic/Reykjavik", locale: "en-US" }, localeCookie: "is", firefox: true },
+  { name: "dr_locale=ka, browser en-US", context: { timezoneId: "Asia/Tbilisi", locale: "en-US" }, localeCookie: "ka", firefox: true },
+  { name: "dr_locale=zu, browser en-US", context: { timezoneId: "Africa/Johannesburg", locale: "en-US" }, localeCookie: "zu", firefox: true },
 ];
 
 /**
@@ -78,7 +85,8 @@ for (const variant of VARIANTS) {
       .map((m) => new URL(m[1]).pathname);
     expect(eventPaths.length, "sitemap-events-1.xml returned no event URLs").toBeGreaterThan(0);
 
-    const context = await browser.newContext(variant.context);
+    const ownBrowser: Browser | null = variant.firefox ? await firefox.launch() : null;
+    const context = await (ownBrowser ?? browser).newContext(variant.context);
     if (variant.storedUserTime) {
       await context.addInitScript(() => {
         try {
@@ -110,6 +118,7 @@ for (const variant of VARIANTS) {
     }
 
     await context.close();
+    await ownBrowser?.close();
     expect(failures, failures.join("\n")).toEqual([]);
   });
 }
