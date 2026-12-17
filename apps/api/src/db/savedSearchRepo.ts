@@ -171,8 +171,10 @@ export type NewMatchRow = {
   event_slug: string;
   event_title: string;
   event_timezone: string | null;
+  date_only: boolean;
   published_at: Date;
   starts_at_utc: Date;
+  ends_at_utc: Date;
   occ_city: string | null;
   occ_country_code: string | null;
 };
@@ -202,15 +204,17 @@ export async function findNewMatchingEvents(
         e.slug            AS event_slug,
         e.title           AS event_title,
         e.event_timezone,
+        e.date_only,
         e.published_at,
         next_occ.starts_at_utc,
+        next_occ.ends_at_utc,
         next_occ.city          AS occ_city,
         next_occ.country_code  AS occ_country_code
       FROM events e
       LEFT JOIN saved_search_sends sss
         ON sss.search_id = $1::uuid AND sss.event_id = e.id
       LEFT JOIN LATERAL (
-        SELECT eo.starts_at_utc, eo.city, eo.country_code
+        SELECT eo.starts_at_utc, eo.ends_at_utc, eo.city, eo.country_code
         FROM event_occurrences eo
         WHERE eo.event_id = e.id
           AND eo.status = 'published'

@@ -235,7 +235,9 @@ export type PendingNotificationRow = {
   event_title: string;
   // pg driver returns timestamptz as Date.
   starts_at_utc: Date;
+  ends_at_utc: Date;
   event_timezone: string | null;
+  date_only: boolean;
   occ_city: string | null;
   occ_country_code: string | null;
 };
@@ -259,7 +261,9 @@ export async function listPendingNotifications(pool: Pool): Promise<PendingNotif
         e.slug as event_slug,
         e.title as event_title,
         eo.starts_at_utc,
+        eo.ends_at_utc,
         e.event_timezone,
+        e.date_only,
         eo.city as occ_city,
         eo.country_code as occ_country_code
       from user_alerts ua

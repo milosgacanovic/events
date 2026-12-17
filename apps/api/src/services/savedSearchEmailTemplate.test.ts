@@ -7,7 +7,9 @@ const baseEvent = {
   eventSlug: "ecstatic-dance-berlin",
   eventTitle: "Ecstatic Dance Berlin",
   startsAtUtc: "2026-05-15T18:00:00.000Z",
+  endsAtUtc: "2026-05-15T20:00:00.000Z",
   eventTimezone: "Europe/Berlin",
+  dateOnly: false,
   city: "Berlin",
   countryCode: "de",
 };

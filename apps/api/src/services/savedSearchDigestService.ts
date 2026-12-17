@@ -97,7 +97,9 @@ export async function processSavedSearch(
     eventSlug: r.event_slug,
     eventTitle: r.event_title,
     startsAtUtc: r.starts_at_utc,
+    endsAtUtc: r.ends_at_utc,
     eventTimezone: r.event_timezone,
+    dateOnly: r.date_only === true,
     city: r.occ_city,
     countryCode: r.occ_country_code,
   }));

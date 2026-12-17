@@ -1,6 +1,6 @@
-import { DateTime } from "luxon";
 
 import { config } from "../config";
+import { formatEmailEventDate } from "./emailEventDate";
 
 /**
  * One row per event occurrence included in a digest email. `startsAtUtc` is a
@@ -13,7 +13,11 @@ export type AlertDigestOccurrence = {
   eventTitle: string;
   // pg driver returns `timestamptz` as Date, but allow ISO strings too for tests.
   startsAtUtc: string | Date;
+  /** End of this occurrence; with dateOnly it gives the last calendar day. */
+  endsAtUtc: string | Date | null;
   eventTimezone: string | null;
+  /** Date-only event: the e-mail shows its days, no time. */
+  dateOnly: boolean;
   city: string | null;
   countryCode: string | null;
 };
@@ -35,26 +39,6 @@ function escapeHtml(value: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-function formatOccurrenceDate(occ: AlertDigestOccurrence): string {
-  const zone = occ.eventTimezone ?? "utc";
-  const dt =
-    occ.startsAtUtc instanceof Date
-      ? DateTime.fromJSDate(occ.startsAtUtc, { zone: "utc" }).setZone(zone)
-      : DateTime.fromISO(occ.startsAtUtc, { zone: "utc" }).setZone(zone);
-  if (!dt.isValid) {
-    return occ.startsAtUtc instanceof Date ? occ.startsAtUtc.toISOString() : occ.startsAtUtc;
-  }
-  return dt.toLocaleString({
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZoneName: "short",
-  });
 }
 
 function formatLocation(occ: AlertDigestOccurrence): string {
@@ -85,7 +69,7 @@ export function renderAlertDigestEmail(input: AlertDigestInput): { subject: stri
     .map((occ) => {
       const url = `${config.PUBLIC_BASE_URL}/events/${encodeURIComponent(occ.eventSlug)}`;
       const title = escapeHtml(occ.eventTitle);
-      const when = escapeHtml(formatOccurrenceDate(occ));
+      const when = escapeHtml(formatEmailEventDate(occ));
       const location = escapeHtml(formatLocation(occ));
       const locationLine = location
         ? `<div style="color:#4b5563;font-size:13px;margin-top:2px;">${location}</div>`

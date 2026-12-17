@@ -1,6 +1,6 @@
-import { DateTime } from "luxon";
 
 import { config } from "../config";
+import { formatEmailEventDate } from "./emailEventDate";
 
 export type SavedSearchDigestEvent = {
   eventId: string;
@@ -8,7 +8,11 @@ export type SavedSearchDigestEvent = {
   eventTitle: string;
   // pg driver returns timestamptz as Date, but allow ISO strings for tests.
   startsAtUtc: string | Date;
+  /** End of this occurrence; with dateOnly it gives the last calendar day. */
+  endsAtUtc: string | Date | null;
   eventTimezone: string | null;
+  /** Date-only event: the e-mail shows its days, no time. */
+  dateOnly: boolean;
   city: string | null;
   countryCode: string | null;
 };
@@ -32,26 +36,6 @@ function escapeHtml(value: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-function formatEventDate(ev: SavedSearchDigestEvent): string {
-  const zone = ev.eventTimezone ?? "utc";
-  const dt =
-    ev.startsAtUtc instanceof Date
-      ? DateTime.fromJSDate(ev.startsAtUtc, { zone: "utc" }).setZone(zone)
-      : DateTime.fromISO(ev.startsAtUtc, { zone: "utc" }).setZone(zone);
-  if (!dt.isValid) {
-    return ev.startsAtUtc instanceof Date ? ev.startsAtUtc.toISOString() : ev.startsAtUtc;
-  }
-  return dt.toLocaleString({
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZoneName: "short",
-  });
 }
 
 function formatLocation(ev: SavedSearchDigestEvent): string {
@@ -95,7 +79,7 @@ export function renderSavedSearchDigestEmail(
     .map((ev) => {
       const url = `${config.PUBLIC_BASE_URL}/events/${encodeURIComponent(ev.eventSlug)}`;
       const title = escapeHtml(ev.eventTitle);
-      const when = escapeHtml(formatEventDate(ev));
+      const when = escapeHtml(formatEmailEventDate(ev));
       const location = escapeHtml(formatLocation(ev));
       const locationLine = location
         ? `<div style="color:#4b5563;font-size:13px;margin-top:2px;">${location}</div>`
