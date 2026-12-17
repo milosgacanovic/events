@@ -10,6 +10,7 @@ import { runAlertsDry } from "../db/alertRepo";
 import { getSetting, updateSetting } from "../db/settingsRepo";
 import { syncSeriesForEvent } from "../services/eventLifecycleService";
 import { acquireReindexLock, rebuildIndexesWithSwap, releaseReindexLock } from "../services/meiliReindex";
+import { createReindexQueue } from "../services/reindexQueue";
 import {
   createEventFormat,
   createOrganizerRole,
@@ -42,15 +43,12 @@ import { resolveUserId } from "../middleware/ownership";
 import { fetchManagedEventMapPoints, fetchManagedOrganizerMapPoints } from "../db/manageRepo";
 import { logValidation } from "../utils/validationError";
 
-// Module-level mutex so two concurrent /admin/events/reindex calls don't race
-// each other through the shadow-build → swap flow. Observed on 2026-05-11:
-// two clicks ~18s apart left the live event_series with primaryKey=null and
-// zero filterable attributes; every subsequent document add failed and the
-// listing fell back to the SQL path returning 15k undeduplicated rows.
-// The importer calls this endpoint after every run (every 2 h), which can
-// overlap the 03:30 nightly script, so the rebuild also takes a Postgres
-// advisory lock shared with scripts/reindexMeili.ts (services/meiliReindex.ts).
-let reindexInFlight = false;
+// Rebuild requests (POST /admin/events/reindex, called by the importer after
+// every run) go through services/reindexQueue.ts: never dropped, coalesced
+// into at most one follow-up rebuild. Overlapping rebuilds once (2026-05-11)
+// left event_series without a primary key, so every rebuild, here or in the
+// nightly scripts/reindexMeili.ts, holds a Postgres advisory lock
+// (services/meiliReindex.ts).
 
 const createPracticeSchema = z.object({
   parentId: z.string().uuid().nullable().optional(),
@@ -521,33 +519,34 @@ const adminRoutes: FastifyPluginAsync = async (app) => {
     reply.code(204);
   });
 
+  // One queue per API process; rebuilds across processes (the nightly
+  // script, the other blue/green color) are serialized by the advisory lock.
+  const reindexQueue = createReindexQueue({
+    acquireLock: async () => {
+      const conn = await acquireReindexLock(app.db, true);
+      if (!conn) throw new Error("reindex lock not acquired");
+      return () => releaseReindexLock(conn);
+    },
+    rebuild: async () => {
+      const result = await rebuildIndexesWithSwap(app.db, app.meiliService, (m) => app.log.info(`reindex: ${m}`));
+      app.log.info(result, "admin.events.reindex.done");
+    },
+    onError: (err) => app.log.error({ err }, "admin.events.reindex.failed"),
+  });
+
   app.post("/admin/events/reindex", async (request, reply) => {
     await app.requireAdmin(request);
-    if (reindexInFlight) {
-      reply.code(409);
-      return { error: "reindex_already_running", message: "A reindex is already in progress; try again once it finishes." };
-    }
-    // Cross-process guard: the nightly script takes the same advisory lock.
-    const lock = await acquireReindexLock(app.db, false);
-    if (!lock) {
-      reply.code(409);
-      return { error: "reindex_already_running", message: "A reindex is already in progress; try again once it finishes." };
-    }
-    reindexInFlight = true;
-    // Fire-and-forget: returns immediately; the rebuild (shadow indexes, then
-    // an atomic swap) runs in the background. See services/meiliReindex.ts.
-    setImmediate(async () => {
-      try {
-        const result = await rebuildIndexesWithSwap(app.db, app.meiliService);
-        request.log.info(result, "admin.events.reindex.done");
-      } catch (err) {
-        request.log.error({ err }, "admin.events.reindex.failed");
-      } finally {
-        reindexInFlight = false;
-        await releaseReindexLock(lock).catch((err) => request.log.error({ err }, "admin.events.reindex.unlock_failed"));
-      }
-    });
-    return { ok: true, message: "Reindex started in background" };
+    // Never dropped: starts now, or runs (again) as soon as the current
+    // rebuild finishes, so the index ends up reflecting the latest publish.
+    const status = reindexQueue.request();
+    reply.code(202);
+    return {
+      ok: true,
+      status,
+      message: status === "started"
+        ? "Reindex started in background"
+        : "A reindex is running; this request is queued and will be covered by the next rebuild",
+    };
   });
 
   app.get("/admin/alerts/run-dry", async (request) => {
