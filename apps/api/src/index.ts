@@ -39,7 +39,7 @@ import { KeycloakAdminService } from "./services/keycloakAdminService";
 import { MeilisearchService } from "./services/meiliService";
 import { findOrCreateUserBySub } from "./db/userRepo";
 import { loggerConfig } from "./utils/logger";
-import { safeErrorBody } from "./utils/errorResponse";
+import { clientConstraintError, safeErrorBody } from "./utils/errorResponse";
 
 async function buildServer() {
   const app = Fastify({
@@ -187,6 +187,13 @@ async function buildServer() {
     }
     if (err.message === "invalid_token" || err.message === "invalid_subject" || err.message === "invalid_audience") {
       reply.code(401).send({ error: err.message });
+      return;
+    }
+
+    const constraintError = clientConstraintError(error);
+    if (constraintError) {
+      request.log.warn({ constraint: (error as { constraint?: string }).constraint }, "Rejected by database constraint");
+      reply.code(400).send(constraintError);
       return;
     }
 

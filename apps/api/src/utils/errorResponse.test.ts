@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { safeErrorBody } from "./errorResponse";
+import { clientConstraintError, safeErrorBody } from "./errorResponse";
 
 describe("safeErrorBody", () => {
   it("masks 5xx messages so internal/DB detail never reaches the client", () => {
@@ -21,5 +21,25 @@ describe("safeErrorBody", () => {
 
   it("falls back to internal_error when a sub-500 message is empty", () => {
     expect(safeErrorBody(400, "")).toEqual({ error: "internal_error" });
+  });
+});
+
+describe("clientConstraintError", () => {
+  it("turns externalId without isImported (check_external_import_consistency) into a clear 400 body", () => {
+    const pgError = Object.assign(new Error('new row for relation "events" violates check constraint "check_external_import_consistency"'), {
+      code: "23514",
+      constraint: "check_external_import_consistency",
+    });
+    expect(clientConstraintError(pgError)).toEqual({
+      error: "external_id_requires_is_imported",
+      message: "externalId can only be set on an imported event: send isImported: true together with externalId.",
+    });
+  });
+
+  it("leaves other errors to the normal handler", () => {
+    expect(clientConstraintError(Object.assign(new Error("x"), { code: "23514", constraint: "some_other_check" }))).toBeNull();
+    expect(clientConstraintError(Object.assign(new Error("x"), { code: "23505", constraint: "check_external_import_consistency" }))).toBeNull();
+    expect(clientConstraintError(new Error("boom"))).toBeNull();
+    expect(clientConstraintError(null)).toBeNull();
   });
 });
