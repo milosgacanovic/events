@@ -2,6 +2,8 @@ services:
   postgres:
     image: postgis/postgis:16-3.4
     container_name: dr_events_postgres
+    # Come back after a crash or host reboot (was "no": a crash left it down).
+    restart: unless-stopped
     environment:
       POSTGRES_DB: dr_events
       POSTGRES_USER: dr_events
@@ -19,6 +21,9 @@ services:
   meilisearch:
     image: getmeili/meilisearch:v1.12
     container_name: dr_events_meili
+    # Come back after a crash/OOM kill or host reboot (was "no": search fell back
+    # to SQL and map clusters failed until started by hand).
+    restart: unless-stopped
     # Memory caps prevent the indexer's default ⅔-of-host-RAM grab from
     # paging the box into swap during reindex bursts (host OOMed 2026-05-11,
     # killed a Claude Code session). Index on disk grew to 1.3G; the prior
