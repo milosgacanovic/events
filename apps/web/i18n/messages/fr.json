@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Aucune date à venir pour le moment.",
   "seriesHub.moreInCity": "Plus d’événements à {city}",
   "seriesHub.seeUpcoming": "Voir les dates à venir",
-  "organizerDetail.seriesHubs": "Cours réguliers"
+  "organizerDetail.seriesHubs": "Cours réguliers",
+  "manage.form.slug.edit": "Modifier le lien",
+  "manage.form.slug.cancel": "Annuler",
+  "manage.form.slug.autoHint": "Suit le titre jusqu'à la première publication de l'événement.",
+  "manage.form.slug.frozenHint": "Fixe depuis la publication de l'événement.",
+  "manage.form.slug.manualHint": "Défini à la main : ne suit plus le titre.",
+  "manage.form.slug.redirectHint": "Défini à la main. L'ancien lien redirigera vers le nouveau.",
+  "manage.form.slug.taken": "Ce lien est déjà utilisé par un autre événement.",
+  "manage.form.slug.invalid": "Utilisez 3 à 90 lettres minuscules (a–z), chiffres et tirets simples.",
+  "manage.form.slug.reserved": "Ce mot est réservé. Veuillez choisir un autre lien.",
+  "manage.form.slug.forbidden": "Seul le propriétaire de l'événement ou un administrateur peut modifier son lien."
 }

@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Δεν υπάρχουν επερχόμενες ημερομηνίες αυτή τη στιγμή.",
   "seriesHub.moreInCity": "Περισσότερες εκδηλώσεις στην πόλη {city}",
   "seriesHub.seeUpcoming": "Δείτε τις επερχόμενες ημερομηνίες",
-  "organizerDetail.seriesHubs": "Τακτικά μαθήματα"
+  "organizerDetail.seriesHubs": "Τακτικά μαθήματα",
+  "manage.form.slug.edit": "Επεξεργασία συνδέσμου",
+  "manage.form.slug.cancel": "Ακύρωση",
+  "manage.form.slug.autoHint": "Ακολουθεί τον τίτλο μέχρι την πρώτη δημοσίευση της εκδήλωσης.",
+  "manage.form.slug.frozenHint": "Σταθερός από τη δημοσίευση της εκδήλωσης.",
+  "manage.form.slug.manualHint": "Ορίστηκε χειροκίνητα: δεν ακολουθεί πλέον τον τίτλο.",
+  "manage.form.slug.redirectHint": "Ορίστηκε χειροκίνητα. Ο παλιός σύνδεσμος θα ανακατευθύνει στον νέο.",
+  "manage.form.slug.taken": "Αυτός ο σύνδεσμος χρησιμοποιείται ήδη από άλλη εκδήλωση.",
+  "manage.form.slug.invalid": "Χρησιμοποιήστε 3–90 πεζά λατινικά γράμματα, ψηφία και μονές παύλες.",
+  "manage.form.slug.reserved": "Αυτή η λέξη είναι δεσμευμένη. Επιλέξτε άλλον σύνδεσμο.",
+  "manage.form.slug.forbidden": "Μόνο ο κάτοχος της εκδήλωσης ή διαχειριστής μπορεί να αλλάξει τον σύνδεσμο."
 }

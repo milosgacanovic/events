@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Obecnie brak nadchodzących terminów.",
   "seriesHub.moreInCity": "Więcej wydarzeń: {city}",
   "seriesHub.seeUpcoming": "Zobacz nadchodzące terminy",
-  "organizerDetail.seriesHubs": "Regularne zajęcia"
+  "organizerDetail.seriesHubs": "Regularne zajęcia",
+  "manage.form.slug.edit": "Edytuj link",
+  "manage.form.slug.cancel": "Anuluj",
+  "manage.form.slug.autoHint": "Zmienia się wraz z tytułem do pierwszej publikacji wydarzenia.",
+  "manage.form.slug.frozenHint": "Stały od publikacji wydarzenia.",
+  "manage.form.slug.manualHint": "Ustawiony ręcznie: nie zmienia się już z tytułem.",
+  "manage.form.slug.redirectHint": "Ustawiony ręcznie. Stary link przekieruje na nowy.",
+  "manage.form.slug.taken": "Ten link jest już używany przez inne wydarzenie.",
+  "manage.form.slug.invalid": "Użyj 3–90 małych liter (a–z), cyfr i pojedynczych myślników.",
+  "manage.form.slug.reserved": "To słowo jest zarezerwowane. Wybierz inny link.",
+  "manage.form.slug.forbidden": "Link może zmienić tylko właściciel wydarzenia lub administrator."
 }

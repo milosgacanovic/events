@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Momentálne žiadne nadchádzajúce termíny.",
   "seriesHub.moreInCity": "Ďalšie podujatia: {city}",
   "seriesHub.seeUpcoming": "Zobraziť nadchádzajúce termíny",
-  "organizerDetail.seriesHubs": "Pravidelné lekcie"
+  "organizerDetail.seriesHubs": "Pravidelné lekcie",
+  "manage.form.slug.edit": "Upraviť odkaz",
+  "manage.form.slug.cancel": "Zrušiť",
+  "manage.form.slug.autoHint": "Odvodzuje sa od názvu, kým akcia nebude prvýkrát zverejnená.",
+  "manage.form.slug.frozenHint": "Od zverejnenia akcie sa nemení.",
+  "manage.form.slug.manualHint": "Nastavené ručne: už sa neodvodzuje od názvu.",
+  "manage.form.slug.redirectHint": "Nastavené ručne. Starý odkaz bude presmerovaný na nový.",
+  "manage.form.slug.taken": "Tento odkaz už používa iná akcia.",
+  "manage.form.slug.invalid": "Použite 3–90 malých písmen bez diakritiky, číslic a jednoduchých pomlčiek.",
+  "manage.form.slug.reserved": "Toto slovo je vyhradené. Zvoľte iný odkaz.",
+  "manage.form.slug.forbidden": "Odkaz akcie môže zmeniť len jej vlastník alebo administrátor."
 }

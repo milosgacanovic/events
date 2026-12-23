@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Hiện chưa có ngày sắp tới.",
   "seriesHub.moreInCity": "Thêm sự kiện tại {city}",
   "seriesHub.seeUpcoming": "Xem các ngày sắp tới",
-  "organizerDetail.seriesHubs": "Lớp học định kỳ"
+  "organizerDetail.seriesHubs": "Lớp học định kỳ",
+  "manage.form.slug.edit": "Sửa liên kết",
+  "manage.form.slug.cancel": "Hủy",
+  "manage.form.slug.autoHint": "Thay đổi theo tiêu đề cho đến khi sự kiện được đăng lần đầu.",
+  "manage.form.slug.frozenHint": "Cố định từ khi sự kiện được đăng.",
+  "manage.form.slug.manualHint": "Đặt thủ công: không còn thay đổi theo tiêu đề.",
+  "manage.form.slug.redirectHint": "Đặt thủ công. Liên kết cũ sẽ chuyển hướng sang liên kết mới.",
+  "manage.form.slug.taken": "Liên kết này đã được sự kiện khác sử dụng.",
+  "manage.form.slug.invalid": "Dùng 3–90 chữ thường (a–z), chữ số và dấu gạch nối đơn.",
+  "manage.form.slug.reserved": "Từ này đã được dành riêng. Vui lòng chọn liên kết khác.",
+  "manage.form.slug.forbidden": "Chỉ chủ sở hữu sự kiện hoặc quản trị viên mới đổi được liên kết."
 }

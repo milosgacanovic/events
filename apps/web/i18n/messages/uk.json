@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Наразі немає найближчих дат.",
   "seriesHub.moreInCity": "Інші події: {city}",
   "seriesHub.seeUpcoming": "Переглянути найближчі дати",
-  "organizerDetail.seriesHubs": "Регулярні заняття"
+  "organizerDetail.seriesHubs": "Регулярні заняття",
+  "manage.form.slug.edit": "Змінити посилання",
+  "manage.form.slug.cancel": "Скасувати",
+  "manage.form.slug.autoHint": "Змінюється за назвою, доки подію вперше не опубліковано.",
+  "manage.form.slug.frozenHint": "Не змінюється з моменту публікації події.",
+  "manage.form.slug.manualHint": "Задано вручну: більше не змінюється за назвою.",
+  "manage.form.slug.redirectHint": "Задано вручну. Старе посилання переспрямовуватиме на нове.",
+  "manage.form.slug.taken": "Це посилання вже використовує інша подія.",
+  "manage.form.slug.invalid": "Використовуйте 3–90 малих латинських літер, цифр і одинарних дефісів.",
+  "manage.form.slug.reserved": "Це слово зарезервоване. Виберіть інше посилання.",
+  "manage.form.slug.forbidden": "Змінити посилання може лише власник події або адміністратор."
 }

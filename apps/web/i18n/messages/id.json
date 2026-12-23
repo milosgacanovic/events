@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Saat ini tidak ada tanggal mendatang.",
   "seriesHub.moreInCity": "Acara lain di {city}",
   "seriesHub.seeUpcoming": "Lihat tanggal mendatang",
-  "organizerDetail.seriesHubs": "Kelas rutin"
+  "organizerDetail.seriesHubs": "Kelas rutin",
+  "manage.form.slug.edit": "Ubah tautan",
+  "manage.form.slug.cancel": "Batal",
+  "manage.form.slug.autoHint": "Mengikuti judul sampai acara diterbitkan pertama kali.",
+  "manage.form.slug.frozenHint": "Tetap sejak acara diterbitkan.",
+  "manage.form.slug.manualHint": "Diatur manual: tidak lagi mengikuti judul.",
+  "manage.form.slug.redirectHint": "Diatur manual. Tautan lama akan dialihkan ke yang baru.",
+  "manage.form.slug.taken": "Tautan ini sudah dipakai acara lain.",
+  "manage.form.slug.invalid": "Gunakan 3–90 huruf kecil (a–z), angka, dan tanda hubung tunggal.",
+  "manage.form.slug.reserved": "Kata ini sudah dicadangkan. Silakan pilih tautan lain.",
+  "manage.form.slug.forbidden": "Hanya pemilik acara atau admin yang dapat mengubah tautannya."
 }

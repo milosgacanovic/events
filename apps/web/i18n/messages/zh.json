@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "目前没有即将到来的日期。",
   "seriesHub.moreInCity": "{city}的更多活动",
   "seriesHub.seeUpcoming": "查看即将到来的日期",
-  "organizerDetail.seriesHubs": "常规课程"
+  "organizerDetail.seriesHubs": "常规课程",
+  "manage.form.slug.edit": "编辑链接",
+  "manage.form.slug.cancel": "取消",
+  "manage.form.slug.autoHint": "在活动首次发布前随标题变化。",
+  "manage.form.slug.frozenHint": "活动发布后保持不变。",
+  "manage.form.slug.manualHint": "已手动设置：不再随标题变化。",
+  "manage.form.slug.redirectHint": "已手动设置。旧链接将跳转到新链接。",
+  "manage.form.slug.taken": "此链接已被其他活动使用。",
+  "manage.form.slug.invalid": "请使用 3–90 个小写字母（a–z）、数字和单个连字符。",
+  "manage.form.slug.reserved": "该词为保留词，请选择其他链接。",
+  "manage.form.slug.forbidden": "只有活动所有者或管理员可以更改链接。"
 }

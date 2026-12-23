@@ -29,6 +29,14 @@ const AdminLocationPreviewMap = dynamic(
   { ssr: false },
 );
 
+type SlugPreview = {
+  slug: string | null;
+  mode: "auto" | "manual" | "frozen";
+  canEdit: boolean;
+  everPublished: boolean;
+  error?: "invalid" | "reserved" | "taken";
+};
+
 type TaxonomyResponse = {
   uiLabels: { categorySingular?: string; categoryPlural?: string };
   practices: {
@@ -133,8 +141,55 @@ export function EventForm({
 
   const savedStatusRef = useRef<string>(initialState?.status ?? "draft");
   const savedFormRef = useRef<string>(JSON.stringify(initialState ?? newEventFormState()));
-  const isDirty = JSON.stringify(form) !== savedFormRef.current || coverFile !== null;
+  // Link (slug): `slugDraft` is the hand-typed slug while the field is open
+  // (null = closed). `slugPreview` is what the server says the event's link
+  // will be — the same computation as the save, never a client-side guess.
+  const [slugDraft, setSlugDraft] = useState<string | null>(null);
+  const [slugDraftBase, setSlugDraftBase] = useState("");
+  const [slugPreview, setSlugPreview] = useState<SlugPreview | null>(null);
+  // Only a slug actually typed counts as hand-set: opening the field and
+  // saving without a change keeps the automatic link.
+  const slugDraftChanged = slugDraft !== null && slugDraft.trim() !== slugDraftBase;
+  const isDirty = JSON.stringify(form) !== savedFormRef.current || coverFile !== null || slugDraftChanged;
 
+
+  const firstOrganizerId = useMemo(
+    () => [...form.organizerRoles].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))[0]?.organizerId ?? null,
+    [form.organizerRoles],
+  );
+  useEffect(() => {
+    const body: Record<string, unknown> = {
+      title: form.title,
+      attendanceMode: form.attendanceMode,
+      locationId: form.locationId ?? null,
+      scheduleKind: form.scheduleKind,
+      eventTimezone: form.eventTimezone || "UTC",
+      organizerIds: firstOrganizerId ? [firstOrganizerId] : [],
+    };
+    if (mode === "edit" && form.id) {
+      body.eventId = form.id;
+      body.locationLat = form.locationLat ?? null;
+      body.locationLng = form.locationLng ?? null;
+      body.locationCity = form.locationCity || null;
+    }
+    if (form.scheduleKind === "single") {
+      body.singleStartAt = form.singleStartAt ? datetimeLocalToIso(form.singleStartAt, form.eventTimezone || "UTC") : null;
+    } else {
+      body.rruleDtstartLocal = form.rruleDtstartLocal || null;
+    }
+    if (slugDraftChanged && slugDraft !== null) body.slug = slugDraft.trim();
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      authorizedPost<SlugPreview>(getToken, "/events/slug-preview", body)
+        .then((result) => { if (!cancelled) setSlugPreview(result); })
+        .catch(() => { /* preview is advisory; the save reports real errors */ });
+    }, 400);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [
+    getToken, mode, form.id, form.title, form.attendanceMode, form.locationId, form.locationLat, form.locationLng,
+    form.locationCity, form.scheduleKind, form.singleStartAt, form.rruleDtstartLocal, form.eventTimezone,
+    firstOrganizerId, slugDraft, slugDraftChanged,
+  ]);
 
   function saveMessage(newStatus: string): string {
     const prev = savedStatusRef.current;
@@ -306,6 +361,9 @@ export function EventForm({
   function validateForm(): Record<string, string> {
     const errors: Record<string, string> = {};
     if (!form.title.trim()) errors.title = t("manage.form.required");
+    if (slugDraftChanged && slugPreview?.mode === "manual" && slugPreview.slug === slugDraft.trim() && slugPreview.error) {
+      errors.slug = slugErrorText(slugPreview.error);
+    }
     if (!form.practiceCategoryId) errors.practiceCategoryId = t("manage.form.required");
     // Form times are wall clock in the event's timezone; compare as instants.
     const eventZone = form.eventTimezone || "UTC";
@@ -336,6 +394,22 @@ export function EventForm({
     return errors;
   }
 
+  function slugErrorText(error: string): string {
+    if (error === "taken" || error === "slug_taken") return t("manage.form.slug.taken");
+    if (error === "reserved" || error === "slug_reserved") return t("manage.form.slug.reserved");
+    if (error === "slug_edit_forbidden") return t("manage.form.slug.forbidden");
+    return t("manage.form.slug.invalid");
+  }
+
+  /** Shows a slug error from a save next to the link field. True when it was one. */
+  function showSlugSaveError(err: unknown): boolean {
+    const message = err instanceof Error ? err.message : "";
+    if (!["slug_taken", "slug_invalid", "slug_reserved", "slug_edit_forbidden"].includes(message)) return false;
+    setFieldErrors((p) => ({ ...p, slug: slugErrorText(message) }));
+    requestAnimationFrame(() => document.getElementById("field-slug")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    return true;
+  }
+
   function buildEventPayload(f: EventFormState, m: "create" | "edit", cover: File | null, detached: boolean): Record<string, unknown> {
     const tags = csvToArray(f.tags);
     const languages = csvToArray(f.languages);
@@ -363,6 +437,7 @@ export function EventForm({
       locationLabel: f.locationLabel || null,
     };
     if (m === "edit") payload.status = f.status;
+    if (slugDraftChanged && slugDraft !== null) payload.slug = slugDraft.trim();
     if (detached && !f.detachedFromImport) payload.detachedFromImport = true;
     if (duplicate && m === "create") {
       // The server decides series and venue for a copy; import linkage never travels.
@@ -451,16 +526,21 @@ export function EventForm({
         }
       }
 
-      savedFormRef.current = JSON.stringify(form);
+      const savedForm = { ...form, slug: resultSlug || form.slug };
+      savedFormRef.current = JSON.stringify(savedForm);
       if (mode === "create") {
         router.replace(`/manage/events/${resultId}?saved=draft`);
       } else {
+        setForm(savedForm);
+        setSlugDraft(null);
         setCoverFile(null);
         setStatus(saveMessage(form.status));
         onStatusChange?.(form.status);
       }
     } catch (err) {
-      if (err instanceof Error && err.message === "publish_requires_host") {
+      if (showSlugSaveError(err)) {
+        setStatus("");
+      } else if (err instanceof Error && err.message === "publish_requires_host") {
         setStatus("");
         setPublishHostDialog(true);
       } else {
@@ -526,7 +606,9 @@ export function EventForm({
       setStatus(t("manage.form.savedAndPublished"));
       router.push(`/events/${resultSlug}`);
     } catch (err) {
-      if (err instanceof Error && err.message === "publish_requires_host") {
+      if (showSlugSaveError(err)) {
+        setStatus("");
+      } else if (err instanceof Error && err.message === "publish_requires_host") {
         setPublishHostDialog(true);
       } else {
         setStatus(t("manage.form.errorPrefix", { message: err instanceof Error ? err.message : t("manage.form.unknownError") }));
@@ -608,25 +690,67 @@ export function EventForm({
           {fieldErrors.title && <span className="field-error">{fieldErrors.title}</span>}
         </div>
 
-        {/* Slug */}
-        {mode === "create" ? (
-          <div>
-            <label>{t("manage.form.urlSlug")}</label>
-            <input
-              value=""
-              readOnly
-              disabled
-              placeholder={t("manage.form.slugAutoGenerated")}
-            />
-          </div>
-        ) : (
-          form.slug && (
-            <div>
-              <label>{t("manage.form.urlSlug")}</label>
-              <input value={form.slug} readOnly disabled style={{ color: "var(--muted)" }} />
+        {/* Link (slug): computed by the server; owner or admin can set it by hand. */}
+        <div id="field-slug" className="slug-field">
+          <label htmlFor="event-slug-input">{t("manage.form.urlSlug")}</label>
+          {slugDraft === null ? (
+            <div className="slug-field-row">
+              <code className="slug-field-value">/events/{slugPreview?.slug ?? (form.slug || "…")}</code>
+              {slugPreview?.canEdit && (
+                <button
+                  type="button"
+                  className="secondary-btn slug-field-btn"
+                  onClick={() => {
+                    const current = slugPreview.slug ?? form.slug ?? "";
+                    setSlugDraftBase(current);
+                    setSlugDraft(current);
+                  }}
+                >
+                  {t("manage.form.slug.edit")}
+                </button>
+              )}
             </div>
-          )
-        )}
+          ) : (
+            <div className="slug-field-row">
+              <span className="slug-field-prefix">/events/</span>
+              <input
+                id="event-slug-input"
+                value={slugDraft}
+                autoFocus
+                spellCheck={false}
+                autoCapitalize="none"
+                maxLength={90}
+                onChange={(e) => {
+                  setSlugDraft(e.target.value);
+                  if (fieldErrors.slug) setFieldErrors((p) => ({ ...p, slug: "" }));
+                }}
+                className={fieldErrors.slug ? "field-invalid" : undefined}
+              />
+              <button
+                type="button"
+                className="secondary-btn slug-field-btn"
+                onClick={() => { setSlugDraft(null); setFieldErrors((p) => ({ ...p, slug: "" })); }}
+              >
+                {t("manage.form.slug.cancel")}
+              </button>
+            </div>
+          )}
+          {fieldErrors.slug ? (
+            <span className="field-error">{fieldErrors.slug}</span>
+          ) : slugDraftChanged && slugPreview?.mode === "manual" && slugPreview.slug === slugDraft.trim() && slugPreview.error ? (
+            <span className="field-error">{slugErrorText(slugPreview.error)}</span>
+          ) : (
+            <span className="field-hint">
+              {slugDraftChanged
+                ? (slugPreview?.everPublished ? t("manage.form.slug.redirectHint") : t("manage.form.slug.manualHint"))
+                : slugPreview?.mode === "frozen"
+                  ? t("manage.form.slug.frozenHint")
+                  : slugPreview?.mode === "manual"
+                    ? t("manage.form.slug.manualHint")
+                    : t("manage.form.slug.autoHint")}
+            </span>
+          )}
+        </div>
 
         <div>
           <label>{t("manage.eventForm.attendanceMode")}</label>

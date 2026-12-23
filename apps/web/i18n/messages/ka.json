@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "ამჟამად მომავალი თარიღები არ არის.",
   "seriesHub.moreInCity": "მეტი ღონისძიება: {city}",
   "seriesHub.seeUpcoming": "მომავალი თარიღების ნახვა",
-  "organizerDetail.seriesHubs": "რეგულარული გაკვეთილები"
+  "organizerDetail.seriesHubs": "რეგულარული გაკვეთილები",
+  "manage.form.slug.edit": "ბმულის რედაქტირება",
+  "manage.form.slug.cancel": "გაუქმება",
+  "manage.form.slug.autoHint": "მიჰყვება სათაურს, სანამ ღონისძიება პირველად გამოქვეყნდება.",
+  "manage.form.slug.frozenHint": "უცვლელია ღონისძიების გამოქვეყნების შემდეგ.",
+  "manage.form.slug.manualHint": "ხელით დაყენებული: აღარ მიჰყვება სათაურს.",
+  "manage.form.slug.redirectHint": "ხელით დაყენებული. ძველი ბმული გადამისამართდება ახალზე.",
+  "manage.form.slug.taken": "ეს ბმული უკვე გამოიყენება სხვა ღონისძიებისთვის.",
+  "manage.form.slug.invalid": "გამოიყენეთ 3–90 პატარა ლათინური ასო, ციფრი და ერთეული დეფისი.",
+  "manage.form.slug.reserved": "ეს სიტყვა დაცულია. აირჩიეთ სხვა ბმული.",
+  "manage.form.slug.forbidden": "ბმულის შეცვლა მხოლოდ ღონისძიების მფლობელს ან ადმინისტრატორს შეუძლია."
 }

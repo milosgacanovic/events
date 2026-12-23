@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "현재 예정된 일정이 없습니다.",
   "seriesHub.moreInCity": "{city}의 다른 이벤트",
   "seriesHub.seeUpcoming": "예정 일정 보기",
-  "organizerDetail.seriesHubs": "정기 수업"
+  "organizerDetail.seriesHubs": "정기 수업",
+  "manage.form.slug.edit": "링크 편집",
+  "manage.form.slug.cancel": "취소",
+  "manage.form.slug.autoHint": "이벤트가 처음 게시될 때까지 제목을 따라갑니다.",
+  "manage.form.slug.frozenHint": "이벤트가 게시된 이후 고정되어 있습니다.",
+  "manage.form.slug.manualHint": "직접 설정됨: 더 이상 제목을 따라가지 않습니다.",
+  "manage.form.slug.redirectHint": "직접 설정됨. 이전 링크는 새 링크로 이동됩니다.",
+  "manage.form.slug.taken": "이 링크는 이미 다른 이벤트에서 사용 중입니다.",
+  "manage.form.slug.invalid": "영문 소문자, 숫자, 단일 하이픈으로 3–90자를 사용하세요.",
+  "manage.form.slug.reserved": "예약된 단어입니다. 다른 링크를 선택하세요.",
+  "manage.form.slug.forbidden": "이벤트 소유자나 관리자만 링크를 변경할 수 있습니다."
 }

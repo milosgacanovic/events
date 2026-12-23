@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Trenutno ni prihajajočih terminov.",
   "seriesHub.moreInCity": "Več dogodkov: {city}",
   "seriesHub.seeUpcoming": "Oglejte si prihajajoče termine",
-  "organizerDetail.seriesHubs": "Redne ure"
+  "organizerDetail.seriesHubs": "Redne ure",
+  "manage.form.slug.edit": "Uredi povezavo",
+  "manage.form.slug.cancel": "Prekliči",
+  "manage.form.slug.autoHint": "Sledi naslovu, dokler dogodek ni prvič objavljen.",
+  "manage.form.slug.frozenHint": "Nespremenljiva od objave dogodka.",
+  "manage.form.slug.manualHint": "Nastavljeno ročno: ne sledi več naslovu.",
+  "manage.form.slug.redirectHint": "Nastavljeno ročno. Stara povezava bo preusmerila na novo.",
+  "manage.form.slug.taken": "To povezavo že uporablja drug dogodek.",
+  "manage.form.slug.invalid": "Uporabite 3–90 malih črk (a–z), številk in enojnih vezajev.",
+  "manage.form.slug.reserved": "Ta beseda je rezervirana. Izberite drugo povezavo.",
+  "manage.form.slug.forbidden": "Povezavo lahko spremeni le lastnik dogodka ali skrbnik."
 }

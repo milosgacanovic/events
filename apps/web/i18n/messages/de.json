@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Derzeit keine kommenden Termine.",
   "seriesHub.moreInCity": "Weitere Veranstaltungen in {city}",
   "seriesHub.seeUpcoming": "Kommende Termine ansehen",
-  "organizerDetail.seriesHubs": "Regelmäßige Kurse"
+  "organizerDetail.seriesHubs": "Regelmäßige Kurse",
+  "manage.form.slug.edit": "Link bearbeiten",
+  "manage.form.slug.cancel": "Abbrechen",
+  "manage.form.slug.autoHint": "Folgt dem Titel, bis die Veranstaltung zum ersten Mal veröffentlicht wird.",
+  "manage.form.slug.frozenHint": "Seit der Veröffentlichung unverändert.",
+  "manage.form.slug.manualHint": "Von Hand gesetzt: folgt nicht mehr dem Titel.",
+  "manage.form.slug.redirectHint": "Von Hand gesetzt. Der alte Link leitet auf den neuen weiter.",
+  "manage.form.slug.taken": "Dieser Link wird bereits von einer anderen Veranstaltung verwendet.",
+  "manage.form.slug.invalid": "Verwende 3–90 Kleinbuchstaben (a–z), Ziffern und einzelne Bindestriche.",
+  "manage.form.slug.reserved": "Dieses Wort ist reserviert. Bitte wähle einen anderen Link.",
+  "manage.form.slug.forbidden": "Nur die Person, der die Veranstaltung gehört, oder ein Admin kann den Link ändern."
 }

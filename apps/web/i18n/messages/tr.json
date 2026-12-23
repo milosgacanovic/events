@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Şu anda yaklaşan tarih yok.",
   "seriesHub.moreInCity": "{city} için diğer etkinlikler",
   "seriesHub.seeUpcoming": "Yaklaşan tarihleri gör",
-  "organizerDetail.seriesHubs": "Düzenli dersler"
+  "organizerDetail.seriesHubs": "Düzenli dersler",
+  "manage.form.slug.edit": "Bağlantıyı düzenle",
+  "manage.form.slug.cancel": "İptal",
+  "manage.form.slug.autoHint": "Etkinlik ilk kez yayınlanana kadar başlığı izler.",
+  "manage.form.slug.frozenHint": "Etkinlik yayınlandığından beri sabit.",
+  "manage.form.slug.manualHint": "Elle ayarlandı: artık başlığı izlemiyor.",
+  "manage.form.slug.redirectHint": "Elle ayarlandı. Eski bağlantı yenisine yönlendirilecek.",
+  "manage.form.slug.taken": "Bu bağlantı başka bir etkinlik tarafından kullanılıyor.",
+  "manage.form.slug.invalid": "3–90 küçük harf (a–z), rakam ve tek kısa çizgi kullanın.",
+  "manage.form.slug.reserved": "Bu kelime ayrılmış. Lütfen başka bir bağlantı seçin.",
+  "manage.form.slug.forbidden": "Bağlantıyı yalnızca etkinliğin sahibi veya bir yönetici değiştirebilir."
 }

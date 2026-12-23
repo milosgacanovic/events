@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Engar væntanlegar dagsetningar eins og er.",
   "seriesHub.moreInCity": "Fleiri viðburðir: {city}",
   "seriesHub.seeUpcoming": "Sjá væntanlegar dagsetningar",
-  "organizerDetail.seriesHubs": "Reglulegir tímar"
+  "organizerDetail.seriesHubs": "Reglulegir tímar",
+  "manage.form.slug.edit": "Breyta tengli",
+  "manage.form.slug.cancel": "Hætta við",
+  "manage.form.slug.autoHint": "Fylgir titlinum þar til viðburðurinn er birtur í fyrsta sinn.",
+  "manage.form.slug.frozenHint": "Óbreyttur frá því viðburðurinn var birtur.",
+  "manage.form.slug.manualHint": "Stillt handvirkt: fylgir ekki lengur titlinum.",
+  "manage.form.slug.redirectHint": "Stillt handvirkt. Gamli tengillinn vísar á þann nýja.",
+  "manage.form.slug.taken": "Annar viðburður notar þegar þennan tengil.",
+  "manage.form.slug.invalid": "Notaðu 3–90 lágstafi (a–z), tölustafi og staka bandstrik.",
+  "manage.form.slug.reserved": "Þetta orð er frátekið. Veldu annan tengil.",
+  "manage.form.slug.forbidden": "Aðeins eigandi viðburðarins eða stjórnandi getur breytt tenglinum."
 }

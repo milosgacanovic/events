@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "現在、今後の日程はありません。",
   "seriesHub.moreInCity": "{city}のその他のイベント",
   "seriesHub.seeUpcoming": "今後の日程を見る",
-  "organizerDetail.seriesHubs": "定期クラス"
+  "organizerDetail.seriesHubs": "定期クラス",
+  "manage.form.slug.edit": "リンクを編集",
+  "manage.form.slug.cancel": "キャンセル",
+  "manage.form.slug.autoHint": "イベントが初めて公開されるまで、タイトルに合わせて変わります。",
+  "manage.form.slug.frozenHint": "イベントの公開以降は固定されています。",
+  "manage.form.slug.manualHint": "手動で設定済み：タイトルには連動しません。",
+  "manage.form.slug.redirectHint": "手動で設定済み。古いリンクは新しいリンクへ転送されます。",
+  "manage.form.slug.taken": "このリンクは別のイベントで使用されています。",
+  "manage.form.slug.invalid": "半角英小文字・数字・単一のハイフンで3〜90文字にしてください。",
+  "manage.form.slug.reserved": "この語は予約されています。別のリンクを選んでください。",
+  "manage.form.slug.forbidden": "リンクを変更できるのはイベントの所有者か管理者のみです。"
 }

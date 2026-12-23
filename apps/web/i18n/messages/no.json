@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Ingen kommende datoer akkurat nå.",
   "seriesHub.moreInCity": "Flere arrangementer i {city}",
   "seriesHub.seeUpcoming": "Se kommende datoer",
-  "organizerDetail.seriesHubs": "Faste timer"
+  "organizerDetail.seriesHubs": "Faste timer",
+  "manage.form.slug.edit": "Rediger lenke",
+  "manage.form.slug.cancel": "Avbryt",
+  "manage.form.slug.autoHint": "Følger tittelen til arrangementet publiseres første gang.",
+  "manage.form.slug.frozenHint": "Fast siden arrangementet ble publisert.",
+  "manage.form.slug.manualHint": "Satt manuelt: følger ikke lenger tittelen.",
+  "manage.form.slug.redirectHint": "Satt manuelt. Den gamle lenken videresendes til den nye.",
+  "manage.form.slug.taken": "Denne lenken brukes allerede av et annet arrangement.",
+  "manage.form.slug.invalid": "Bruk 3–90 små bokstaver (a–z), tall og enkle bindestreker.",
+  "manage.form.slug.reserved": "Dette ordet er reservert. Velg en annen lenke.",
+  "manage.form.slug.forbidden": "Bare arrangementets eier eller en administrator kan endre lenken."
 }

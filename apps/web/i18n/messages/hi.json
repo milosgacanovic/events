@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "अभी कोई आगामी तिथि नहीं है।",
   "seriesHub.moreInCity": "{city} में और कार्यक्रम",
   "seriesHub.seeUpcoming": "आगामी तिथियाँ देखें",
-  "organizerDetail.seriesHubs": "नियमित कक्षाएँ"
+  "organizerDetail.seriesHubs": "नियमित कक्षाएँ",
+  "manage.form.slug.edit": "लिंक संपादित करें",
+  "manage.form.slug.cancel": "रद्द करें",
+  "manage.form.slug.autoHint": "इवेंट के पहली बार प्रकाशित होने तक शीर्षक के अनुसार बदलता है।",
+  "manage.form.slug.frozenHint": "इवेंट प्रकाशित होने के बाद से स्थिर है।",
+  "manage.form.slug.manualHint": "हाथ से सेट किया गया: अब शीर्षक के अनुसार नहीं बदलता।",
+  "manage.form.slug.redirectHint": "हाथ से सेट किया गया। पुराना लिंक नए लिंक पर रीडायरेक्ट होगा।",
+  "manage.form.slug.taken": "यह लिंक पहले से किसी अन्य इवेंट द्वारा उपयोग में है।",
+  "manage.form.slug.invalid": "3–90 छोटे लैटिन अक्षर, अंक और एकल हाइफ़न का उपयोग करें।",
+  "manage.form.slug.reserved": "यह शब्द आरक्षित है। कृपया कोई और लिंक चुनें।",
+  "manage.form.slug.forbidden": "केवल इवेंट का स्वामी या एडमिन इसका लिंक बदल सकता है।"
 }

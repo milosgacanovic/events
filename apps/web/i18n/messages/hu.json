@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Jelenleg nincs közelgő időpont.",
   "seriesHub.moreInCity": "További események – {city}",
   "seriesHub.seeUpcoming": "Közelgő időpontok megtekintése",
-  "organizerDetail.seriesHubs": "Rendszeres órák"
+  "organizerDetail.seriesHubs": "Rendszeres órák",
+  "manage.form.slug.edit": "Link szerkesztése",
+  "manage.form.slug.cancel": "Mégse",
+  "manage.form.slug.autoHint": "A címet követi, amíg az esemény először meg nem jelenik.",
+  "manage.form.slug.frozenHint": "Az esemény megjelenése óta változatlan.",
+  "manage.form.slug.manualHint": "Kézzel beállítva: már nem követi a címet.",
+  "manage.form.slug.redirectHint": "Kézzel beállítva. A régi link az újra irányít át.",
+  "manage.form.slug.taken": "Ezt a linket már egy másik esemény használja.",
+  "manage.form.slug.invalid": "3–90 kisbetűt (a–z), számjegyet és egyszeres kötőjelet használj.",
+  "manage.form.slug.reserved": "Ez a szó foglalt. Válassz másik linket.",
+  "manage.form.slug.forbidden": "Csak az esemény tulajdonosa vagy adminisztrátor módosíthatja a linket."
 }

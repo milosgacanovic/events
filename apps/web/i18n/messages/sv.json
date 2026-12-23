@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Inga kommande datum just nu.",
   "seriesHub.moreInCity": "Fler evenemang i {city}",
   "seriesHub.seeUpcoming": "Se kommande datum",
-  "organizerDetail.seriesHubs": "Regelbundna klasser"
+  "organizerDetail.seriesHubs": "Regelbundna klasser",
+  "manage.form.slug.edit": "Redigera länk",
+  "manage.form.slug.cancel": "Avbryt",
+  "manage.form.slug.autoHint": "Följer titeln tills evenemanget publiceras första gången.",
+  "manage.form.slug.frozenHint": "Fast sedan evenemanget publicerades.",
+  "manage.form.slug.manualHint": "Satt manuellt: följer inte längre titeln.",
+  "manage.form.slug.redirectHint": "Satt manuellt. Den gamla länken omdirigeras till den nya.",
+  "manage.form.slug.taken": "Den här länken används redan av ett annat evenemang.",
+  "manage.form.slug.invalid": "Använd 3–90 små bokstäver (a–z), siffror och enkla bindestreck.",
+  "manage.form.slug.reserved": "Det här ordet är reserverat. Välj en annan länk.",
+  "manage.form.slug.forbidden": "Bara evenemangets ägare eller en administratör kan ändra länken."
 }

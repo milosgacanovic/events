@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Сейчас нет ближайших дат.",
   "seriesHub.moreInCity": "Другие мероприятия: {city}",
   "seriesHub.seeUpcoming": "Смотреть ближайшие даты",
-  "organizerDetail.seriesHubs": "Регулярные занятия"
+  "organizerDetail.seriesHubs": "Регулярные занятия",
+  "manage.form.slug.edit": "Изменить ссылку",
+  "manage.form.slug.cancel": "Отмена",
+  "manage.form.slug.autoHint": "Следует за названием, пока мероприятие не будет впервые опубликовано.",
+  "manage.form.slug.frozenHint": "Не меняется с момента публикации мероприятия.",
+  "manage.form.slug.manualHint": "Задано вручную: больше не следует за названием.",
+  "manage.form.slug.redirectHint": "Задано вручную. Старая ссылка будет перенаправлять на новую.",
+  "manage.form.slug.taken": "Эта ссылка уже используется другим мероприятием.",
+  "manage.form.slug.invalid": "Используйте 3–90 строчных латинских букв, цифр и одиночных дефисов.",
+  "manage.form.slug.reserved": "Это слово зарезервировано. Выберите другую ссылку.",
+  "manage.form.slug.forbidden": "Изменить ссылку может только владелец мероприятия или администратор."
 }

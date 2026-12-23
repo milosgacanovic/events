@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "ขณะนี้ยังไม่มีวันที่กำลังจะมา",
   "seriesHub.moreInCity": "กิจกรรมอื่นใน{city}",
   "seriesHub.seeUpcoming": "ดูวันที่กำลังจะมา",
-  "organizerDetail.seriesHubs": "คลาสประจำ"
+  "organizerDetail.seriesHubs": "คลาสประจำ",
+  "manage.form.slug.edit": "แก้ไขลิงก์",
+  "manage.form.slug.cancel": "ยกเลิก",
+  "manage.form.slug.autoHint": "เปลี่ยนตามชื่อจนกว่ากิจกรรมจะเผยแพร่ครั้งแรก",
+  "manage.form.slug.frozenHint": "คงที่ตั้งแต่เผยแพร่กิจกรรม",
+  "manage.form.slug.manualHint": "ตั้งค่าเอง: ไม่เปลี่ยนตามชื่ออีกต่อไป",
+  "manage.form.slug.redirectHint": "ตั้งค่าเอง ลิงก์เดิมจะพาไปยังลิงก์ใหม่",
+  "manage.form.slug.taken": "ลิงก์นี้ถูกใช้โดยกิจกรรมอื่นแล้ว",
+  "manage.form.slug.invalid": "ใช้อักษรละตินตัวพิมพ์เล็ก ตัวเลข และขีดกลางเดี่ยว 3–90 ตัว",
+  "manage.form.slug.reserved": "คำนี้ถูกสงวนไว้ โปรดเลือกลิงก์อื่น",
+  "manage.form.slug.forbidden": "เฉพาะเจ้าของกิจกรรมหรือผู้ดูแลเท่านั้นที่เปลี่ยนลิงก์ได้"
 }

@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "No upcoming dates right now.",
   "seriesHub.moreInCity": "More events in {city}",
   "seriesHub.seeUpcoming": "See upcoming dates",
-  "organizerDetail.seriesHubs": "Regular classes"
+  "organizerDetail.seriesHubs": "Regular classes",
+  "manage.form.slug.edit": "Edit link",
+  "manage.form.slug.cancel": "Cancel",
+  "manage.form.slug.autoHint": "Follows the title until the event is first published.",
+  "manage.form.slug.frozenHint": "Fixed since the event was published.",
+  "manage.form.slug.manualHint": "Set by hand: it no longer follows the title.",
+  "manage.form.slug.redirectHint": "Set by hand. The old link will redirect to the new one.",
+  "manage.form.slug.taken": "This link is already used by another event.",
+  "manage.form.slug.invalid": "Use 3–90 lowercase letters, digits and single hyphens.",
+  "manage.form.slug.reserved": "This word is reserved. Please choose another link.",
+  "manage.form.slug.forbidden": "Only the event's owner or an admin can change its link."
 }

@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Momentan nu există date viitoare.",
   "seriesHub.moreInCity": "Mai multe evenimente în {city}",
   "seriesHub.seeUpcoming": "Vezi datele viitoare",
-  "organizerDetail.seriesHubs": "Cursuri regulate"
+  "organizerDetail.seriesHubs": "Cursuri regulate",
+  "manage.form.slug.edit": "Editează linkul",
+  "manage.form.slug.cancel": "Anulează",
+  "manage.form.slug.autoHint": "Urmează titlul până la prima publicare a evenimentului.",
+  "manage.form.slug.frozenHint": "Fix de la publicarea evenimentului.",
+  "manage.form.slug.manualHint": "Setat manual: nu mai urmează titlul.",
+  "manage.form.slug.redirectHint": "Setat manual. Linkul vechi va redirecționa către cel nou.",
+  "manage.form.slug.taken": "Acest link este deja folosit de alt eveniment.",
+  "manage.form.slug.invalid": "Folosește 3–90 de litere mici (a–z), cifre și cratime simple.",
+  "manage.form.slug.reserved": "Acest cuvânt este rezervat. Alege alt link.",
+  "manage.form.slug.forbidden": "Doar proprietarul evenimentului sau un administrator poate schimba linkul."
 }

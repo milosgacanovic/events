@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Op dit moment geen komende data.",
   "seriesHub.moreInCity": "Meer evenementen in {city}",
   "seriesHub.seeUpcoming": "Bekijk komende data",
-  "organizerDetail.seriesHubs": "Vaste lessen"
+  "organizerDetail.seriesHubs": "Vaste lessen",
+  "manage.form.slug.edit": "Link bewerken",
+  "manage.form.slug.cancel": "Annuleren",
+  "manage.form.slug.autoHint": "Volgt de titel tot het evenement voor het eerst wordt gepubliceerd.",
+  "manage.form.slug.frozenHint": "Vast sinds het evenement is gepubliceerd.",
+  "manage.form.slug.manualHint": "Handmatig ingesteld: volgt de titel niet meer.",
+  "manage.form.slug.redirectHint": "Handmatig ingesteld. De oude link verwijst door naar de nieuwe.",
+  "manage.form.slug.taken": "Deze link wordt al door een ander evenement gebruikt.",
+  "manage.form.slug.invalid": "Gebruik 3–90 kleine letters (a–z), cijfers en enkele koppeltekens.",
+  "manage.form.slug.reserved": "Dit woord is gereserveerd. Kies een andere link.",
+  "manage.form.slug.forbidden": "Alleen de eigenaar van het evenement of een beheerder kan de link wijzigen."
 }

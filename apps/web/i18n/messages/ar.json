@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "لا توجد مواعيد قادمة حاليًا.",
   "seriesHub.moreInCity": "المزيد من الفعاليات في {city}",
   "seriesHub.seeUpcoming": "عرض المواعيد القادمة",
-  "organizerDetail.seriesHubs": "دروس منتظمة"
+  "organizerDetail.seriesHubs": "دروس منتظمة",
+  "manage.form.slug.edit": "تعديل الرابط",
+  "manage.form.slug.cancel": "إلغاء",
+  "manage.form.slug.autoHint": "يتبع العنوان حتى يُنشر الحدث لأول مرة.",
+  "manage.form.slug.frozenHint": "ثابت منذ نشر الحدث.",
+  "manage.form.slug.manualHint": "مُعيَّن يدويًا: لم يعد يتبع العنوان.",
+  "manage.form.slug.redirectHint": "مُعيَّن يدويًا. سيُعاد توجيه الرابط القديم إلى الجديد.",
+  "manage.form.slug.taken": "هذا الرابط مستخدم بالفعل لحدث آخر.",
+  "manage.form.slug.invalid": "استخدم من 3 إلى 90 حرفًا لاتينيًا صغيرًا وأرقامًا وشرطات مفردة.",
+  "manage.form.slug.reserved": "هذه الكلمة محجوزة. يرجى اختيار رابط آخر.",
+  "manage.form.slug.forbidden": "يمكن لمالك الحدث أو المسؤول فقط تغيير رابطه."
 }

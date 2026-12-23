@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "אין כרגע מועדים קרובים.",
   "seriesHub.moreInCity": "עוד אירועים ב{city}",
   "seriesHub.seeUpcoming": "לצפייה במועדים הקרובים",
-  "organizerDetail.seriesHubs": "שיעורים קבועים"
+  "organizerDetail.seriesHubs": "שיעורים קבועים",
+  "manage.form.slug.edit": "עריכת קישור",
+  "manage.form.slug.cancel": "ביטול",
+  "manage.form.slug.autoHint": "נגזר מהכותרת עד לפרסום הראשון של האירוע.",
+  "manage.form.slug.frozenHint": "קבוע מאז פרסום האירוע.",
+  "manage.form.slug.manualHint": "הוגדר ידנית: כבר לא נגזר מהכותרת.",
+  "manage.form.slug.redirectHint": "הוגדר ידנית. הקישור הישן יפנה לחדש.",
+  "manage.form.slug.taken": "הקישור הזה כבר בשימוש באירוע אחר.",
+  "manage.form.slug.invalid": "השתמשו ב־3–90 אותיות לטיניות קטנות, ספרות ומקפים בודדים.",
+  "manage.form.slug.reserved": "המילה הזו שמורה. בחרו קישור אחר.",
+  "manage.form.slug.forbidden": "רק בעלי האירוע או מנהל יכולים לשנות את הקישור."
 }

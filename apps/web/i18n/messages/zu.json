@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Azikho izinsuku ezizayo okwamanje.",
   "seriesHub.moreInCity": "Eminye imicimbi e-{city}",
   "seriesHub.seeUpcoming": "Bona izinsuku ezizayo",
-  "organizerDetail.seriesHubs": "Amakilasi avamile"
+  "organizerDetail.seriesHubs": "Amakilasi avamile",
+  "manage.form.slug.edit": "Hlela isixhumanisi",
+  "manage.form.slug.cancel": "Khansela",
+  "manage.form.slug.autoHint": "Ilandela isihloko kuze kushicilelwe umcimbi okokuqala.",
+  "manage.form.slug.frozenHint": "Akushintshi selokhu umcimbi ushicilelwe.",
+  "manage.form.slug.manualHint": "Kusethwe ngesandla: akusalandeli isihloko.",
+  "manage.form.slug.redirectHint": "Kusethwe ngesandla. Isixhumanisi esidala sizoqondisa kwesisha.",
+  "manage.form.slug.taken": "Lesi sixhumanisi sesisetshenziswa ngomunye umcimbi.",
+  "manage.form.slug.invalid": "Sebenzisa izinhlamvu ezincane ezi-3–90 (a–z), izinombolo nezihlukanisi ezizodwa.",
+  "manage.form.slug.reserved": "Leli gama ligciniwe. Sicela ukhethe esinye isixhumanisi.",
+  "manage.form.slug.forbidden": "Ngumnikazi womcimbi noma umlawuli kuphela ongashintsha isixhumanisi."
 }

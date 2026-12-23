@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Ei tulevia päivämääriä juuri nyt.",
   "seriesHub.moreInCity": "Lisää tapahtumia: {city}",
   "seriesHub.seeUpcoming": "Näytä tulevat päivämäärät",
-  "organizerDetail.seriesHubs": "Säännölliset tunnit"
+  "organizerDetail.seriesHubs": "Säännölliset tunnit",
+  "manage.form.slug.edit": "Muokkaa linkkiä",
+  "manage.form.slug.cancel": "Peruuta",
+  "manage.form.slug.autoHint": "Seuraa otsikkoa, kunnes tapahtuma julkaistaan ensimmäisen kerran.",
+  "manage.form.slug.frozenHint": "Pysyy samana tapahtuman julkaisusta lähtien.",
+  "manage.form.slug.manualHint": "Asetettu käsin: ei enää seuraa otsikkoa.",
+  "manage.form.slug.redirectHint": "Asetettu käsin. Vanha linkki ohjaa uuteen.",
+  "manage.form.slug.taken": "Tämä linkki on jo toisen tapahtuman käytössä.",
+  "manage.form.slug.invalid": "Käytä 3–90 pientä kirjainta (a–z), numeroita ja yksittäisiä yhdysmerkkejä.",
+  "manage.form.slug.reserved": "Tämä sana on varattu. Valitse toinen linkki.",
+  "manage.form.slug.forbidden": "Vain tapahtuman omistaja tai ylläpitäjä voi muuttaa linkkiä."
 }

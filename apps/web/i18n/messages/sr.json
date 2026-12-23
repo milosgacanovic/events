@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Trenutno nema predstojećih termina.",
   "seriesHub.moreInCity": "Još događaja: {city}",
   "seriesHub.seeUpcoming": "Pogledaj predstojeće termine",
-  "organizerDetail.seriesHubs": "Redovni časovi"
+  "organizerDetail.seriesHubs": "Redovni časovi",
+  "manage.form.slug.edit": "Izmeni link",
+  "manage.form.slug.cancel": "Otkaži",
+  "manage.form.slug.autoHint": "Prati naslov dok se događaj prvi put ne objavi.",
+  "manage.form.slug.frozenHint": "Nepromenljiv od objave događaja.",
+  "manage.form.slug.manualHint": "Podešeno ručno: više ne prati naslov.",
+  "manage.form.slug.redirectHint": "Podešeno ručno. Stari link će preusmeravati na novi.",
+  "manage.form.slug.taken": "Ovaj link već koristi drugi događaj.",
+  "manage.form.slug.invalid": "Koristite 3–90 malih slova (a–z), cifara i pojedinačnih crtica.",
+  "manage.form.slug.reserved": "Ova reč je rezervisana. Izaberite drugi link.",
+  "manage.form.slug.forbidden": "Link može da promeni samo vlasnik događaja ili administrator."
 }

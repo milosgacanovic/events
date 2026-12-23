@@ -1401,5 +1401,15 @@
   "seriesHub.empty": "Ingen kommende datoer lige nu.",
   "seriesHub.moreInCity": "Flere begivenheder i {city}",
   "seriesHub.seeUpcoming": "Se kommende datoer",
-  "organizerDetail.seriesHubs": "Faste hold"
+  "organizerDetail.seriesHubs": "Faste hold",
+  "manage.form.slug.edit": "Rediger link",
+  "manage.form.slug.cancel": "Annuller",
+  "manage.form.slug.autoHint": "Følger titlen, indtil begivenheden udgives første gang.",
+  "manage.form.slug.frozenHint": "Fast, siden begivenheden blev udgivet.",
+  "manage.form.slug.manualHint": "Sat manuelt: følger ikke længere titlen.",
+  "manage.form.slug.redirectHint": "Sat manuelt. Det gamle link viderestiller til det nye.",
+  "manage.form.slug.taken": "Dette link bruges allerede af en anden begivenhed.",
+  "manage.form.slug.invalid": "Brug 3–90 små bogstaver (a–z), tal og enkelte bindestreger.",
+  "manage.form.slug.reserved": "Dette ord er reserveret. Vælg et andet link.",
+  "manage.form.slug.forbidden": "Kun begivenhedens ejer eller en administrator kan ændre linket."
 }
