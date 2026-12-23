@@ -65,6 +65,10 @@ const createEventBaseSchema = z.object({
     // omitted, the server defaults series_id to the new event's id so every
     // event is always part of some "series", even if it's just itself.
     seriesId: uuidSchema.nullable().optional(),
+    // Hand-set slug (owner or admin). The server checks the format
+    // (lowercase letters, digits, single hyphens, 3–90 characters) and that no
+    // other event uses it; once set, the slug no longer follows the title.
+    slug: z.string().trim().max(200).optional(),
     // Set by the Manage "Duplicate" flow. The server re-checks edit access on
     // the source, decides the series itself and never copies import linkage.
     duplicateOf: z

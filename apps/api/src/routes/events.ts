@@ -42,6 +42,19 @@ import {
   resolveSafeTimeZone,
 } from "../utils/eventDatePresets";
 import { withDateOnly } from "../utils/eventResponse";
+import {
+  checkManualSlug,
+  computeAutoSlug,
+  getStoredSlugState,
+  isEventOwner,
+  localStartDate,
+  refreshAutoSlug,
+  setManualSlug,
+  slugFollowsTitle,
+  wasEverPublished,
+  type ManualSlugCheck,
+} from "../db/eventSlugRepo";
+import { isSlugUniqueViolation } from "../utils/slug";
 import { buildSeriesMeiliFilters, isDefaultListing } from "../utils/seriesFilters";
 
 const searchQuerySchema = z.object({
@@ -209,6 +222,28 @@ function hasScheduleShapeChanges(
     previous.event_timezone !== next.event_timezone
   );
 }
+
+// Hand-set slug problems: 400 for the format, 409 when another event has it.
+function manualSlugError(check: Exclude<ManualSlugCheck, { ok: true }>): { status: number; body: { error: string } } {
+  if (check.error === "taken") return { status: 409, body: { error: "slug_taken" } };
+  return { status: 400, body: { error: check.error === "reserved" ? "slug_reserved" : "slug_invalid" } };
+}
+
+const slugPreviewSchema = z.object({
+  eventId: z.string().uuid().optional(),
+  title: z.string().max(250).optional(),
+  attendanceMode: z.string().optional(),
+  locationId: z.string().uuid().nullable().optional(),
+  locationLat: z.number().nullable().optional(),
+  locationLng: z.number().nullable().optional(),
+  locationCity: z.string().max(250).nullable().optional(),
+  organizerIds: z.array(z.string().uuid()).max(50).optional(),
+  scheduleKind: z.enum(["single", "recurring"]).optional(),
+  singleStartAt: z.string().nullable().optional(),
+  rruleDtstartLocal: z.string().nullable().optional(),
+  eventTimezone: z.string().max(100).optional(),
+  slug: z.string().trim().max(200).optional(),
+});
 
 const eventRoutes: FastifyPluginAsync = async (app) => {
   app.get("/events/search", async (request, reply) => {
@@ -743,6 +778,71 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
     };
   });
 
+  // The link an event will get, computed exactly as the save will compute it
+  // (forms show it while the title is typed). See db/eventSlugRepo.ts.
+  app.post("/events/slug-preview", async (request, reply) => {
+    await app.requireEditor(request);
+    const parsed = slugPreviewSchema.safeParse(request.body);
+    if (!parsed.success) {
+      reply.code(400);
+      return logValidation(request, parsed.error);
+    }
+    const body = parsed.data;
+    const auth = request.auth!;
+    const userId = await resolveUserId(app.db, auth);
+
+    const stored = body.eventId ? await getStoredSlugState(app.db, body.eventId) : null;
+    if (body.eventId && !stored) {
+      reply.code(404);
+      return { error: "not_found" };
+    }
+    if (stored && !auth.isAdmin) {
+      await requireEventAccess(app.db, userId, stored.id, false);
+    }
+    const canEdit = !stored || auth.isAdmin || (await isEventOwner(app.db, userId, stored.id));
+    const everPublished = stored ? wasEverPublished(stored) : false;
+    const base = { canEdit, everPublished };
+
+    if (body.slug !== undefined && body.slug !== stored?.slug) {
+      const check = await checkManualSlug(app.db, body.slug, stored?.id ?? null);
+      return { ...base, slug: body.slug, mode: "manual", ...(check.ok ? {} : { error: check.error }) };
+    }
+    if (stored && !slugFollowsTitle(stored)) {
+      return { ...base, slug: stored.slug, mode: stored.slug_is_manual ? "manual" : "frozen" };
+    }
+
+    const title = body.title?.trim() || stored?.title || "";
+    if (!title) return { ...base, slug: null, mode: "auto" };
+
+    // Mirror the save: PATCH with coordinates writes locationCity onto the
+    // venue; otherwise the city comes from the chosen location row.
+    let city: string | null | undefined;
+    let locationId: string | null | undefined;
+    if (stored && body.locationLat != null && body.locationLng != null) city = body.locationCity ?? null;
+    else if (body.locationId !== undefined) locationId = body.locationId;
+    else city = stored?.city ?? null;
+
+    const timezone = body.eventTimezone || stored?.event_timezone || "UTC";
+    let startDate: string | null;
+    if (body.scheduleKind === "recurring" && body.rruleDtstartLocal) startDate = body.rruleDtstartLocal.slice(0, 10);
+    else if (body.scheduleKind === "single" && body.singleStartAt) startDate = localStartDate(body.singleStartAt, timezone);
+    else startDate = stored ? localStartDate(stored.start_at, stored.event_timezone) : null;
+
+    const slug = await computeAutoSlug(
+      app.db,
+      {
+        title,
+        attendanceMode: body.attendanceMode ?? stored?.attendance_mode ?? null,
+        ...(city !== undefined ? { city } : {}),
+        locationId: locationId ?? null,
+        organizerId: body.organizerIds ? body.organizerIds[0] ?? null : stored?.organizer_id ?? null,
+        startDate,
+      },
+      stored?.id ?? null,
+    );
+    return { ...base, slug, mode: "auto" };
+  });
+
   app.post("/events", async (request, reply) => {
     await app.requireEditor(request);
 
@@ -835,10 +935,23 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
       }
     }
 
+    if (normalizedInput.slug !== undefined) {
+      const check = await checkManualSlug(app.db, normalizedInput.slug, null);
+      if (!check.ok) {
+        const { status, body } = manualSlugError(check);
+        reply.code(status);
+        return body;
+      }
+    }
+
     let event;
     try {
       event = await createEvent(app.db, userId, normalizedInput as CreateEventInput);
     } catch (error) {
+      if (normalizedInput.slug !== undefined && isSlugUniqueViolation(error, "events")) {
+        reply.code(409);
+        return { error: "slug_taken" };
+      }
       if (isExternalRefConflict(error)) {
         reply.code(409);
         return {
@@ -912,6 +1025,25 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
       getEventById(app.db, params.data.id),
       getEventDefaultLocation(app.db, params.data.id),
     ]);
+
+    // Hand-set slug: owner or admin only, checked before anything is written.
+    let manualSlug: string | null = null;
+    if (previousEvent && normalizedInput.slug !== undefined && normalizedInput.slug !== previousEvent.slug) {
+      if (!auth.isAdmin) {
+        const ownerId = await resolveUserId(app.db, auth);
+        if (!(await isEventOwner(app.db, ownerId, params.data.id))) {
+          reply.code(403);
+          return { error: "slug_edit_forbidden" };
+        }
+      }
+      const check = await checkManualSlug(app.db, normalizedInput.slug, params.data.id);
+      if (!check.ok) {
+        const { status, body } = manualSlugError(check);
+        reply.code(status);
+        return body;
+      }
+      manualSlug = normalizedInput.slug;
+    }
 
     // Detachment logic: if imported + not yet detached + content fields actually changed → detach
     // Skip detachment for service accounts (e.g. the importer syncing its own events)
@@ -1005,6 +1137,25 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
       }
     } else if (normalizedInput.locationId !== undefined) {
       await setEventDefaultLocation(app.db, params.data.id, normalizedInput.locationId ?? null);
+    }
+
+    // Slug: a hand-set one wins; otherwise a never-published event without a
+    // hand-set slug follows its title (judged on the event as it was before
+    // this save, so the save that publishes still renames). Done before any
+    // indexing below so search sees the final slug.
+    if (previousEvent) {
+      if (manualSlug) {
+        const result = await setManualSlug(app.db, params.data.id, manualSlug, previousEvent);
+        if (!result.ok) {
+          reply.code(409);
+          return { error: "slug_taken" };
+        }
+        event.slug = manualSlug;
+        (event as typeof event & { slug_is_manual?: boolean }).slug_is_manual = true;
+      } else {
+        const slug = await refreshAutoSlug(app.db, params.data.id, previousEvent);
+        if (slug) event.slug = slug;
+      }
     }
 
     const skipSearch = z.object({ skipSearch: z.coerce.boolean().default(false) })

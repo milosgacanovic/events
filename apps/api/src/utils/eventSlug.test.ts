@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { eventSlugCandidates, generateEventSlug, isUsableTitleSlug, toSlugPart } from "./eventSlug";
+import { checkManualSlugFormat, eventSlugCandidates, generateEventSlug, isUsableTitleSlug, toSlugPart } from "./eventSlug";
 
 function freeExcept(taken: string[]) {
   const set = new Set(taken);
@@ -126,5 +126,83 @@ describe("isUsableTitleSlug", () => {
     expect(isUsableTitleSlug("2")).toBe(false);
     expect(isUsableTitleSlug("")).toBe(false);
     expect(isUsableTitleSlug("waves")).toBe(true);
+  });
+});
+
+describe("slug rules: dates, cities, clashes", () => {
+  const giorgi = "freedomDANCE: danse libre, consciente et intuitive à Fribourg avec Giorgi, jeudi 4 février 2027";
+
+  it("keeps a date at the end of a long title after the cut", async () => {
+    const [first] = await eventSlugCandidates({ title: giorgi, city: "Fribourg - Freiburg", organizerName: "Giorgi Risse" });
+    expect(first).toBe("freedomdance-danse-libre-consciente-et-intuitive-a-fribourg-4-fevrier-2027");
+    const [english] = await eventSlugCandidates({
+      title: "Ecstatic Dance with live music and cacao ceremony in the old town, February 4, 2027",
+      city: null,
+    });
+    expect(english.endsWith("-february-4-2027")).toBe(true);
+    const [iso] = await eventSlugCandidates({
+      title: "Ecstatic Dance with live music and cacao ceremony in the old town 2027-02-04",
+      city: null,
+    });
+    expect(iso.endsWith("-2027-02-04")).toBe(true);
+  });
+
+  it("does not treat a non-month word before a number and year as a date", async () => {
+    const [slug] = await eventSlugCandidates({
+      title: "Ecstatic Dance with live music and cacao ceremony in the old town summer 10 2027",
+      city: null,
+    });
+    expect(slug.endsWith("-summer-10-2027")).toBe(false);
+  });
+
+  it("leaves the city out when the title names it in any of its spellings", async () => {
+    expect((await eventSlugCandidates({ title: "Sunday Dance Fribourg", city: "Fribourg - Freiburg" }))[0]).toBe(
+      "sunday-dance-fribourg",
+    );
+    expect((await eventSlugCandidates({ title: "Sunday Dance Köln", city: "Cologne / Koeln" }))[0]).toBe(
+      "sunday-dance-koln",
+    );
+    expect((await eventSlugCandidates({ title: "Sunday Dance", city: "Cologne / Koeln" }))[0]).toBe(
+      "sunday-dance-cologne-koeln",
+    );
+  });
+
+  it("on a clash tries the start date before the surname, numbers last", async () => {
+    const ctx = { title: "Sunday Dance", city: "Den Haag", organizerName: "Ana Freitas", startDate: "2027-02-04" };
+    expect(await eventSlugCandidates(ctx)).toEqual([
+      "sunday-dance-den-haag",
+      "sunday-dance-den-haag-2027-02-04",
+      "sunday-dance-den-haag-2027-02-04-freitas",
+    ]);
+    expect(
+      await generateEventSlug(ctx, freeExcept(["sunday-dance-den-haag", "sunday-dance-den-haag-2027-02-04"])),
+    ).toBe("sunday-dance-den-haag-2027-02-04-freitas");
+    expect(
+      await generateEventSlug(
+        ctx,
+        freeExcept(["sunday-dance-den-haag", "sunday-dance-den-haag-2027-02-04", "sunday-dance-den-haag-2027-02-04-freitas"]),
+      ),
+    ).toBe("sunday-dance-den-haag-2027-02-04-freitas-2");
+  });
+
+  it("does not add the start date when the slug already has a date", async () => {
+    const candidates = await eventSlugCandidates({
+      title: "Danse 4 février",
+      city: "Genève",
+      organizerName: "Ana Freitas",
+      startDate: "2027-02-04",
+    });
+    expect(candidates).toEqual(["danse-4-fevrier-geneve", "danse-4-fevrier-geneve-freitas"]);
+  });
+
+  it("checks the format of a hand-set slug", () => {
+    expect(checkManualSlugFormat("cours-danse-4-fevrier")).toBeNull();
+    expect(checkManualSlugFormat("ab")).toBe("invalid");
+    expect(checkManualSlugFormat("Cours-Danse")).toBe("invalid");
+    expect(checkManualSlugFormat("cours--danse")).toBe("invalid");
+    expect(checkManualSlugFormat("-cours")).toBe("invalid");
+    expect(checkManualSlugFormat("é-danse")).toBe("invalid");
+    expect(checkManualSlugFormat("a".repeat(91))).toBe("invalid");
+    expect(checkManualSlugFormat("series")).toBe("reserved");
   });
 });

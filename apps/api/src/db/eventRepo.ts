@@ -2,7 +2,7 @@ import { isEventIndexable, type CreateEventInput, type UpdateEventInput } from "
 import type { Pool } from "pg";
 
 import type { EventOccurrenceRow, EventSeriesRow, LocationRow } from "../types/domain";
-import { generateEventSlug, type EventSlugContext } from "../utils/eventSlug";
+import { computeAutoSlug, localStartDate, type SlugContextInput } from "./eventSlugRepo";
 
 // Explicit column list matching EventSeriesRow. Kept here so downstream callers
 // typed against EventSeriesRow stay in sync with what we actually SELECT.
@@ -154,35 +154,20 @@ function buildEventFilters(input: Omit<EventSearchInput, "page" | "pageSize" | "
   };
 }
 
-async function isEventSlugFree(pool: Pool, candidate: string): Promise<boolean> {
-  const result = await pool.query<{ exists: boolean }>(
-    `
-      select exists (select 1 from events where slug = $1)
-          or exists (select 1 from event_slug_history where old_slug = $1) as exists
-    `,
-    [candidate],
-  );
-  return !result.rows[0]?.exists;
-}
-
-// City of the event's location and name of its first organizer, used to make
-// a new event's slug distinctive (see utils/eventSlug.ts).
-async function loadEventSlugContext(pool: Pool, input: CreateEventInput): Promise<EventSlugContext> {
+// Slug inputs of a new event: city of its location, first organizer, and the
+// first day in the event's own timezone (see utils/eventSlug.ts).
+function newEventSlugInput(input: CreateEventInput): SlugContextInput {
   const firstOrganizerId = [...(input.organizerRoles ?? [])]
     .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))[0]?.organizerId ?? null;
-  const result = await pool.query<{ city: string | null; organizer_name: string | null }>(
-    `
-      select
-        (select l.city from locations l where l.id = $1::uuid) as city,
-        (select o.name from organizers o where o.id = $2::uuid) as organizer_name
-    `,
-    [input.locationId ?? null, firstOrganizerId],
-  );
-  const row = result.rows[0];
+  const startDate = input.scheduleKind === "recurring"
+    ? (input.rruleDtstartLocal?.slice(0, 10) ?? null)
+    : localStartDate(input.singleStartAt ?? null, input.eventTimezone);
   return {
     title: input.title,
-    city: input.attendanceMode === "online" ? null : row?.city ?? null,
-    organizerName: row?.organizer_name ?? null,
+    attendanceMode: input.attendanceMode,
+    locationId: input.locationId ?? null,
+    organizerId: firstOrganizerId,
+    startDate,
   };
 }
 
@@ -202,11 +187,13 @@ export async function getEventSlugRedirect(pool: Pool, oldSlug: string): Promise
   return result.rows[0]?.slug ?? null;
 }
 
+/**
+ * `input.slug`, when given, is a hand-set slug the route has already checked
+ * (format and availability); it is stored as manual and never regenerated.
+ */
 export async function createEvent(pool: Pool, createdByUserId: string | null, input: CreateEventInput) {
-  const slug = await generateEventSlug(
-    await loadEventSlugContext(pool, input),
-    (candidate) => isEventSlugFree(pool, candidate),
-  );
+  const manualSlug = input.slug ?? null;
+  const slug = manualSlug ?? await computeAutoSlug(pool, newEventSlugInput(input), null);
 
   const result = await pool.query<EventSeriesRow>(
     `
@@ -238,13 +225,15 @@ export async function createEvent(pool: Pool, createdByUserId: string | null, in
         visibility,
         created_by_user_id,
         series_id,
-        date_only
+        date_only,
+        slug_is_manual
       )
       values (
         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
         $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, 'draft', $24, $25,
         coalesce($26::uuid, gen_random_uuid()),
-        $27
+        $27,
+        $28
       )
       returning *
     `,
@@ -276,6 +265,7 @@ export async function createEvent(pool: Pool, createdByUserId: string | null, in
       createdByUserId,
       input.seriesId ?? null,
       input.dateOnly ?? false,
+      manualSlug !== null,
     ],
   );
 
@@ -335,6 +325,14 @@ export async function updateEvent(pool: Pool, eventId: string, input: UpdateEven
     values.push(value);
     return `${key} = $${index + 2}`;
   });
+
+  // A save with status "published" is a publish too: stamp the first one, like
+  // setEventStatus does. Without this, events published from the edit form
+  // kept published_at empty (11 rows found on 2026-12-23).
+  if (input.status !== undefined) {
+    values.push(input.status);
+    setParts.push(`published_at = case when $${values.length} = 'published' and published_at is null then now() else published_at end`);
+  }
 
   const query = `
     update events

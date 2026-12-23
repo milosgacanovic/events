@@ -11,6 +11,7 @@ Base path: `/api`
 - `GET /api/meta/organizer-tags` (`q`, optional `limit<=20`)
 - `GET /api/events/search` (returns `hits`, `facets`, `pagination`)
 - `GET /api/events/:slug` (includes `seo: { indexable, nextOccurrence }`, see below)
+- `POST /api/events/slug-preview` (editor; the link an event will get — see "Event Slugs")
 - `GET /api/events/:slug/redirect` (`{ slug }` — current slug of an event that used to live at `:slug`; `404` otherwise. See "Event Slugs")
 - `GET /api/seo/sitemap/events` (returns `items: [{ slug, lastmod }]` — every indexable event page)
 - `GET /api/seo/sitemap/hosts` (returns `items: [{ slug, lastmod }]` — every indexable host page, see Host Indexability)
@@ -218,16 +219,39 @@ the schedule check requires an end/duration, so there is no fallback). Dates are
   `GET /api/admin/organizers/:id`.
 - The public host page emits schema.org `Person` or `Organization` JSON-LD from it.
 
-## Event Slugs (new events)
-- Existing slugs never change automatically.
-- `POST /api/events` builds the slug from the title (transliterated with any-ascii) + the city of `locationId`,
-  then adds the first organizer's surname if taken, and a numeric suffix only as a last resort
-  (`emerging-waves-den-haag`, `emerging-waves-den-haag-freitas`, `…-freitas-2`).
-- Placeholder titles (`TBD`, `TBA`, `Untitled`, …) or titles with nothing usable after transliteration use
-  city + organizer instead. No `item-NNN` slugs.
-- Every slug change is recorded in `event_slug_history` by a DB trigger; `GET /api/events/:slug/redirect`
-  resolves an old slug and the web event page answers with a permanent redirect (308).
-  New slugs never reuse a slug that is in the history table.
+## Event Slugs
+- **Lifecycle.** Until an event has been published for the first time (`published_at` set, or status
+  `published`/`cancelled`) and as long as nobody has set its slug by hand, the slug is rebuilt from the current
+  title on every save (`POST` and every `PATCH`; judged on the event as it was before the save, so the save
+  that publishes still renames). A never-published event's earlier slugs leave no redirect. After the first
+  publish the slug never changes on its own.
+- **Automatic slug.** Title (transliterated with any-ascii) + the city of the venue; first free of:
+  1. title + city (`emerging-waves-den-haag`); the city is left out when the title already names it in any
+     of its spellings (`Fribourg - Freiburg`, `Cologne / Koeln`)
+  2. (1) + the event's first day in its own timezone, only when the slug has no date yet
+     (`emerging-waves-den-haag-2027-02-04`)
+  3. (2) + the first organizer's surname (`…-2027-02-04-freitas`)
+  4. (3) + a numeric suffix as a last resort (`…-freitas-2`)
+  The title part is cut at about 60 characters; a full date at the end of the title (day, month, year, in any
+  of the UI languages, or numeric) is kept after the cut. Placeholder titles (`TBD`, `Untitled`, …) or titles
+  with nothing usable after transliteration use city + organizer instead. No `item-NNN` slugs.
+- **Hand-set slug.** `POST /api/events` and `PATCH /api/events/:id` accept optional `slug`. On `PATCH` only the
+  event's owner (creator or assigned event user) or an admin may change it (`403 slug_edit_forbidden`;
+  linked host managers can edit the event but not its link). Format: lowercase `a–z`, digits and single
+  hyphens, 3–90 characters (`400 slug_invalid`); reserved words such as `new`, `series`, `in` give
+  `400 slug_reserved`; a slug used by another event, or redirecting to one, gives `409 slug_taken`. Checked
+  before anything is written. Sending the current slug unchanged is not an edit. Once set by hand
+  (`slugIsManual: true` in the `POST`/`PATCH` response) the slug is never rebuilt from the title.
+- **Redirects.** Every slug change of an event that was ever published is recorded in `event_slug_history` by
+  a DB trigger; `GET /api/events/:slug/redirect` resolves an old slug and the web event page answers with a
+  permanent redirect (308). New slugs never reuse a slug that redirects to another event.
+- **`POST /api/events/slug-preview`** (editor) — the link the event will get, computed the same way as the
+  save. Body (all optional): `eventId` (edit form; same access rule as editing), `title`, `attendanceMode`,
+  `locationId`, `locationLat`, `locationLng`, `locationCity`, `organizerIds` (ordered; the first counts),
+  `scheduleKind`, `singleStartAt` (ISO), `rruleDtstartLocal`, `eventTimezone`, `slug` (a typed hand-set slug
+  to check). Response: `{ slug: string|null, mode: "auto"|"manual"|"frozen", canEdit, everPublished,
+  error?: "invalid"|"reserved"|"taken" }`. `frozen` = published once, no hand-set slug; `canEdit` = may set
+  the slug by hand.
 
 ## Host Slug Uniqueness (`POST`/`PATCH /api/organizers`)
 - `organizers.slug` is unique. When `slug` is omitted on create the server
