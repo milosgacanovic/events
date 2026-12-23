@@ -29,3 +29,15 @@ as the rollback target.
 6. **Server swap: 3 of 4 GB in use** (2026-12-18, 7.9 GB RAM). The host is
    memory-pressured; look at what is swapped out before raising any container
    cap.
+7. **Unpublish answered 502 after ~60 s** (seen 2026-12-23, not fixed). Two
+   unpublish clicks by one host (Giorgi Risse): `POST
+   /api/events/8a7f82be-d1ac-4030-b363-0501cdaf7b6a/unpublish` started 12:28:07
+   UTC and `POST /api/events/9cdc038d-312b-4790-bf81-92dc73e4f0fc/unpublish`
+   started 12:28:12, both logged with 502 at about 12:29:08 in
+   `/var/log/apache2/events.danceresource.org-access.log` (Apache gave up on
+   the upstream). The API still finished both: `event.unpublish` for both is in
+   `activity_log` at 12:29:56, about 110 s after the clicks. Meanwhile the host
+   had archived both from the edit form (PATCH at 12:28:28 and 12:28:43, both
+   200). The importer was syncing at the same time (12:26–12:27, its even-hour
+   window). Look at what unpublish waits on (Meili delete / series sync) while
+   an importer reindex runs, and at the Apache proxy timeout.
