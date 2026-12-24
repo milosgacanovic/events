@@ -147,6 +147,9 @@ export function EventForm({
   const [slugDraft, setSlugDraft] = useState<string | null>(null);
   const [slugDraftBase, setSlugDraftBase] = useState("");
   const [slugPreview, setSlugPreview] = useState<SlugPreview | null>(null);
+  // Bumped after each edit save so the preview is asked again: a save that
+  // publishes changes no field, but freezes the link.
+  const [slugPreviewNonce, setSlugPreviewNonce] = useState(0);
   // Only a slug actually typed counts as hand-set: opening the field and
   // saving without a change keeps the automatic link.
   const slugDraftChanged = slugDraft !== null && slugDraft.trim() !== slugDraftBase;
@@ -188,7 +191,7 @@ export function EventForm({
   }, [
     getToken, mode, form.id, form.title, form.attendanceMode, form.locationId, form.locationLat, form.locationLng,
     form.locationCity, form.scheduleKind, form.singleStartAt, form.rruleDtstartLocal, form.eventTimezone,
-    firstOrganizerId, slugDraft, slugDraftChanged,
+    firstOrganizerId, slugDraft, slugDraftChanged, slugPreviewNonce,
   ]);
 
   function saveMessage(newStatus: string): string {
@@ -533,6 +536,7 @@ export function EventForm({
       } else {
         setForm(savedForm);
         setSlugDraft(null);
+        setSlugPreviewNonce((n) => n + 1);
         setCoverFile(null);
         setStatus(saveMessage(form.status));
         onStatusChange?.(form.status);
