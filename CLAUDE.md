@@ -102,6 +102,17 @@ Meilisearch indexes `event_occurrences`. Multi-value filter params use CSV: `pra
 
 Keycloak OIDC/PKCE SPA flow. Frontend: `keycloak-js`. Backend: Bearer JWT validated via JWKS. Roles: `dr_events_admin`, `dr_events_editor` (from `packages/shared/src/constants/roles.ts`).
 
+## Live Testing on Production
+
+- **Never change a real event to test something.** If a live test is needed, use unlisted throwaway events, clearly named as tests (e.g. `ZZ … (delete me)`), and delete them afterwards (archive, then `DELETE /api/events/:id`).
+- **Throwaway Keycloak accounts** are allowed for browser checks on production, under the same rule:
+  - create them with the admin client (`KEYCLOAK_ADMIN_CLIENT_*` in `.env`), clearly named as a test (e.g. `zz-slugcheck-<timestamp>`, e-mail `@example.invalid`);
+  - give them the `editor` client role on the `events` client only, never `admin`;
+  - use them only on unlisted throwaway events;
+  - afterwards, delete the account in Keycloak and its row in `users` (`keycloak_sub` = the Keycloak user id). Activity log entries stay.
+  - Say in the summary every time one was used.
+- Direct password grants are disabled on the `events` client, so log in through the normal Keycloak page.
+
 ## Temporary Files
 
 The `temporary/` directory (gitignored) is for throwaway artifacts that should not be committed. Put files here when they are useful during a session but not part of the codebase:
