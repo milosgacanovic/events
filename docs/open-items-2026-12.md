@@ -41,3 +41,16 @@ as the rollback target.
    200). The importer was syncing at the same time (12:26–12:27, its even-hour
    window). Look at what unpublish waits on (Meili delete / series sync) while
    an importer reindex runs, and at the Apache proxy timeout.
+8. **City-in-title check misses translated city names** (noted 2026-12-24, not
+   fixed). The automatic slug leaves out the city when the title already names
+   it (`titleNamesCity` in `apps/api/src/utils/eventSlug.ts`), but it only
+   compares spellings of the stored city (split on `/ , ( -`, ä/ae folded). A
+   title with "Milano" and city "Milan" still gets `…-milano-…-milan`. Would
+   need exonyms per city (e.g. from the geocoder's alternate names).
+9. **Importer: moving a single event in place when its date changes** (parked
+   importer item). Since 2026-12-24, slug clashes are resolved with the event's
+   start date (`…-city-2027-02-04`) before the host surname, which covers most
+   imported weekly series. If the importer later moves an existing event to a
+   new date instead of creating a new one, its link keeps the old date (slugs
+   are frozen after first publish). Decide then whether to give it a new slug
+   with a redirect from the old one (`event_slug_history`), or keep it.
