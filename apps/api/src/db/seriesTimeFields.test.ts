@@ -17,7 +17,7 @@ import { randomUUID } from "node:crypto";
 import { Pool, type PoolClient } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { HOST_PAGE_PAST_EVENT_SQL, HOST_PAGE_UPCOMING_OCCURRENCE_SQL } from "./organizerRepo";
+import { HOST_PAGE_UPCOMING_OCCURRENCE_SQL } from "./organizerRepo";
 import { seriesTimeFieldsCtes } from "./seriesTimeFields";
 
 const url = process.env.SERIES_SQL_TEST_DATABASE_URL;
@@ -253,8 +253,9 @@ describe.skipIf(!url)("seriesTimeFieldsCtes (Postgres)", () => {
   });
 });
 
-describe.skipIf(!url)("host page upcoming / past split (Postgres)", () => {
-  it("an in-progress event is upcoming; an ended one is past", async () => {
+// The past half is covered by hostPastEvents.test.ts.
+describe.skipIf(!url)("host page upcoming (Postgres)", () => {
+  it("an in-progress event is upcoming; an ended one is not", async () => {
     const pool = new Pool({ connectionString: url, max: 1 });
     const client = await pool.connect();
     try {
@@ -271,7 +272,6 @@ describe.skipIf(!url)("host page upcoming / past split (Postgres)", () => {
           `select e.id from events e join event_occurrences eo on eo.event_id = e.id where ${where} order by 1`,
         )).rows.map((r) => r.id);
       expect(await pick(HOST_PAGE_UPCOMING_OCCURRENCE_SQL)).toEqual(["running"]);
-      expect(await pick(HOST_PAGE_PAST_EVENT_SQL)).toEqual(["ended"]);
     } finally {
       client.release();
       await pool.end();

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { hostBioPlainText, hostProseBioText, isHostIndexable, THIN_HOST_MIN_BIO_CHARS } from "@dr-events/shared";
 
-import { HOST_PAGE_PAST_EVENT_SQL, isOrganizerIndexable, listIndexableHostsForSitemap } from "./organizerRepo";
+import { HOST_PAGE_PAST_EVENTS_FROM_SQL, isOrganizerIndexable, listIndexableHostsForSitemap } from "./organizerRepo";
 
 const thin = {
   status: "published",
@@ -108,12 +108,13 @@ describe("host page and sitemap share one predicate", () => {
     const query = vi.fn(async (_sql: string, _values?: unknown[]) => ({ rows: [{ ...row, has_past_shown: true }] }));
     expect(await isOrganizerIndexable({ query } as never, "h1")).toBe(true);
     const sql = query.mock.calls[0][0];
-    // The page's own past-list predicate, narrowed to published events:
-    // a page listing only cancelled events stays thin.
+    // The page's own past list, which has published events only: a host with
+    // nothing but cancelled events stays thin.
     const past = sql.slice(sql.indexOf("past as ("));
-    expect(past).toContain(HOST_PAGE_PAST_EVENT_SQL);
-    expect(past).toMatch(/and e\.status = 'published'/);
-    expect(sql).not.toMatch(/single_start_at|interval/);
+    expect(past).toContain(HOST_PAGE_PAST_EVENTS_FROM_SQL);
+    expect(HOST_PAGE_PAST_EVENTS_FROM_SQL).toMatch(/e\.status = 'published'/);
+    // Full history: no time window, neither here nor in the list.
+    expect(sql).not.toMatch(/\binterval\b/);
   });
 
   it("page and sitemap agree for the same rows", async () => {

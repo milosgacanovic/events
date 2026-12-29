@@ -388,12 +388,40 @@ type HostIndexabilityRow = {
 };
 
 /**
- * Which past events the host page lists (listOrganizerPastOccurrences), as a
- * WHERE fragment over `e` (events) and `eo` (event_occurrences). The thin-host
- * rule uses the same fragment narrowed to published events: a page that lists
- * only cancelled events is still thin (importer churn isn't activity).
+ * Every past event of a host, as a FROM ... WHERE fragment over `rel`
+ * (event_organizers), `e` (events) and `known` (the event's date). The host
+ * page's past list (listOrganizerPastOccurrences) and the thin-host rule both
+ * read it, so the rule counts what the page shows.
+ *
+ * Dates come from the event itself, not from event_occurrences: the nightly
+ * refresh deletes occurrences 30 days after they start (search needs no more),
+ * while a host's history has no cutoff. Published + public only, so cancelled
+ * events are not listed as if they had taken place.
+ *
+ * A recurring event appears once, at its latest past occurrence that still
+ * exists, else at its stored start. Dates are never derived from the rrule.
  */
-export const HOST_PAGE_PAST_EVENT_SQL = `e.status in ('published', 'cancelled') and eo.ends_at_utc < now()`;
+export const HOST_PAGE_PAST_EVENTS_FROM_SQL = `
+  event_organizers rel
+  join events e on e.id = rel.event_id
+  left join lateral (
+    select eo.starts_at_utc, eo.ends_at_utc
+    from event_occurrences eo
+    where e.schedule_kind = 'recurring' and eo.event_id = e.id and eo.ends_at_utc < now()
+    order by eo.starts_at_utc desc
+    limit 1
+  ) latest on true
+  cross join lateral (
+    select
+      coalesce(e.single_start_at, latest.starts_at_utc, e.rrule_dtstart_local) as starts_at_utc,
+      coalesce(
+        e.single_end_at,
+        latest.ends_at_utc,
+        e.rrule_dtstart_local + make_interval(mins => e.duration_minutes)
+      ) as ends_at_utc
+  ) known
+  where e.status = 'published' and e.visibility = 'public' and known.ends_at_utc < now()
+`;
 
 /**
  * Which occurrences the host page lists as upcoming: not yet ended, so an
@@ -403,8 +431,8 @@ export const HOST_PAGE_UPCOMING_OCCURRENCE_SQL = `e.status in ('published', 'can
 
 /**
  * Inputs of isHostIndexable() for one host or every published host. Upcoming
- * counts published + public events; "past shown" is a published event in the
- * page's own past list.
+ * counts published + public events; "past shown" is an event in the page's own
+ * past list.
  */
 async function listHostIndexabilityRows(pool: Pool, organizerId?: string): Promise<HostIndexabilityRow[]> {
   const res = await pool.query<HostIndexabilityRow>(
@@ -420,11 +448,7 @@ async function listHostIndexabilityRows(pool: Pool, organizerId?: string): Promi
       ),
       past as (
         select distinct rel.organizer_id
-        from event_organizers rel
-        join events e on e.id = rel.event_id
-        join event_occurrences eo on eo.event_id = e.id
-        where ${HOST_PAGE_PAST_EVENT_SQL}
-          and e.status = 'published'
+        from ${HOST_PAGE_PAST_EVENTS_FROM_SQL}
           and ($1::uuid is null or rel.organizer_id = $1::uuid)
       )
       select o.id, o.slug, o.status, o.updated_at, o.description_html, o.description_json, o.is_directory_source,
@@ -573,37 +597,7 @@ export async function getOrganizerBySlug(
   );
   const upcomingEvents = selectHostUpcomingEvents(upcomingCandidates.rows);
 
-  const past = await pool.query<{
-    occurrence_id: string;
-    starts_at_utc: string;
-    ends_at_utc: string;
-    status: string;
-    event_id: string;
-    event_slug: string;
-    event_title: string;
-    cover_image_url: string | null;
-  }>(
-    `
-      select
-        distinct
-        eo.id as occurrence_id,
-        eo.starts_at_utc,
-        eo.ends_at_utc,
-        eo.status,
-        e.id as event_id,
-        e.slug as event_slug,
-        e.title as event_title,
-        e.cover_image_path as cover_image_url
-      from event_organizers rel
-      join events e on e.id = rel.event_id
-      join event_occurrences eo on eo.event_id = e.id
-      where rel.organizer_id = $1
-        and ${HOST_PAGE_PAST_EVENT_SQL}
-      order by eo.starts_at_utc desc
-      limit 20
-    `,
-    [organizer.rows[0].id],
-  );
+  const past = await listOrganizerPastOccurrences(pool, organizer.rows[0].id, 1, 20);
 
   const locations = await pool.query<{
     id: string;
@@ -663,13 +657,23 @@ export async function getOrganizerBySlug(
     },
     locations: locations.rows,
     upcomingOccurrences: upcoming.rows,
-    pastOccurrences: past.rows,
+    pastOccurrences: past.rows.map((row) => ({
+      occurrence_id: row.occurrence_id,
+      starts_at_utc: row.starts_at_utc,
+      ends_at_utc: row.ends_at_utc,
+      status: "published",
+      event_id: row.event_id,
+      event_slug: row.event_slug,
+      event_title: row.event_title,
+      cover_image_url: row.cover_image_url,
+    })),
     upcomingEvents,
     practiceCategoryIds: practiceCategories.rows.map((row) => row.practice_category_id),
   };
 }
 
 export type OrganizerEventOccurrenceRow = {
+  /** The event's id: a past event's occurrence row may no longer exist. */
   occurrence_id: string;
   starts_at_utc: string;
   ends_at_utc: string;
@@ -690,6 +694,11 @@ export type OrganizerEventOccurrenceRow = {
   total_count: string;
 };
 
+/**
+ * The host page's past events: the full history, newest first. Events with the
+ * same title and start are one row (re-imports of one class under a new
+ * upstream id), always linking to the one created first. Display only.
+ */
 export async function listOrganizerPastOccurrences(
   pool: Pool,
   organizerId: string,
@@ -702,10 +711,23 @@ export async function listOrganizerPastOccurrences(
 
   const result = await pool.query<OrganizerEventOccurrenceRow>(
     `
+      with past as (
+        select distinct on (e.title, known.starts_at_utc)
+          e.id, e.title, known.starts_at_utc, known.ends_at_utc
+        from ${HOST_PAGE_PAST_EVENTS_FROM_SQL}
+          and rel.organizer_id = $1
+        order by e.title, known.starts_at_utc, e.created_at, e.id
+      ),
+      page as (
+        select past.*, count(*) over() as total_count
+        from past
+        order by starts_at_utc desc, title, id
+        limit $2 offset $3
+      )
       select
-        eo.id as occurrence_id,
-        eo.starts_at_utc,
-        eo.ends_at_utc,
+        e.id as occurrence_id,
+        page.starts_at_utc,
+        page.ends_at_utc,
         e.id as event_id,
         e.slug as event_slug,
         e.title as event_title,
@@ -720,19 +742,17 @@ export async function listOrganizerPastOccurrences(
         (
           select count(*)::int
           from events e2
-          where e2.series_id = eo.series_id
+          where e2.series_id = e.series_id
             and e2.status = 'published'
         ) as sibling_count,
-        eo.city,
-        eo.country_code,
-        count(*) over() as total_count
-      from event_organizers rel
-      join events e on e.id = rel.event_id
-      join event_occurrences eo on eo.event_id = e.id
-      where rel.organizer_id = $1
-        and ${HOST_PAGE_PAST_EVENT_SQL}
-      order by eo.starts_at_utc desc
-      limit $2 offset $3
+        l.city,
+        l.country_code,
+        page.total_count
+      from page
+      join events e on e.id = page.id
+      left join event_locations el on el.event_id = e.id
+      left join locations l on l.id = el.location_id
+      order by page.starts_at_utc desc, page.title, page.id
     `,
     [organizerId, safeSize, offset],
   );

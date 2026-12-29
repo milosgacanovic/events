@@ -174,8 +174,16 @@ the schedule check requires an end/duration, so there is no fallback). Dates are
 
 ## Host Page Upcoming / Past
 - Upcoming = not yet ended (an event in progress stays under upcoming until it ends); past = ended
-  (`HOST_PAGE_UPCOMING_OCCURRENCE_SQL` / `HOST_PAGE_PAST_EVENT_SQL` in `organizerRepo.ts`). Host cards query search
-  with `includeInProgress=true`.
+  (`HOST_PAGE_UPCOMING_OCCURRENCE_SQL` / `HOST_PAGE_PAST_EVENTS_FROM_SQL` in `organizerRepo.ts`). Host cards query
+  search with `includeInProgress=true`.
+- Past (`GET /api/organizers/:slug/past-events?page=&pageSize=`, and the first 20 as `pastOccurrences` in the host
+  detail) is the host's full history of published, public events, newest first, without a cutoff. Dates come from the
+  event itself, because the nightly refresh deletes occurrences 30 days after they start. Cancelled events are not
+  listed. `occurrenceId` is the event's id.
+- Events with the same title and start appear once and always link to the one created first; `totalHits` counts the
+  merged rows. Nothing is merged or deleted in the database.
+- A recurring event appears once, at its latest past occurrence that still exists, else at its stored start; no dates
+  are derived from the rrule.
 
 ## Host Upcoming Event Links (`GET /api/organizers/:slug`)
 - `upcomingEvents: [{ slug, title, startsAtUtc, eventTimezone }]` — every indexable upcoming event page of the
@@ -186,7 +194,7 @@ the schedule check requires an end/duration, so there is no fallback). Dates are
 ## Host Indexability (`seo`, thin-host policy)
 
 - `GET /api/organizers/:slug` returns `seo: { indexable: boolean }`; the host page renders `noindex, follow` when it is `false`.
-- Both `seo.indexable` and `GET /api/seo/sitemap/hosts` use the shared `isHostIndexable()` predicate (`packages/shared/src/seo/hostIndexability.ts`). A published host is indexed only when it has an upcoming published + public event, its page lists a past **published** event (the page's own past list, `HOST_PAGE_PAST_EVENT_SQL`, minus cancelled events), or its bio has at least 300 characters of prose (`hostProseBioText()`: the bio the page shows, without the importer's source-links footer, URLs, e-mail addresses, label-only lines and `[…]` marks). Directory-source hosts are never indexed.
+- Both `seo.indexable` and `GET /api/seo/sitemap/hosts` use the shared `isHostIndexable()` predicate (`packages/shared/src/seo/hostIndexability.ts`). A published host is indexed only when it has an upcoming published + public event, its page lists a past event (the page's own past list, `HOST_PAGE_PAST_EVENTS_FROM_SQL`: published events only), or its bio has at least 300 characters of prose (`hostProseBioText()`: the bio the page shows, without the importer's source-links footer, URLs, e-mail addresses, label-only lines and `[…]` marks). Directory-source hosts are never indexed.
 - The page stays 200 and becomes indexable again by itself when an event is added or a bio is written.
 - A directory-source host (`isDirectorySource`, below) is never indexable, whatever its activity or bio.
 

@@ -10,9 +10,9 @@ import { htmlToPlainText } from "../text/htmlToPlainText";
  *
  * A published host is indexed only when at least one holds:
  *   1. it has an upcoming published + public event;
- *   2. its page lists at least one past PUBLISHED event (the host page's
- *      past-events list — HOST_PAGE_PAST_EVENT_SQL in the API — minus
- *      cancelled events, which don't count as activity);
+ *   2. its page lists at least one past event (the host page's past-events
+ *      list, HOST_PAGE_PAST_EVENTS_FROM_SQL in the API: the full history of
+ *      published events; cancelled events are not listed and don't count);
  *   3. its bio has THIN_HOST_MIN_BIO_CHARS of prose (hostProseBioText:
  *      generated text such as the importer's source-links footer, bare URLs
  *      and "Label:" lines don't count).

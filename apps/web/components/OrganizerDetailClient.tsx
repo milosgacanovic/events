@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { fetchJson } from "../lib/api";
 import { HOST_EVENTS_PAGE_SIZE } from "../lib/hostEvents";
+import { formatDateTimeRange } from "../lib/datetime";
 import { formatSeoDate } from "../lib/seoDate";
 import { formatSiteDate } from "../lib/localeDates";
 import { LocalDate } from "./LocalDate";
@@ -765,9 +766,10 @@ export function OrganizerDetailClient({ slug, initialData, initialUpcoming, serv
           >
             <span>{hit.event.title}</span>
             <span className="meta">
-              <LocalDate text={hit.event.dateOnly
-                ? formatSeoDate(hit.startsAtUtc, hit.endsAtUtc, hit.event.eventTimezone ?? "UTC", locale, { weekday: false })
-                : formatEventDay(hit.startsAtUtc, hit.event.eventTimezone ?? null, locale)} />
+              <LocalDate text={formatDateTimeRange(hit.startsAtUtc, hit.endsAtUtc, hit.event.eventTimezone ?? "UTC", "event", {
+                locale,
+                dateOnly: hit.event.dateOnly,
+              }).primary} />
             </span>
           </Link>
         ))}
