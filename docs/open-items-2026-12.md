@@ -54,3 +54,9 @@ as the rollback target.
    new date instead of creating a new one, its link keeps the old date (slugs
    are frozen after first publish). Decide then whether to give it a new slug
    with a redirect from the old one (`event_slug_history`), or keep it.
+10. **28 drafts and archived events have no event format** (noted 2026-12-29).
+   25 drafts and 3 archived events, all created by hand on the site between
+   2026-03-30 and 2026-05-20; most have test names. No published event lacks a
+   format. The `release:gate` integrity check counts every status, so it fails
+   on them (`null_event_format: 28`). List:
+   `select id, status, slug from events where event_format_id is null`.
