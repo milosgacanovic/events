@@ -60,3 +60,21 @@ as the rollback target.
    format. The `release:gate` integrity check counts every status, so it fails
    on them (`null_event_format: 28`). List:
    `select id, status, slug from events where event_format_id is null`.
+11. **Page opened from an old browser copy shows old events** (noted 2026-12-30,
+   decide in January). `/hosts/edina-miskei` showed no upcoming events at 12:46
+   UTC because, by the server logs, the browser reopened a copy of the page from
+   the evening before; a refresh fixed it. The page does not re-check the
+   upcoming list the server put in the HTML (`OrganizerDetailClient.tsx`). Event
+   pages can show an old copy the same way; the main list was not tested. Fix:
+   put the render time in the page and refetch the events when the copy is older
+   than about 5 minutes. Not caused by index rebuilds: 1,838 index queries
+   through both swaps of the 14:00 run on 2026-12-30 never came back empty.
+12. **Host-created events against imported copies** (noted 2026-12-30, decide in
+   January). Nothing compares the two, so a host who adds a workshop we also
+   import gets it listed twice (Edina Miskei, 23 Jan 2027). Options: (a) the
+   host's event wins and the importer hides its copy, released if the host's
+   event goes away (recommended); (b) a per-host switch to turn importing off;
+   (c) the host overrides fields on the imported event. Related:
+   `detached_from_import` is set when someone edits an imported event, but the
+   importer's next update still overwrites the edit. Details and importer side:
+   `/opt/dr-events-importer/docs/STATE-2026-12-18.md`, parked list item 13.
